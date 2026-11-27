@@ -157,20 +157,18 @@ internal static class Ui
         _ => ("Mat.Surface3", "Mat.TextMuted"),
     };
 
-    /// <summary>The line under the name: "Installiert: 0.1.9 · Neu: 0.1.12" and the like.</summary>
+    /// <summary>
+    /// The line under the name: "Installiert: 0.1.9 · Neu: 0.1.12" and the like. While an action runs it keeps the version: the
+    /// state badge and the progress bar say what happens.
+    /// </summary>
     public static string VersionLine(AppStatus status)
     {
-        if (status.Progress is { } progress)
-        {
-            return progress.Fraction is { } fraction ? $"{progress.Step} – {fraction:P0}" : progress.Step;
-        }
-
         var installed = status.Installed?.VersionText;
         var latest = status.Latest?.Version.Text;
         return status.State switch
         {
-            AppState.UpdateAvailable => $"Installiert: {installed} · Neu: {latest}",
-            AppState.Installed => installed is null ? "Installiert" : $"Version {installed}",
+            AppState.UpdateAvailable or AppState.Updating when installed is not null && latest is not null => $"Installiert: {installed} · Neu: {latest}",
+            AppState.Installed or AppState.Removing or AppState.Updating => installed is null ? "Installiert" : $"Version {installed}",
             _ when latest is not null => $"Version {latest}" + (status.Latest!.Size is { } size ? $" · {FormatBytes(size)}" : ""),
             _ when status.FeedError is not null => status.FeedError,
             _ => "Für dieses System gibt es noch keinen Build.",
@@ -180,17 +178,18 @@ internal static class Ui
     /// <summary>The short line of a tile: "0.1.9 → 0.1.12", "Version 1.1.1 · 12 MB" (the versions without their build date).</summary>
     public static string ShortVersionLine(AppStatus status)
     {
-        if (status.Progress is not null || status.State is not (AppState.UpdateAvailable or AppState.Installed) && status.Latest is null)
+        var installed = WithoutDate(status.Installed?.VersionText);
+        var latest = WithoutDate(status.Latest?.Version.Text);
+        if (installed is null && latest is null)
         {
             return VersionLine(status);
         }
 
-        var installed = WithoutDate(status.Installed?.VersionText);
-        var latest = WithoutDate(status.Latest?.Version.Text);
         return status.State switch
         {
-            AppState.UpdateAvailable => $"{installed} → {latest}",
-            AppState.Installed => installed is null ? "Installiert" : $"Version {installed}",
+            AppState.UpdateAvailable or AppState.Updating when installed is not null && latest is not null => $"{installed} → {latest}",
+            AppState.Installed or AppState.Removing or AppState.Updating => installed is null ? "Installiert" : $"Version {installed}",
+            _ when latest is null => VersionLine(status),
             _ => $"Version {latest}" + (status.Latest!.Size is { } size ? $" · {FormatBytes(size)}" : ""),
         };
     }

@@ -314,6 +314,18 @@ public sealed class UiTests
         Assert.Equal(AppsView.Tiles, window.Apps.View);
         Assert.All(window.Apps.Cards, card => Assert.Equal(AppsView.Tiles, card.View));
         Assert.Equal("0.1.9 → 0.1.12", Ui.ShortVersionLine(AppService.Get("thixclip")));
+
+        // while an action runs the line keeps the version: the badge and the bar say what happens (a step was cut off there)
+        var clip = AppService.Get("thixclip");
+        var updating = clip with { State = AppState.Updating, Progress = new AppProgress("ThixClip wird aktualisiert") };
+        Assert.Equal("0.1.9 → 0.1.12", Ui.ShortVersionLine(updating));
+        Assert.Equal(Ui.VersionLine(clip), Ui.VersionLine(updating));
+        Assert.Equal("Version 0.1.9", Ui.ShortVersionLine(clip with { State = AppState.Removing, Progress = new AppProgress("ThixClip wird entfernt") }));
+        var note = AppService.Get("thixnote");
+        var installing = note with { State = AppState.Installing, Progress = new AppProgress("Herunterladen", 0.4) };
+        Assert.Equal(Ui.ShortVersionLine(note), Ui.ShortVersionLine(installing));
+        Assert.Equal(Ui.VersionLine(note), Ui.VersionLine(installing));
+        Assert.DoesNotContain("Herunterladen", Ui.VersionLine(installing));
         Assert.True(window.Apps.Select("thixclip"));
 
         window.Apps.ListButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
