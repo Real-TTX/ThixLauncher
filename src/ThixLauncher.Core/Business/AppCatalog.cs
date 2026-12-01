@@ -135,6 +135,38 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "thixdock",
+            ShortName = "dock",
+            CloudApp = CloudApps.Dock,
+            Name = "ThixDock",
+            Tagline = "Docker für Windows und macOS",
+            Description = "Container, Images, Volumes, Netzwerke und Compose-Stacks in einem Fenster – mit Logs, Statistik und Terminal " +
+                          "für jeden Container. Die eigene Engine richtet ThixDock mit einem Klick ein (WSL unter Windows, Colima unter " +
+                          "macOS), weitere Engines erreicht es über SSH, TCP oder TLS. Mit der MatCloud sind Verbindungen, Registries, " +
+                          "Vorlagen und Stacks auf all deinen Computern gleich.",
+            Icon = "box",
+            Repository = "Real-TTX/ThixDock",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "thixdock-update.json",
+            WindowsExecutable = "ThixDock.exe",
+            WindowsUninstallKey = "ThixDock",
+            // ThixDockSetup.exe (the program itself) --update installs or updates without a window; a running ThixDock ends (its own
+            // engine keeps running, the containers stay up), the installed one starts in the tray.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "ThixDock.app",
+            MacBundleId = "info.schmoldt.thixdock",
+            Screenshots =
+            [
+                new AppScreenshot("main-overview-light.png", "Die Engine auf einen Blick"),
+                new AppScreenshot("main-containers-light.png", "Alle Container, nach Stacks gruppiert"),
+                new AppScreenshot("main-logs-light.png", "Die Logs eines Containers"),
+                new AppScreenshot("main-terminal-light.png", "Ein Terminal im Container"),
+                new AppScreenshot("main-images-light.png", "Images ziehen, bauen und taggen"),
+                new AppScreenshot("main-stacks-light.png", "Compose-Stacks starten und stoppen"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixfred",
             ShortName = "fred",
             CloudApp = CloudApps.Fred,

@@ -145,6 +145,50 @@
       ]
     },
     {
+      "id": "thixdock",
+      "shortName": "dock",
+      "name": "ThixDock",
+      "tagline": "Docker für Windows und macOS",
+      "description": "Container, Images, Volumes, Netzwerke und Compose-Stacks in einem Fenster – mit Logs, Statistik und Terminal für jeden Container. Die eigene Engine richtet ThixDock mit einem Klick ein (WSL unter Windows, Colima unter macOS), weitere Engines erreicht es über SSH, TCP oder TLS. Mit der MatCloud sind Verbindungen, Registries, Vorlagen und Stacks auf all deinen Computern gleich.",
+      "repository": "Real-TTX/ThixDock",
+      "manifest": "https://github.com/Real-TTX/ThixDock/releases/download/release-channel/thixdock-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixdock.png",
+      "project": "https://github.com/Real-TTX/ThixDock",
+      "cloud": true,
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDock/main/docs/images/main-overview-light.png",
+          "caption": "Die Engine auf einen Blick",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixDock/main/docs/images/main-overview-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDock/main/docs/images/main-containers-light.png",
+          "caption": "Alle Container, nach Stacks gruppiert",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixDock/main/docs/images/main-containers-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDock/main/docs/images/main-logs-light.png",
+          "caption": "Die Logs eines Containers",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixDock/main/docs/images/main-logs-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDock/main/docs/images/main-terminal-light.png",
+          "caption": "Ein Terminal im Container",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixDock/main/docs/images/main-terminal-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDock/main/docs/images/main-images-light.png",
+          "caption": "Images ziehen, bauen und taggen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixDock/main/docs/images/main-images-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDock/main/docs/images/main-stacks-light.png",
+          "caption": "Compose-Stacks starten und stoppen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixDock/main/docs/images/main-stacks-dark.png"
+        }
+      ]
+    },
+    {
       "id": "thixfred",
       "shortName": "fred",
       "name": "ThixFred",
