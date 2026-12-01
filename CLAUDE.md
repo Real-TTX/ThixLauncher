@@ -31,7 +31,7 @@ apps is read from the system and GitHub; settings are `settings.json`.
   run works on the real computer: Installieren really installs the app.
 - **Snapshots:** `dotnet run --project src/ThixLauncher -- --snapshot docs/images` draws every window headless from sample
   data (ThixClip 0.1.9 installed with 0.1.12 waiting, ThixFred 0.1.1 installed, ThixNote 1.1.1 offered, pinned clock 16.11.2026 14:32, version 1.0.0,
-  ANNA-PC) in light and dark: `setup-*`, `main-{apps,list,store,installing,detail,detail-changes,settings,settings-cloud-code,settings-cloud,about,folded}` (the cloud tab against `SampleCloud`), `dialog-install-options` (ThixNote's), `dialog-uninstall`, `toast`,
+  ANNA-PC) in light and dark: `setup-*`, `main-{apps,list,store,installing,store-tiles,updating,detail,detail-changes,settings,settings-cloud-code,settings-cloud,about,folded}` (the cloud tab against `SampleCloud`; `installing` and `store-tiles`: ThixNote's download held at 42 % – `SampleGitHub.HoldDownloads`, a fixed bar instead of a moving one –, in the store's big one and on its tile, ThixFred chosen with its play button; `updating`: the library while ThixClip's update downloads, called off again), `dialog-install-options` (ThixNote's), `dialog-uninstall`, `toast`,
   `tray-icon-{windows,macos}[-updates]`. The pictures of the store are the real screenshots of the apps when their
   repositories lie next to this one (`../ThixClip/docs/images` …), else plain sample pictures. A new window or page: add it to
   `Snapshot.cs` and look at the pictures.
@@ -89,7 +89,7 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
                         SampleGitHub (GitHub in memory: tests, self test, snapshots; the store's pictures – Pictures, else SamplePicture
                         PNGs, with ETag/304 – and commit feeds – Commits –; apps of one repository – ThixOffice – told apart
                         by the manifest's and the package's file name; a test may give its own apps; Installers = the "installer" block per
-                        app, the sample ThixNote has one), SampleCloud (MatCloud in memory), TokenStore (DPAPI / Keychain),
+                        app, the sample ThixNote has one; HoldDownloads holds every package download at 42 % until released), SampleCloud (MatCloud in memory), TokenStore (DPAPI / Keychain),
                         SettingsStore, AppPaths, AppInfo, AppClock, Log (+ Recent: the newest lines in memory), ProblemReports (crash and hang
                         reports; a hang dump is read from a snapshot of the process – PssCaptureSnapshot, the launcher stands still for
                         milliseconds –, at most one per run, the newest KeptDumps = 3 stay)
@@ -112,19 +112,38 @@ src/ThixLauncher        (Avalonia app)
                         filter "Alle installierten" | "Mit Update" / sort / "Nach Updates suchen" / "Alle aktualisieren (n)" while updates
                         wait (AppService.UpdateAllAsync, one run at a time, IsUpdatingAll/CanUpdateAll; also Ctrl/Cmd+U and the tray) /
                         tiles or list, under the title when narrow – and the state line; on "Updates" a waiting update of ThixLauncher
-                        itself (button → Einstellungen › Updates); the apps as app tiles – the logo big, the texts centred – (default) or card rows, remembered via
+                        itself (button → Einstellungen › Updates); the apps as poster tiles – the logo big on the band – (default) or card rows, remembered via
                         SettingsService.Remember; the last tile AddAppsCard "Apps hinzufügen" opens the store; actions of the chosen app
                         below), StorePage (every app: one big – picture, logo, name with its feature chips, text, state, main action, "Mehr erfahren", ‹ n / 8 › –, then
-                        all as tiles; a click on a tile opens its page, its button acts; search hides the big one), TileStyles.axaml (the
-                        tile theme AppTile and the band styles, included by both), AppDetailPage (like a store page: header card – the name
-                        with its feature chips – with the actions – Deinstallieren after a gap –, the overview lists the features with their meaning, the gallery: one picture big with its caption, the others as thumbnails;
+                        all as poster tiles with their cover; a click on a tile opens its page, its play button acts; search hides the big one),
+                        TileStyles.axaml (the tile theme AppTile 264 x 280; the band takes the tile's state – Surface2, Surface3 under the
+                        pointer, AccentSoft chosen – and the chosen tile a second accent line (tile-ring); the hover zoom of logo and cover;
+                        a light cover in the dark theme dimmed (AppPicture class light-in-dark); the progress capsule (track BorderStrong);
+                        the play button: not there at all – IsVisible – until the pointer is over the tile or it is chosen or holds the
+                        focus, then it fades and grows in, pressed it gives way; included by both. Keyboard on the tiles (both pages'
+                        OnListKeyDown): Enter opens the chosen app's page, Space runs its main action (AppCard.RunMainAction) – on
+                        "Apps hinzufügen" both open the store), AppDetailPage (like a store page: header card – the name with its
+                        feature chips – with the actions – Deinstallieren after a gap –, the overview lists the features with their meaning, the gallery: one picture big with its caption, the others as thumbnails;
                         tabs Übersicht | Änderungen (StoreService.ChangesAsync, a row opens the commit) | Details), SettingsPage (tabs Allgemein | Apps | Cloud | Updates | Erweitert;
                         Cloud like ThixClip: the code in a card or user name and password; connected: the account, Abmelden, "Neue Apps gleich verbinden"), AboutPage
-  Controls/             ONE code base per control: AppCard (one app as tile – cover picture with the logo on it, the feature chips top right
-                        on the band – or row – the chips beside the name –, same parts),
-                        AddAppsCard, AppPicture (a picture of the store: loads when shown and on a theme change, the logo stands in),
+  Controls/             ONE code base per control: AppCard (one app as tile or row, same parts; the tile a poster: the band fills it; the
+                        picture part has a fixed height (ArtHeight 206) – the logo big a little above its middle (library), or the cover
+                        at the top, whole in its width like the store's big picture, fading (FadePanel) into the band (store) –; its foot
+                        row holds on one centre line the logo in a ring (store), the round play button at the right and, while busy, the
+                        progress on a capsule (HasProgress); under it the name and the line, so every name stands on one line: the tagline
+                        in up to two lines (cut at a word), while busy what the badge does not say (Ui.BusyLine: "Herunterladen · 42 %",
+                        a step of its own, else the versions – never "ThixNote wird installiert" again); the state as a badge top left
+                        (StateBadge.OnPicture: a solid pill with a dot, "Update auf 0.1.12", "Wird installiert" without "…") only where it
+                        says something, the app's feature chips top right (Features) (ShowsBadge: no "Installiert" in the library, no "Nicht installiert" in the store – there the play
+                        button's download or play says it; the rows, the big one and the app's page name every state); the play button =
+                        AppActions.Primary ("Öffnen: ThixClip", tool tip "… (Leertaste)" plus the setup's hint for Installieren), gone
+                        while busy or without an action (HasPlayButton); the version is the texts' tool tip, state and version the card's
+                        AutomationProperties.HelpText), AddAppsCard (the same poster with a round plus where the logo stands; the line
+                        short, the whole sentence its tool tip), FadePanel (its children fade out at its foot: an opacity mask),
+                        AppPicture (a picture of the store: loads when shown and on a theme change, the logo stands in; class
+                        light-in-dark when the dark theme has only the light picture),
                         AppLogo, StateBadge, FeatureChips (an app's features: icon + word in Mat.AccentText on Mat.AccentSoft, the meaning as
-                        tool tip; on a picture/band Mat.Surface with Mat.Border; hidden without features), ActionBar, IconLabel, InfoBar, FormErrors
+                        tool tip; on a picture Mat.Surface with Mat.Border; hidden without features; a row: beside the name), ActionBar, IconLabel, InfoBar, FormErrors
   Tray/                 TrayIcon (TRAY-01 order; own items: start each installed app, Nach Updates suchen, Alle Apps aktualisieren; amber dot while
                         updates wait)
   Setup/                ThixLauncherSetup (MatSetupWindow: install, update, uninstall; the Options switches from installer.json)

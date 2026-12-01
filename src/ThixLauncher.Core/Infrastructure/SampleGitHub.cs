@@ -52,6 +52,15 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
     /// <summary>Leave the checksums out of the manifests and the release list (a package without a checksum).</summary>
     public bool OmitDigests { get; set; }
 
+    /// <summary>The share of a package that arrives while <see cref="HoldDownloads"/> holds it.</summary>
+    public const double HeldShare = 0.42;
+
+    /// <summary>
+    /// Holds every package download after <see cref="HeldShare"/> of it until released (the snapshots: a tile at "Herunterladen ·
+    /// 43 %", a determinate progress instead of a moving one).
+    /// </summary>
+    public TaskCompletionSource? HoldDownloads { get; set; }
+
     /// <summary>Every URL asked for, in order.</summary>
     public List<string> Requests { get; } = [];
 
@@ -201,7 +210,15 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
             var version = channel is not null ? Versions.GetValueOrDefault((app.Id, channel)) : tag.TrimStart('v');
             if (version is not null && PackageNames(app, version).Contains(file))
             {
-                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(PackageBytes(app.Id, version)) };
+                var bytes = PackageBytes(app.Id, version);
+                if (HoldDownloads is { } hold)
+                {
+                    var content = new StreamContent(new HeldStream(bytes, (int)Math.Round(bytes.Length * HeldShare), hold.Task));
+                    content.Headers.ContentLength = bytes.Length;
+                    return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+                }
+
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) };
             }
         }
 
@@ -352,4 +369,53 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
 
     private static HttpResponseMessage Json(object value) =>
         new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(value), Encoding.UTF8, "application/json") };
+
+    /// <summary>A package that arrives up to <c>split</c> bytes, then waits for <c>release</c> before the rest (<see cref="HoldDownloads"/>).</summary>
+    private sealed class HeldStream(byte[] bytes, int split, Task release) : Stream
+    {
+        private int _position;
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => bytes.Length;
+
+        public override long Position
+        {
+            get => _position;
+            set => throw new NotSupportedException();
+        }
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (_position >= split)
+            {
+                await release.WaitAsync(cancellationToken);
+            }
+
+            var end = _position < split ? split : bytes.Length;
+            var count = Math.Min(buffer.Length, end - _position);
+            bytes.AsMemory(_position, count).CopyTo(buffer);
+            _position += count;
+            return count;
+        }
+
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
+            ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+
+        public override int Read(byte[] buffer, int offset, int count) => ReadAsync(buffer, offset, count).GetAwaiter().GetResult();
+
+        public override void Flush()
+        {
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
 }
