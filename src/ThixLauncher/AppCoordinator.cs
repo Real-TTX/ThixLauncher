@@ -18,6 +18,7 @@ internal static class AppCoordinator
     private static readonly HashSet<string> Announced = [];
     private static AppChannel _channel;
     private static bool _started;
+    private static bool _wasConnected;
 
     /// <summary>Updates that were not announced before (UI thread).</summary>
     public static event EventHandler<IReadOnlyList<AppStatus>>? UpdatesFound;
@@ -36,12 +37,18 @@ internal static class AppCoordinator
         _channel = SettingsService.Get().AppChannel;
         Timer.Tick += async (_, _) =>
         {
-            if (SettingsService.Get().CheckForUpdates)
+            try
             {
-                await RefreshAsync(automatic: true);
+                if (SettingsService.Get().CheckForUpdates)
+                {
+                    await RefreshAsync(automatic: true);
+                }
             }
-
-            await CloudService.CheckAsync();
+            finally
+            {
+                // the cloud is checked whatever the apps did
+                await CloudService.CheckAsync();
+            }
         };
         Timer.Start();
 
@@ -55,8 +62,20 @@ internal static class AppCoordinator
             }
         });
 
-        // The installed apps are searched on a worker thread (the window shows them a moment later); the feeds follow after that.
-        _ = AppService.DetectInstalledAsync();
+        // A sign-in or a sign-out changes the personal apps: their catalog is fetched (or put aside) at once, then the apps are read again.
+        _wasConnected = CloudService.IsConnected;
+        CloudService.StatusChanged += (_, _) => Ui.Post(() =>
+        {
+            if (CloudService.IsConnected != _wasConnected)
+            {
+                _wasConnected = CloudService.IsConnected;
+                _ = RefreshPersonalAppsAsync();
+            }
+        });
+
+        // The cache of the personal apps first (an installed one shows also while signed out), then the installed apps are searched on a
+        // worker thread (the window shows them a moment later); the feeds follow after that.
+        _ = LoadAndDetectAsync();
         DispatcherTimer.RunOnce(() => _ = RefreshAsync(automatic: true), TimeSpan.FromSeconds(2));
 
         // The cloud on its own: whether it answers changes nothing for the apps (it only decides whether an app installed now is signed in too).
@@ -65,11 +84,30 @@ internal static class AppCoordinator
 
     public static void Stop() => Timer.Stop();
 
-    /// <summary>Reads the state of every app; <paramref name="automatic"/> may install updates (setting) and announce new ones.</summary>
+    private static async Task LoadAndDetectAsync()
+    {
+        await CatalogService.LoadCacheAsync();
+        await AppService.DetectInstalledAsync();
+    }
+
+    /// <summary>
+    /// "Jetzt abrufen" (Einstellungen › Cloud), a sign-in or a sign-out: the catalog of the personal apps at once, then the state of every app.
+    /// </summary>
+    public static async Task RefreshPersonalAppsAsync()
+    {
+        await CatalogService.RefreshAsync(manual: true);
+        await AppService.RefreshAsync();
+    }
+
+    /// <summary>
+    /// Reads the state of every app – the catalog of the personal apps first; <paramref name="automatic"/> may install updates (setting) and
+    /// announce new ones (and fetches the catalog at most every 5 minutes; "Nach Updates suchen" always).
+    /// </summary>
     public static async Task RefreshAsync(bool automatic)
     {
         try
         {
+            await CatalogService.RefreshAsync(manual: !automatic);
             await AppService.RefreshAsync();
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or HttpRequestException)

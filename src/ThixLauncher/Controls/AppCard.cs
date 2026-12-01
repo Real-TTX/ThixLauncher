@@ -114,6 +114,9 @@ public sealed class AppCard : Decorator
 
     public StateBadge Badge => _badge;
 
+    /// <summary>The logo of the card (tests).</summary>
+    public AppLogo Logo => _logo;
+
     /// <summary>
     /// True when the card shows its state badge: a row always does; a tile only where the state says something – the library
     /// holds installed apps (no "Installiert" there), the store marks the installed ones and not the many others ("Nicht
@@ -342,6 +345,7 @@ public sealed class AppCard : Decorator
     {
         _badge.IsVisible = View == AppsView.List || (Status is { } status && status.State switch
         {
+            _ when Ui.IsNoLongerGranted(status) => true,
             AppState.Installed => _isStoreTile,
             AppState.NotInstalled => status.Latest is null,
             _ => true,

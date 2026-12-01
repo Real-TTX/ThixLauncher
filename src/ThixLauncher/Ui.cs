@@ -17,9 +17,66 @@ namespace ThixLauncher;
 internal static class Ui
 {
     private static readonly Dictionary<string, Bitmap?> AppLogos = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, Task<Bitmap?>> PersonalLogos = new(StringComparer.Ordinal);
     private static readonly Dictionary<string, Task<Bitmap?>> Pictures = new(StringComparer.OrdinalIgnoreCase);
     private static WindowIcon? _appIcon;
     private static Bitmap? _logo;
+
+    /// <summary>Tests: told when a logo of a personal app is decoded, on the thread that decodes it.</summary>
+    internal static Action? LogoDecodeForTests { get; set; }
+
+    // A new catalog may bring new logos: the decoded ones of the personal apps go (the cards with a new logo are rebuilt anyway).
+    static Ui() => Core.Business.CatalogService.Changed += (_, _) => Post(PersonalLogos.Clear);
+
+    /// <summary>
+    /// The logo of a personal app (the PNG of the store kept by <see cref="Core.Business.CatalogService.LogoFile"/>), decoded in the background
+    /// and kept under its id and SHA-256 – never a missing one, so a logo that arrives later is shown. Null when the app has no logo (or is no
+    /// personal app). UI thread.
+    /// </summary>
+    public static Task<Bitmap?>? PersonalLogoAsync(string appId)
+    {
+        if (Core.Business.CatalogService.LogoSha256(appId) is not { } sha256 || Core.Business.CatalogService.LogoFile(appId) is not { } path)
+        {
+            return null;
+        }
+
+        var key = $"{appId}|{sha256}";
+        if (PersonalLogos.TryGetValue(key, out var loading))
+        {
+            return loading;
+        }
+
+        loading = Task.Run(() =>
+        {
+            LogoDecodeForTests?.Invoke();
+            try
+            {
+                // shared for delete: a new logo of the next catalog may replace the file meanwhile
+                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                return (Bitmap?)new Bitmap(stream);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException)
+            {
+                Log.Warning($"Logo of {appId}: {exception.Message}");
+                return null;
+            }
+        });
+        PersonalLogos[key] = loading;
+        _ = loading.ContinueWith(done =>
+        {
+            if (done.Result is null)
+            {
+                Post(() =>
+                {
+                    if (PersonalLogos.TryGetValue(key, out var held) && held == done)
+                    {
+                        PersonalLogos.Remove(key);
+                    }
+                });
+            }
+        }, TaskScheduler.Default);
+        return loading;
+    }
 
     /// <summary>The icon of every window of ThixLauncher (the task bar, Alt+Tab): MatThemeOptions.Icon gives it to every MatWindow.</summary>
     public static WindowIcon AppIcon => _appIcon ??= new WindowIcon(AssetLoader.Open(new Uri("avares://ThixLauncher/Assets/thixlauncher.ico")));
@@ -136,21 +193,26 @@ internal static class Ui
         _ => $"{bytes / 1024.0 / 1024.0:0.0} MB",
     };
 
-    /// <summary>The state of an app in words ("Installiert", "Update verfügbar" …).</summary>
+    /// <summary>The state of an app in words ("Installiert", "Update verfügbar", "Nicht mehr freigegeben" …).</summary>
     public static string StateText(AppStatus status) => status.State switch
     {
         AppState.Installing => "Wird installiert …",
         AppState.Updating => "Wird aktualisiert …",
         AppState.Removing => "Wird entfernt …",
+        _ when IsNoLongerGranted(status) => "Nicht mehr freigegeben",
         AppState.UpdateAvailable => "Update verfügbar",
         AppState.Installed => "Installiert",
         _ when status.Latest is null => "Nicht verfügbar",
         _ => "Nicht installiert",
     };
 
+    /// <summary>A personal app the account no longer has (it stays, without updates): its badge says so everywhere, also in the library.</summary>
+    public static bool IsNoLongerGranted(AppStatus status) => status.Access == AppAccess.NoLongerGranted && !status.IsBusy;
+
     /// <summary>The look of the state: the brush of its badge and its text (MatDesktop's state colours).</summary>
     public static (string Background, string Foreground) StateColors(AppStatus status) => status.State switch
     {
+        _ when IsNoLongerGranted(status) => ("Mat.WarningBg", "Mat.WarningText"),
         AppState.UpdateAvailable => ("Mat.WarningBg", "Mat.WarningText"),
         AppState.Installed => ("Mat.SuccessBg", "Mat.SuccessText"),
         AppState.Installing or AppState.Updating or AppState.Removing => ("Mat.InfoBg", "Mat.InfoText"),
@@ -160,6 +222,7 @@ internal static class Ui
     /// <summary>The colour of the state as a dot (the badge on a tile's picture): amber, green, blue, else grey.</summary>
     public static string StateDotColor(AppStatus status) => status.State switch
     {
+        _ when IsNoLongerGranted(status) => "Mat.Warning",
         AppState.UpdateAvailable => "Mat.Warning",
         AppState.Installed => "Mat.Success",
         AppState.Installing or AppState.Updating or AppState.Removing => "Mat.Info",

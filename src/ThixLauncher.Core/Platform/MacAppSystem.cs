@@ -24,6 +24,11 @@ internal sealed class MacAppSystem : IAppSystem
 
     public InstalledApp? Detect(ThixApp app)
     {
+        if (app.MacBundleName.Length == 0)
+        {
+            return null;
+        }
+
         foreach (var folder in new[] { SystemApplications, UserApplications })
         {
             var bundle = Path.Combine(folder, app.MacBundleName);
@@ -33,6 +38,12 @@ internal sealed class MacAppSystem : IAppSystem
             }
 
             var info = ReadInfo(Path.Combine(bundle, "Contents", "Info.plist"));
+            // A personal app is only the bundle whose identifier is its own: a bundle of the same name of another app is not taken.
+            if (!InstallInfo.IsOwnBundle(app, info))
+            {
+                continue;
+            }
+
             var version = InstallInfo.BundleVersion(app, info);
             return new InstalledApp(version, bundle, bundle);
         }
@@ -52,6 +63,19 @@ internal sealed class MacAppSystem : IAppSystem
                         ?? throw new AppSystemException($"Das Paket enthält keine {app.MacBundleName}.");
 
         var target = installed?.Location is { Length: > 0 } location ? location : Path.Combine(TargetFolder(), app.MacBundleName);
+
+        // never another app: the new bundle must be the app's own, and a first install never replaces a bundle that is not (personal apps)
+        try
+        {
+            await Task.Run(() => InstallInfo.CheckBundles(app, ReadInfo(Path.Combine(newBundle, "Contents", "Info.plist")),
+                installed is null && Directory.Exists(target) ? ReadInfo(Path.Combine(target, "Contents", "Info.plist")) : null), cancellationToken);
+        }
+        catch (AppSystemException)
+        {
+            DeleteFolder(work);
+            throw;
+        }
+
         var wasRunning = await QuitAsync(app, target, progress);
 
         progress.Report(installed is null ? $"{app.Name} nach {Path.GetDirectoryName(target)} kopieren" : $"{app.Name} ersetzen");

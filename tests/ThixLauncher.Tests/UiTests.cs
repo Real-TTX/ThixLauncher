@@ -596,6 +596,127 @@ public sealed class UiTests
         }
     }
 
+    [AvaloniaFact]
+    public async Task Personal_apps_come_into_the_store_at_run_time_change_their_cards_and_go_again()
+    {
+        using var data = new TestData();
+        await AppService.RefreshAsync();
+        var window = Open();
+        window.ShowStore();
+        Settle(window);
+        Assert.Equal(AppCatalog.Apps.Count, window.Store.Cards.Count);
+
+        // the sign-in brings ThixLab and ThixBeta into the open store
+        await FetchPersonalAppsAsync(signIn: true);
+        await WaitUntil(window, () => window.Store.Cards.Any(card => card.App.Id == "thixlab") && window.Store.Cards.Any(card => card.App.Id == "thixbeta"));
+        var lab = window.Store.Cards.Single(card => card.App.Id == "thixlab");
+        Assert.False(lab.ShowsCover); // no pictures: the logo stands on the tile
+        await WaitUntil(window, () => lab.ActionText == "Installieren");
+        await WaitUntil(window, () => window.Store.Cards.Single(card => card.App.Id == "thixlab").Logo.ShowsPicture);
+        Assert.False(window.Store.Cards.Single(card => card.App.Id == "thixbeta").Logo.ShowsPicture); // ThixBeta has no logo: its icon
+
+        // a new name and a new logo build the card anew
+        data.Store.App("thixlab").Name = "ThixLab Neu";
+        data.Store.App("thixlab").LogoPng = Core.Infrastructure.SamplePicture.Logo("neu", 96);
+        data.Store.App("thixlab").UpdatedAt = new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero);
+        await FetchPersonalAppsAsync();
+        await WaitUntil(window, () => window.Store.Cards.Any(card => card.App.Name == "ThixLab Neu"));
+        var renamed = window.Store.Cards.Single(card => card.App.Id == "thixlab");
+        Assert.NotSame(lab, renamed);
+        Assert.NotEqual(lab.App.LogoSha256, renamed.App.LogoSha256);
+        await WaitUntil(window, () => window.Store.Cards.Single(card => card.App.Id == "thixlab").Logo.ShowsPicture);
+
+        // taken away and not installed: the card goes
+        data.Store.Revoke("thixbeta");
+        await FetchPersonalAppsAsync();
+        await WaitUntil(window, () => window.Store.Cards.All(card => card.App.Id != "thixbeta"));
+
+        // the page of an app that goes back to where it was opened
+        window.ShowDetails("thixlab");
+        Settle(window);
+        Assert.True(window.Detail.ShowsPersonalChip);
+        Assert.False(window.Detail.ShowsChangesTab);
+        Assert.Equal("Persönliche App über thixapps.de", window.Detail.SourceText.Text);
+        Assert.False(window.Detail.ProjectButton.IsVisible);
+        data.Store.Revoke("thixlab");
+        await FetchPersonalAppsAsync();
+        await WaitUntil(window, () => window.PageHost.Content == window.Store);
+        await WaitUntil(window, () => window.Store.Cards.Count == AppCatalog.Apps.Count);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task A_withdrawn_installed_app_says_so_on_its_tile_its_row_and_its_page()
+    {
+        using var data = new TestData();
+        await FetchPersonalAppsAsync(signIn: true);
+        await AppService.InstallAsync("thixbeta");
+        data.Store.Revoke("thixbeta");
+        await FetchPersonalAppsAsync();
+        var window = Open();
+
+        var tile = window.Apps.Cards.Single(card => card.App.Id == "thixbeta");
+        Assert.True(tile.ShowsBadge); // also in the library
+        Assert.Equal("Nicht mehr freigegeben", tile.Badge.Text);
+        Assert.Equal("Öffnen", tile.ActionText);
+        window.Apps.ShowView(AppsView.List, remember: false);
+        Settle(window);
+        Assert.Equal("Nicht mehr freigegeben", window.Apps.Cards.Single(card => card.App.Id == "thixbeta").Badge.Text);
+
+        window.ShowDetails("thixbeta");
+        Settle(window);
+        Assert.Equal("ThixBeta ist für dein Konto nicht mehr freigegeben. Die App bleibt installiert und lässt sich öffnen und entfernen, bekommt aber keine Updates mehr.",
+            window.Detail.AccessText);
+        Assert.True(window.Detail.UninstallButton.IsEnabled);
+
+        // signed out: nobody can tell – updates after the sign-in
+        await CloudService.DisconnectAsync();
+        await FetchPersonalAppsAsync();
+        await WaitUntil(window, () => window.Detail.AccessText == "Updates für ThixBeta gibt es nach der Anmeldung bei der MatCloud.");
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task The_cloud_tab_tells_where_the_personal_apps_stand()
+    {
+        using var data = new TestData();
+        var window = Open();
+        window.ShowSettings(SettingsPage.CloudTab);
+        Settle(window);
+        var page = (SettingsPage)window.PageHost.Content!;
+        Assert.Equal("Melde dich an, um Apps zu sehen, die für dein Konto freigegeben sind.", page.PersonalAppsStatusText);
+        Assert.False(page.FetchPersonalAppsButton.IsVisible);
+
+        await FetchPersonalAppsAsync(signIn: true);
+        await WaitUntil(window, () => page.PersonalAppsStatusText == "2 persönliche Apps für dein Konto freigegeben.");
+        Assert.True(page.FetchPersonalAppsButton.IsVisible);
+        Assert.Equal("Jetzt abrufen", Avalonia.Automation.AutomationProperties.GetName(page.FetchPersonalAppsButton));
+
+        data.Store.IsReachable = false;
+        page.FetchPersonalAppsButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        await WaitUntil(window, () => page.PersonalAppsStatusText.StartsWith("Der Store ist gerade nicht erreichbar. Zuletzt abgerufen: ", StringComparison.Ordinal));
+
+        data.Store.IsReachable = true;
+        data.Cloud.UntrustedIssuer = true;
+        Core.Business.CloudService.ForgetStoreTicket();
+        await FetchPersonalAppsAsync();
+        await WaitUntil(window, () => page.PersonalAppsStatusText == "Diese MatCloud ist für persönliche Apps nicht freigeschaltet.");
+        Assert.StartsWith("MatCloud.Contract 1.13.0 ", File.ReadLines(Path.Combine(Repository.Root, "src", "ThixLauncher.Core", "MatCloud", "matcloud.version")).First());
+        window.Close();
+    }
+
+    /// <summary>What the coordinator does after a sign-in and with "Jetzt abrufen": the catalog, then the apps.</summary>
+    private static async Task FetchPersonalAppsAsync(bool signIn = false)
+    {
+        if (signIn)
+        {
+            await CloudService.ConnectAsync(Core.Infrastructure.SampleCloud.Address, Core.Infrastructure.SampleCloud.UserName, Core.Infrastructure.SampleCloud.Password, "ANNA-PC");
+        }
+
+        await CatalogService.RefreshAsync(manual: true);
+        await AppService.RefreshAsync();
+    }
+
     private static MainWindow Open()
     {
         var window = new MainWindow();

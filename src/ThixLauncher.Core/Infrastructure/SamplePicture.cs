@@ -59,6 +59,58 @@ internal static class SamplePicture
         return png.ToArray();
     }
 
+    /// <summary>
+    /// A square logo of <paramref name=size/> pixels for a personal app of the sample store (<see cref="SampleStore"/>): a rounded tile in the
+    /// tint of <paramref name="seed"/> with a light ring – transparent corners, like the logos of the apps.
+    /// </summary>
+    public static byte[] Logo(string seed, int size = 128)
+    {
+        var hash = (uint)seed.Aggregate(17, (sum, letter) => unchecked(sum * 31 + letter));
+        var (red, green, blue) = ((byte)(40 + hash % 150), (byte)(60 + (hash >> 8) % 130), (byte)(90 + (hash >> 16) % 140));
+        var rows = new byte[size * (1 + size * 4)];
+        var radius = size * 0.23;
+        var centre = (size - 1) / 2.0;
+        for (var y = 0; y < size; y++)
+        {
+            var row = y * (1 + size * 4);
+            for (var x = 0; x < size; x++)
+            {
+                // inside the rounded square?
+                var dx = Math.Max(0, Math.Max(radius - x, x - (size - 1 - radius)));
+                var dy = Math.Max(0, Math.Max(radius - y, y - (size - 1 - radius)));
+                var inside = dx * dx + dy * dy <= radius * radius;
+                var distance = Math.Sqrt((x - centre) * (x - centre) + (y - centre) * (y - centre));
+                var ring = Math.Abs(distance - size * 0.26) < size * 0.06;
+                var at = row + 1 + x * 4;
+                rows[at] = ring ? (byte)250 : red;
+                rows[at + 1] = ring ? (byte)250 : green;
+                rows[at + 2] = ring ? (byte)250 : blue;
+                rows[at + 3] = inside ? (byte)255 : (byte)0;
+            }
+        }
+
+        using var png = new MemoryStream();
+        png.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+        var header = new byte[13];
+        BinaryPrimitives.WriteInt32BigEndian(header, size);
+        BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(4), size);
+        header[8] = 8; // bits per channel
+        header[9] = 6; // RGBA
+        Chunk(png, "IHDR", header);
+        using (var compressed = new MemoryStream())
+        {
+            using (var zlib = new ZLibStream(compressed, CompressionLevel.Optimal, leaveOpen: true))
+            {
+                zlib.Write(rows);
+            }
+
+            Chunk(png, "IDAT", compressed.ToArray());
+        }
+
+        Chunk(png, "IEND", []);
+        return png.ToArray();
+    }
+
     private static void Chunk(Stream png, string type, byte[] data)
     {
         Span<byte> number = stackalloc byte[4];

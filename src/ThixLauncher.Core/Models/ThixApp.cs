@@ -1,6 +1,6 @@
 namespace ThixLauncher.Core.Models;
 
-/// <summary>Where the builds of an app are published (both on GitHub releases).</summary>
+/// <summary>Where the builds of an app are published.</summary>
 public enum FeedKind
 {
     /// <summary>
@@ -14,6 +14,12 @@ public enum FeedKind
     /// platform is found by the pattern of its file name; GitHub's digest of the file is its SHA-256.
     /// </summary>
     GitHubReleases,
+
+    /// <summary>
+    /// A personal app: the builds lie in a private repository, the store on thixapps.de names version, checksum, signature and a
+    /// short-lived download address (<see cref="Business.CatalogService"/>, docs/PERSONAL-APPS.md).
+    /// </summary>
+    Store,
 }
 
 /// <summary>
@@ -89,8 +95,17 @@ public sealed record ThixApp
     /// </summary>
     public IReadOnlyList<AppScreenshot> Screenshots { get; init; } = [];
 
-    /// <summary>The page of the project.</summary>
-    public string ProjectUrl => $"https://github.com/{Repository}";
+    /// <summary>
+    /// The SHA-256 of the logo of a personal app (<see cref="Business.CatalogService.LogoFile"/>), null for a built-in app (its logo is an
+    /// asset) and for a personal app without one. Part of the value: a new logo makes a new entry.
+    /// </summary>
+    public string? LogoSha256 { get; init; }
+
+    /// <summary>A personal app of the signed-in account (from the store on thixapps.de), not one of <see cref="Business.AppCatalog"/>.</summary>
+    public bool IsPersonal => Feed == FeedKind.Store;
+
+    /// <summary>The page of the project ("" for a personal app: its repository is private and its name never reaches the launcher).</summary>
+    public string ProjectUrl => IsPersonal ? "" : $"https://github.com/{Repository}";
 
     /// <summary>True when the app installs and updates without asking on this system.</summary>
     public bool InstallsQuietly => !OperatingSystem.IsWindows() || WindowsMsiUpgradeCode.HasValue || WindowsQuietInstallArguments is not null;

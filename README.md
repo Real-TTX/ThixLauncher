@@ -31,6 +31,10 @@ installierten Apps, der **Store** mit allen Apps – mit ihren Screenshots und �
 |---|---|
 | ![Mit der MatCloud verbunden](docs/images/main-settings-cloud-light.png) | ![Der Code wartet auf die Bestätigung](docs/images/main-settings-cloud-code-dark.png) |
 
+| Persönliche Apps im Store | Eine persönliche App, nicht mehr freigegeben |
+|---|---|
+| ![ThixLab groß im Store, ThixBeta mit „Nicht mehr freigegeben“](docs/images/main-store-personal-light.png) | ![Die Seite von ThixBeta mit dem Hinweis](docs/images/main-detail-personal-revoked-dark.png) |
+
 ## Installation
 
 Fertige Builds gibt es unter [Releases](https://github.com/Real-TTX/ThixLauncher/releases):
@@ -108,6 +112,15 @@ Nightlies aus dem Branch `dev` stehen im Pre-Release `nightly-channel`.
   ThixLauncher bei der MatCloud eine Anmeldung für die App (`POST /api/v1/devices/handoff`) und legt sie für ihren ersten Start ab
   (`%LocalAppData%\Thix\MatCloud\handoff`, gilt einmal und einen Tag). Ist die MatCloud nicht erreichbar, wird die App trotzdem
   installiert und meldet sich später selbst an – die Cloud hält nie eine Installation auf. Abschaltbar mit „Neue Apps gleich verbinden“.
+- **Persönliche Apps:** Ist ThixLauncher bei der MatCloud angemeldet, holt er vom Store auf thixapps.de die Apps, die der Eigentümer
+  diesem Konto freigegeben hat – nur im Launcher, nie auf der Website. Die MatCloud bestätigt mit einem kurzen, signierten Ticket, wer
+  angemeldet ist; der Launcher schickt es nur an einen Store, der diese MatCloud kennt. Die Pakete liegen in privaten Repositories: der
+  Store nennt Version, SHA-256 und eine kurzlebige Download-Adresse, der Launcher bekommt nie ein GitHub-Token und installiert nur,
+  was die CI dieser Repositories mit dem Release-Schlüssel signiert hat (`ReleaseSignature`, `node tools/release-signing.js`). Der
+  Katalog liegt im Datenordner (`personal-apps.json`, Logos in `personal-apps/`), damit eine installierte persönliche App auch
+  abgemeldet erkannt wird. Nimmt der Eigentümer eine Freigabe weg, bleibt die App installiert und startet, bekommt aber keine Updates
+  mehr („Nicht mehr freigegeben“); entfernt wird nichts ungefragt. Einstellungen › Cloud zeigt den Stand, „Jetzt abrufen“ holt ihn neu.
+  Die Schnittstellen stehen in [docs/PERSONAL-APPS.md](docs/PERSONAL-APPS.md).
 - **Autostart** bei der Anmeldung (Windows: `HKCU\…\Run`, macOS: LaunchAgent) – unsichtbar im Tray.
 
 ### Tastenkürzel (macOS: ⌘ statt Strg)
@@ -132,13 +145,13 @@ Windows: `HKLM\SOFTWARE\Policies\ThixLauncher` (DWORD = 1), macOS: Konfiguration
 | `LockConfiguration` | Die Einstellungen sind schreibgeschützt (Apps starten geht weiter). |
 | `DisableAppChanges` | Keine App wird über den Launcher installiert, aktualisiert oder entfernt. |
 | `DisableUpdates` | ThixLauncher sucht und installiert keine eigenen Updates. |
-| `DisableCloud` | ThixLauncher meldet sich nicht bei der MatCloud an und gibt keine Anmeldung an Apps weiter. |
+| `DisableCloud` | ThixLauncher meldet sich nicht bei der MatCloud an und gibt keine Anmeldung an Apps weiter; persönliche Apps gibt es dann nicht (installierte bleiben, ohne Updates). |
 
 ## Aufbau
 
 | Projekt | Inhalt |
 |---|---|
-| `src/ThixLauncher.Core` | Modelle, Business-Layer (nur statische Klassen: `AppService`, `AppCatalog`, `SettingsService`, `CloudService`, `UpdateService`, `InstallService`, `AccessPolicy` …), Release-Feeds (`ReleaseFeed`), der Vertrag der MatCloud (`MatCloud/`, Kopie aus MatCloud) und die Plattformen (`WindowsAppSystem`, `MacAppSystem`) |
+| `src/ThixLauncher.Core` | Modelle, Business-Layer (nur statische Klassen: `AppService`, `AppCatalog`, `CatalogService` (persönliche Apps), `SettingsService`, `CloudService`, `UpdateService`, `InstallService`, `AccessPolicy` …), Release-Feeds (`ReleaseFeed`, der Store auf thixapps.de `StoreApi`, `ReleaseSignature`), der Vertrag der MatCloud (`MatCloud/`, Kopie aus MatCloud) und die Plattformen (`WindowsAppSystem`, `MacAppSystem`) |
 | `src/ThixLauncher` | Avalonia-UI mit **MatDesktop** (Kopie aus MatDesign): Hauptfenster, Seiten, Tray, Setup, Selbsttest, Snapshots |
 | `tests/ThixLauncher.Tests` | Business-Layer gegen GitHub und einen Computer im Speicher, UI headless gerendert |
 | `branding` | Logo in vier Detailstufen (Icon, klein, Tray, Wortmarke) und alle gerenderten Größen |
