@@ -86,8 +86,11 @@ Nightlies aus dem Branch `dev` stehen im Pre-Release `nightly-channel`.
   Bibliothek mit den Apps, für die es ein Update gibt. Solange Updates warten, bringt **„Alle aktualisieren (n)“** neben der Suche
   (auch Strg+U und das Tray-Menü) jede dieser Apps nacheinander auf den neuesten Stand; was nicht ging, steht danach mit Grund über
   den Apps. Wartet ein Update von ThixLauncher selbst, zeigt „Updates“ es darüber an.
+- **Kacheln:** Jede Kachel hat einen runden **Start-Knopf** – unter dem Mauszeiger und auf der gewählten Kachel, mit der
+  Tastatur die **Leertaste** –, der die App öffnet, installiert oder aktualisiert. Der Zustand steht als Plakette in der Ecke
+  („Update auf 0.1.12“, „Wird installiert“), während der Arbeit läuft der Fortschritt auf dem Bild. Enter öffnet die Seite der App.
 - **Store:** eine App groß (zuerst die erste, die noch nicht installiert ist; ‹ › blättert durch alle) und darunter alle Apps als
-  Kacheln. Ein Klick öffnet die **Seite der App**: ihre Screenshots (eins groß, die anderen zum Anklicken), Übersicht,
+  Kacheln mit ihrem ersten Screenshot. Ein Klick öffnet die **Seite der App**: ihre Screenshots (eins groß, die anderen zum Anklicken), Übersicht,
   **Änderungen** und Details, mit Installieren / Aktualisieren / Öffnen / Deinstallieren.
 - **GitHub, ohne Limit:** Die Screenshots kommen aus `docs/images` des Repositorys der App
   (`raw.githubusercontent.com/<repo>/main/docs/images/…`, im dunklen Design die `-dark`-Variante, sonst die helle), die

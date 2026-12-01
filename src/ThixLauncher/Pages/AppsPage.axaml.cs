@@ -402,20 +402,34 @@ public partial class AppsPage : UserControl
         }
     }
 
+    /// <summary>Enter opens the chosen app's page, Space runs its main action (the play button of the tile); both open the store on "Apps hinzufügen".</summary>
     private void OnListKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None)
+        if (e.Key is not (Key.Enter or Key.Space) || e.KeyModifiers != KeyModifiers.None || (e.Source as Avalonia.Visual)?.FindAncestorOfType<Button>(includeSelf: true) is not null)
         {
-            if (AppList.SelectedItem is AddAppsCard)
+            return;
+        }
+
+        if (AppList.SelectedItem is AddAppsCard)
+        {
+            StoreRequested?.Invoke(this, EventArgs.Empty);
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.Space)
+        {
+            if (AppList.SelectedItem is AppCard card)
             {
-                StoreRequested?.Invoke(this, EventArgs.Empty);
+                card.RunMainAction();
                 e.Handled = true;
-                return;
             }
 
-            OpenDetails();
-            e.Handled = true;
+            return;
         }
+
+        OpenDetails();
+        e.Handled = true;
     }
 
     private async void OnRefreshClick(object? sender, RoutedEventArgs e) => await CheckForUpdatesAsync();

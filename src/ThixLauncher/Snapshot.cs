@@ -44,7 +44,7 @@ internal static class Snapshot
     private static readonly string[] ThemedPictures =
     [
         "setup-welcome", "setup-options", "setup-progress", "setup-finish", "setup-update", "setup-uninstall",
-        "main-apps", "main-list", "main-store", "main-installing", "main-detail", "main-detail-changes", "main-settings", "main-settings-cloud-code", "main-settings-cloud", "main-about", "main-folded", "dialog-install-options", "dialog-uninstall", "toast",
+        "main-apps", "main-list", "main-store", "main-installing", "main-store-tiles", "main-updating", "main-detail", "main-detail-changes", "main-settings", "main-settings-cloud-code", "main-settings-cloud", "main-about", "main-folded", "dialog-install-options", "dialog-uninstall", "toast",
     ];
 
     /// <summary>Every file a snapshot writes (the tray icons are the same in both themes).</summary>
@@ -121,7 +121,7 @@ internal static class Snapshot
                 Application.Current.RequestedThemeVariant = theme == "dark" ? ThemeVariant.Dark : ThemeVariant.Light;
                 ResetSample(system);
                 RenderSetup(folder, theme, report);
-                RenderMainWindow(folder, theme, system, report);
+                RenderMainWindow(folder, theme, report);
                 RenderToast(folder, theme, report);
             }
 
@@ -194,7 +194,7 @@ internal static class Snapshot
         window.Close();
     }
 
-    private static void RenderMainWindow(string folder, string theme, SampleAppSystem system, SnapshotReport report)
+    private static void RenderMainWindow(string folder, string theme, SnapshotReport report)
     {
         var window = new MainWindow();
         window.ShowWindow();
@@ -228,16 +228,45 @@ internal static class Snapshot
         Wait(asking);
         Settle(window);
 
-        // ThixNote while it installs, big in the store.
-        system.Hold = new TaskCompletionSource();
+        // ThixNote while it installs, big in the store: its download held at a fixed share (a moving bar would be caught anywhere).
+        var github = (SampleGitHub)ReleaseFeed.HandlerForTests!;
+        github.HoldDownloads = new TaskCompletionSource();
         var installing = AppService.InstallAsync("thixnote");
+        SettleUntil(window, () => AppService.Get("thixnote").Progress?.Fraction > 0);
         window.Store.ShowHero("thixnote");
         SettlePictures(window);
         Save(window, folder, $"main-installing-{theme}.png", report);
-        system.Hold.TrySetResult();
+
+        // The tiles of the store further down: ThixNote installing on its tile, ThixFred chosen with its play button.
+        window.Store.Select("thixnote");
+        Settle(window, waitLonger: true);
+        window.Store.Select("thixfred");
+        SettlePictures(window);
+        Save(window, folder, $"main-store-tiles-{theme}.png", report);
+
+        // The library while ThixClip updates (ThixFred chosen with its play button); the update is called off again.
+        using (var cancel = new CancellationTokenSource())
+        {
+            var updating = AppService.InstallAsync("thixclip", cancellationToken: cancel.Token);
+            SettleUntil(window, () => AppService.Get("thixclip").Progress?.Fraction > 0);
+            window.ShowApps(AppFilter.Installed, "thixfred");
+            Settle(window, waitLonger: true);
+            Save(window, folder, $"main-updating-{theme}.png", report);
+            cancel.Cancel();
+            try
+            {
+                Wait(updating);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        }
+
+        github.HoldDownloads.TrySetResult();
         Wait(installing);
-        system.Hold = null;
+        github.HoldDownloads = null;
         Settle(window);
+        window.ShowStore();
         window.Store.ShowHero("thixcalc");
 
         // The page of ThixClip opened from the store: its pictures, then its changes on GitHub.
@@ -344,6 +373,18 @@ internal static class Snapshot
         }
         while (DateTime.UtcNow < until && window.GetVisualDescendants().OfType<Controls.AppPicture>()
                    .Any(picture => picture.IsEffectivelyVisible && picture.Picture is not null && !picture.HasPicture));
+    }
+
+    /// <summary>Settles until <paramref name="condition"/> holds (work of the business layer on a worker), at most 5 s.</summary>
+    private static void SettleUntil(Window window, Func<bool> condition)
+    {
+        var until = DateTime.UtcNow.AddSeconds(5);
+        while (!condition() && DateTime.UtcNow < until)
+        {
+            Settle(window);
+        }
+
+        Settle(window);
     }
 
     /// <summary>Lets the dispatcher, the layout and the render timer run; longer for images and animations.</summary>

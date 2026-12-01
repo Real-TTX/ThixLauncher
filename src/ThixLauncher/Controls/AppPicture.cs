@@ -12,7 +12,8 @@ namespace ThixLauncher.Controls;
 /// A picture of an app from its GitHub repository (<see cref="StoreService.PictureAsync"/>): the cover of a tile, the big
 /// picture of the store and the gallery of the app's page. It loads in the background when it is shown and again when the
 /// theme changes (light / dark picture); until then – or without a connection – the band colour with the app's logo (or
-/// nothing, <see cref="ShowsLogo"/>) stands in. Several on one page are independent.
+/// nothing, <see cref="ShowsLogo"/>) stands in. A light picture shown in the dark theme (the app has no dark one) carries the
+/// class <c>light-in-dark</c> (a tile dims it). Several on one page are independent.
 /// </summary>
 public sealed class AppPicture : Border
 {
@@ -105,12 +106,14 @@ public sealed class AppPicture : Border
             return;
         }
 
-        var path = await StoreService.PictureAsync(app, picture, ActualThemeVariant == ThemeVariant.Dark);
+        var dark = ActualThemeVariant == ThemeVariant.Dark;
+        var path = await StoreService.PictureAsync(app, picture, dark);
         var bitmap = path is null ? null : await Ui.PictureAsync(path, DecodeWidth);
         if (load == _loads)
         {
             _image.Source = bitmap;
             _logo.IsVisible = _showsLogo && bitmap is null;
+            Classes.Set("light-in-dark", dark && bitmap is not null && Path.GetFileName(path) != StoreService.DarkFileOf(picture.File));
         }
     }
 }

@@ -9,15 +9,19 @@ using ThixLauncher.Core.Models;
 namespace ThixLauncher.Controls;
 
 /// <summary>
-/// The last tile (or row) of the library: "Apps hinzufügen" – a click, Enter or a double click opens the store. It looks like an
-/// app's tile (the same size, the band on top) with a big plus instead of a cover.
+/// The last tile (or row) of the library: "Apps hinzufügen" – a click, Enter or a double click opens the store. It is a poster
+/// like an app's tile (the same size, the band fills it, the texts at the foot) with a big round plus instead of a logo; the plus
+/// turns to the accent under the pointer (TileStyles.axaml).
 /// </summary>
 public sealed class AddAppsCard : Decorator
 {
+    /// <summary>The whole sentence: the line of the row, the tool tip of the tile (whose line is short).</summary>
+    private const string LongLine = "Alle Thix-Apps im Store – mit einem Klick installiert";
+
     public AddAppsCard(AppsView view)
     {
         AutomationProperties.SetName(this, "Apps hinzufügen");
-        ToolTip.SetTip(this, "Weitere Thix-Apps im Store");
+        ToolTip.SetTip(this, LongLine);
         ShowView(view);
     }
 
@@ -26,45 +30,50 @@ public sealed class AddAppsCard : Decorator
     public void ShowView(AppsView view)
     {
         View = view;
-        var title = new TextBlock { Text = "Apps hinzufügen", FontWeight = FontWeight.SemiBold, FontSize = MatTokens.Type.FsLg };
-        var line = new TextBlock { Text = "Alle Thix-Apps im Store – mit einem Klick installiert", TextWrapping = TextWrapping.Wrap }
-            .Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
+        var title = new TextBlock { Text = "Apps hinzufügen", FontWeight = FontWeight.SemiBold, FontSize = MatTokens.Type.FsLg, TextTrimming = TextTrimming.CharacterEllipsis };
         if (view == AppsView.Tiles)
         {
-            var radius = MatTokens.Size.RadiusLg - 1;
-            var band = new Border
-            {
-                Height = 150,
-                CornerRadius = new CornerRadius(radius, radius, 0, 0),
-                Child = Plus(64, 30),
-            };
-            band.Classes.Add("app-band");
-            title.HorizontalAlignment = HorizontalAlignment.Center;
-            line.TextAlignment = TextAlignment.Center;
-            var texts = new StackPanel { Margin = new Thickness(16, 12, 16, 10), Spacing = 4, Children = { title, line } };
-            var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), Children = { band, texts } };
+            var line = new TextBlock { Text = "Alle Thix-Apps im Store", FontSize = MatTokens.Type.FsSm, TextTrimming = TextTrimming.CharacterEllipsis }
+                .Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
+            // The plus where an app's logo stands (the picture part of AppCard, the logo a little above its middle).
+            var plus = Plus(76, 30);
+            plus.Margin = new Thickness(0, 0, 0, 24);
+            var art = new Panel { Height = AppCard.ArtHeight, Children = { plus } };
+            var texts = new StackPanel { Margin = new Thickness(16, 0, 16, 14), Spacing = 1, VerticalAlignment = VerticalAlignment.Top, Children = { title, line } };
+            var content = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), Children = { art, texts } };
             Grid.SetRow(texts, 1);
-            Child = grid;
+            var radius = MatTokens.Size.RadiusLg - 1;
+            var ring = new Border { CornerRadius = new CornerRadius(radius), IsHitTestVisible = false };
+            ring.Classes.Add("tile-ring");
+            var band = new Border { CornerRadius = new CornerRadius(radius), ClipToBounds = true, Child = new Panel { Children = { content, ring } } };
+            band.Classes.Add("app-band");
+            Child = band;
             return;
         }
 
-        var plus = Plus(60, 26);
-        plus.Margin = new Thickness(0, 0, 16, 0);
-        var rowTexts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { title, line } };
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { plus, rowTexts } };
+        var rowLine = new TextBlock { Text = LongLine, TextWrapping = TextWrapping.Wrap }
+            .Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
+        var rowPlus = Plus(60, 26);
+        rowPlus.Margin = new Thickness(0, 0, 16, 0);
+        var rowTexts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { title, rowLine } };
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { rowPlus, rowTexts } };
         Grid.SetColumn(rowTexts, 1);
         Child = row;
     }
 
-    /// <summary>A round plus in the tint of the accent.</summary>
-    private static Border Plus(double size, double iconSize) => new Border
+    /// <summary>A round plus in the tint of the accent (class <c>add-plus</c>: the accent under the pointer).</summary>
+    private static Border Plus(double size, double iconSize)
     {
-        Width = size,
-        Height = size,
-        CornerRadius = new CornerRadius(size / 2),
-        HorizontalAlignment = HorizontalAlignment.Center,
-        VerticalAlignment = VerticalAlignment.Center,
-        Child = new MatIcon { Icon = "plus", Size = iconSize, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
-            .Use(MatIcon.ForegroundProperty, "Mat.AccentText"),
-    }.Use(Border.BackgroundProperty, "Mat.AccentSoft");
+        var plus = new Border
+        {
+            Width = size,
+            Height = size,
+            CornerRadius = new CornerRadius(size / 2),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = new MatIcon { Icon = "plus", Size = iconSize, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+        };
+        plus.Classes.Add("add-plus");
+        return plus;
+    }
 }

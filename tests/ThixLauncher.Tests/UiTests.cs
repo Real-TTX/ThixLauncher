@@ -55,10 +55,11 @@ public sealed class UiTests
         Assert.Equal(["ThixCalc", "ThixCalendar", "ThixClip", "ThixContacts", "ThixFred", "ThixGate", "ThixMail", "ThixNote", "ThixPdf", "ThixScribe", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], rows.Select(row => row.App.Name));
         var clip = rows[2];
         Assert.Equal("Aktualisieren", clip.ActionText);
-        Assert.Equal("Update verfügbar", clip.Badge.Text);
+        Assert.Equal("Update auf 0.1.12", clip.Badge.Text); // a tile names the waiting version on its badge
         Assert.Contains("Installiert: 0.1.9-20261110 · Neu: 0.1.12-20261115", clip.VersionText);
         Assert.Equal("Installieren", rows[0].ActionText);
-        Assert.Equal("Nicht installiert", rows[0].Badge.Text);
+        Assert.False(rows[0].ShowsBadge); // a store tile leaves "Nicht installiert" out; a screen reader hears it
+        Assert.StartsWith("Nicht installiert · Version 0.1.", Avalonia.Automation.AutomationProperties.GetHelpText(rows[0]));
 
         // the installed app sits in the title bar and starts with one click
         Assert.Single(window.QuickLaunchButtons);
@@ -345,6 +346,118 @@ public sealed class UiTests
         Settle(again);
         Assert.Equal(AppsView.Tiles, SettingsService.Get().AppsView);
         again.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task A_tile_runs_its_main_action_from_the_play_button_and_shows_its_state_as_a_badge_only_where_it_says_something()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.Add(AppCatalog.Find("thixfred")!, "0.1.1-20261117");
+        await AppService.RefreshAsync();
+        var window = Open();
+
+        // the library holds installed apps: an update is a badge with its version, "Installiert" is not; the busy line is the tagline
+        var libraryClip = window.Apps.Cards.Single(card => card.App.Id == "thixclip");
+        var libraryFred = window.Apps.Cards.Single(card => card.App.Id == "thixfred");
+        Assert.True(libraryClip.ShowsBadge);
+        Assert.Equal("Update auf 0.1.12", libraryClip.Badge.Text);
+        Assert.False(libraryFred.ShowsBadge);
+        Assert.Equal(libraryFred.App.Tagline, libraryFred.TileLine);
+        Assert.Equal("Aktualisieren: ThixClip", Avalonia.Automation.AutomationProperties.GetName(libraryClip.PlayButton));
+        Assert.Equal("Öffnen: ThixFred", Avalonia.Automation.AutomationProperties.GetName(libraryFred.PlayButton));
+        Assert.Equal("Öffnen: ThixFred (Leertaste)", ToolTip.GetTip(libraryFred.PlayButton));
+        Assert.Equal("Installiert · Version 0.1.1-20261117", Avalonia.Automation.AutomationProperties.GetHelpText(libraryFred));
+        Assert.True(libraryFred.HasPlayButton);
+        Assert.False(libraryFred.HasProgress);
+
+        // the icon of the play button: "play" filled for Öffnen, "download" for Aktualisieren and Installieren
+        var fredIcon = Assert.IsType<MatDesktop.MatIcon>(libraryFred.PlayButton.Content);
+        Assert.Equal("play", fredIcon.Icon);
+        Assert.True(fredIcon.IsFilled);
+        var clipIcon = Assert.IsType<MatDesktop.MatIcon>(libraryClip.PlayButton.Content);
+        Assert.Equal("download", clipIcon.Icon);
+        Assert.False(clipIcon.IsFilled);
+
+        // the play button is there on the chosen tile (not only under the pointer), and not on the others: no hidden buttons
+        Assert.True(window.Apps.Select("thixclip"));
+        Settle(window);
+        Assert.True(libraryClip.PlayButton.IsEffectivelyVisible);
+        Assert.False(libraryFred.PlayButton.IsEffectivelyVisible);
+        Assert.True(window.Apps.Select("thixfred"));
+        Settle(window);
+        Assert.True(libraryFred.PlayButton.IsEffectivelyVisible);
+        Assert.False(libraryClip.PlayButton.IsEffectivelyVisible);
+
+        // the play button runs the main action: ThixFred starts
+        libraryFred.PlayButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        await WaitUntil(window, () => data.System.Launched.Count == 1);
+        Assert.Equal(["thixfred"], data.System.Launched);
+
+        // the keyboard: Space on the chosen tile runs it too (Enter stays the app's page)
+        window.Apps.FocusList();
+        window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        await WaitUntil(window, () => data.System.Launched.Count == 2);
+        Assert.Equal(["thixfred", "thixfred"], data.System.Launched);
+        Assert.Same(window.Apps, window.PageHost.Content);
+
+        // the rows name every state in its words
+        window.Apps.ShowView(AppsView.List, remember: false);
+        Settle(window);
+        Assert.True(libraryFred.ShowsBadge);
+        Assert.Equal("Installiert", libraryFred.Badge.Text);
+        Assert.Equal("Update verfügbar", libraryClip.Badge.Text);
+        window.Apps.ShowView(AppsView.Tiles, remember: false);
+        Settle(window);
+        Assert.False(libraryFred.ShowsBadge);
+        Assert.Equal("Update auf 0.1.12", libraryClip.Badge.Text);
+
+        // the store marks the installed apps and leaves the others plain; the play button installs there
+        window.ShowStore();
+        Settle(window);
+        var store = window.Store.Cards;
+        Assert.True(store.Single(card => card.App.Id == "thixfred").ShowsBadge);
+        var note = store.Single(card => card.App.Id == "thixnote");
+        Assert.False(note.ShowsBadge);
+        Assert.Equal("Nicht installiert", note.Badge.Text);
+        Assert.Equal("Installieren: ThixNote", Avalonia.Automation.AutomationProperties.GetName(note.PlayButton));
+        Assert.Equal("download", Assert.IsType<MatDesktop.MatIcon>(note.PlayButton.Content).Icon);
+
+        // an app whose setup asks says so on the play button
+        foreach (var card in store.Where(card => card.MainAction.Action == AppAction.Install))
+        {
+            Assert.Equal(!card.App.InstallsQuietly, ToolTip.GetTip(card.PlayButton) is string tip && tip.Contains("Das Setup der App öffnet sich", StringComparison.Ordinal));
+        }
+
+        // while an app is busy its tile shows it as a badge, says what the badge does not and shows the progress, and offers nothing to click
+        data.System.Hold = new TaskCompletionSource();
+        var installing = AppService.InstallAsync("thixcalc");
+        await WaitUntil(window, () => AppService.Get("thixcalc").IsBusy);
+        Settle(window);
+        var calc = store.Single(card => card.App.Id == "thixcalc");
+        Assert.True(window.Store.Select("thixcalc"));
+        Settle(window);
+        Assert.True(calc.ShowsBadge);
+        Assert.Equal("Wird installiert", calc.Badge.Text); // no "…" on the small pill
+        Assert.NotEqual(calc.App.Tagline, calc.TileLine);
+        Assert.DoesNotContain("wird installiert", calc.TileLine, StringComparison.OrdinalIgnoreCase);
+        Assert.StartsWith("Version 0.1.", calc.TileLine); // the setup step only repeats the badge: the version instead
+        Assert.True(calc.HasProgress);
+        Assert.False(calc.HasPlayButton);
+        Assert.False(calc.PlayButton.IsEffectivelyVisible);
+        window.Store.FocusList();
+        window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None); // nothing to run while busy
+        Settle(window);
+        Assert.Same(window.Store, window.PageHost.Content);
+        data.System.Hold.TrySetResult();
+        await WaitUntil(window, () => installing.IsCompleted);
+        Settle(window);
+        Assert.False(calc.HasProgress);
+        Assert.True(calc.HasPlayButton);
+        Assert.True(calc.PlayButton.IsEffectivelyVisible);
+        Assert.Equal(calc.App.Tagline, calc.TileLine);
+        Assert.Equal("Öffnen: ThixCalc", Avalonia.Automation.AutomationProperties.GetName(calc.PlayButton));
+        window.Close();
     }
 
     [AvaloniaFact]

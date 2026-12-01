@@ -157,6 +157,31 @@ internal static class Ui
         _ => ("Mat.Surface3", "Mat.TextMuted"),
     };
 
+    /// <summary>The colour of the state as a dot (the badge on a tile's picture): amber, green, blue, else grey.</summary>
+    public static string StateDotColor(AppStatus status) => status.State switch
+    {
+        AppState.UpdateAvailable => "Mat.Warning",
+        AppState.Installed => "Mat.Success",
+        AppState.Installing or AppState.Updating or AppState.Removing => "Mat.Info",
+        _ => "Mat.TextFaint",
+    };
+
+    /// <summary>
+    /// What a busy app is doing, short, without the words of its badge (the line of a tile, under the badge "Wird installiert"):
+    /// the step with its share ("Herunterladen · 42 %"), a step of its own ("Paket entpacken", "Das Setup von ThixNote ist
+    /// geöffnet …"); a step that only repeats the state ("ThixNote wird installiert") gives way to the versions ("0.1.9 → 0.1.12",
+    /// "Version 1.1.1 · 12 MB").
+    /// </summary>
+    public static string BusyLine(AppStatus status) => status.Progress switch
+    {
+        { Fraction: { } fraction } progress => $"{progress.Step} · {fraction * 100:0} %",
+        { Step.Length: > 0 } progress when !progress.Step.StartsWith($"{status.App.Name} wird ", StringComparison.Ordinal) => progress.Step,
+        _ => ShortVersionLine(status),
+    };
+
+    /// <summary>The state on a tile's picture: the words of <see cref="StateText"/> without the trailing "…" (a short pill would read as cut off).</summary>
+    public static string StateTextOnPicture(AppStatus status) => StateText(status).TrimEnd('…', ' ');
+
     /// <summary>
     /// The line under the name: "Installiert: 0.1.9 · Neu: 0.1.12" and the like. While an action runs it keeps the version: the
     /// state badge and the progress bar say what happens.
@@ -193,6 +218,9 @@ internal static class Ui
             _ => $"Version {latest}" + (status.Latest!.Size is { } size ? $" · {FormatBytes(size)}" : ""),
         };
     }
+
+    /// <summary>A version without its build date: "0.1.12-20261115" → "0.1.12" (the badge of a tile); "" for none.</summary>
+    public static string ShortVersion(string? version) => WithoutDate(version) ?? "";
 
     /// <summary>"0.1.12-20261115" → "0.1.12", "nightly-43-20261116" → "nightly-43".</summary>
     private static string? WithoutDate(string? version) =>

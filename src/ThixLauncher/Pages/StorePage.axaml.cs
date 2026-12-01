@@ -221,11 +221,22 @@ public partial class StorePage : UserControl
         }
     }
 
+    /// <summary>Enter opens the chosen app's page, Space runs its main action (the play button of the tile).</summary>
     private void OnListKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None && AppList.SelectedItem is AppCard card)
+        if (e.KeyModifiers != KeyModifiers.None || AppList.SelectedItem is not AppCard card || (e.Source as Visual)?.FindAncestorOfType<Button>(includeSelf: true) is not null)
+        {
+            return;
+        }
+
+        if (e.Key == Key.Enter)
         {
             DetailsRequested?.Invoke(this, card.App.Id);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Space)
+        {
+            card.RunMainAction();
             e.Handled = true;
         }
     }

@@ -1,14 +1,16 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:ThixLauncher.Controls">
   <!--
-    The tiles of the library and the store (AppCard as a tile, AddAppsCard): the look of the tile itself and of the band on
-    top (the cover picture of the app, or its logo). Included by every page that shows tiles.
+    The tiles of the library and the store (AppCard as a tile, AddAppsCard): posters. The band fills the whole tile and takes the
+    state of the tile – the app's logo big on it (library, "Apps hinzufügen") or its cover picture at the top, fading into it
+    (store) –, the state is a badge top left, the round play button bottom right. Included by every page that shows tiles.
   -->
   <Styles.Resources>
     <!-- A tile: a card of fixed size side by side with the others; the band of the card is clipped to its corners. -->
     <ControlTheme x:Key="AppTile" TargetType="ListBoxItem" BasedOn="{StaticResource MatCardRow}">
       <Setter Property="Width" Value="264" />
-      <Setter Property="Height" Value="318" />
+      <Setter Property="Height" Value="280" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="Margin" Value="0,0,16,16" />
       <Style Selector="^ /template/ Border#Frame">
@@ -17,7 +19,7 @@
     </ControlTheme>
   </Styles.Resources>
 
-  <!-- The band behind the cover or logo of a tile follows the state of the tile (pointer, chosen), like the card itself. -->
+  <!-- The band follows the state of the tile (pointer, chosen), like the card itself; a cover fades into it. -->
   <Style Selector="Border.app-band">
     <Setter Property="Background" Value="{DynamicResource Mat.Surface2}" />
   </Style>
@@ -25,22 +27,120 @@
     <Setter Property="Background" Value="{DynamicResource Mat.Surface3}" />
   </Style>
   <Style Selector="ListBoxItem:selected Border.app-band">
-    <Setter Property="Background" Value="{DynamicResource Mat.AccentSoftStrong}" />
+    <Setter Property="Background" Value="{DynamicResource Mat.AccentSoft}" />
   </Style>
+
+  <!-- The chosen tile: a second accent line inside the card's own, so the choice is plain on a cover too. -->
+  <Style Selector="Border.tile-ring">
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{x:Null}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected Border.tile-ring">
+    <Setter Property="BorderBrush" Value="{DynamicResource Mat.Accent}" />
+  </Style>
+  <Style Selector="ListBoxItem:focus-visible Border.tile-ring">
+    <Setter Property="BorderBrush" Value="{DynamicResource Mat.FocusRing}" />
+  </Style>
+
+  <!-- The cover darkens a touch under the pointer and comes a little closer, the logo grows a little: the tile opens the app's page. -->
   <Style Selector="Border.cover-shade">
     <Setter Property="Background" Value="{DynamicResource Mat.Text}" />
     <Setter Property="Opacity" Value="0" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.18" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
   </Style>
-  <!-- The cover darkens a little under the pointer: the tile is a button to the app's page. -->
-  <Style Selector="ListBoxItem:pointerover Border.app-band > Panel > Border.cover-shade">
-    <Setter Property="Opacity" Value="0.08" />
+  <Style Selector="ListBoxItem:pointerover Border.cover-shade">
+    <Setter Property="Opacity" Value="0.05" />
   </Style>
-  <!-- The logo on the cover gets a ring in the colour of the page so it stands out from any picture. -->
+  <!-- A light picture in the dark theme (the app has no dark one) is dimmed, so it runs out into the dark band without a bright grey edge. -->
+  <Style Selector="controls|AppPicture.tile-cover.light-in-dark">
+    <Setter Property="Opacity" Value="0.8" />
+  </Style>
+  <Style Selector=":is(Control).tile-cover, :is(Control).tile-logo">
+    <Setter Property="RenderTransform" Value="scale(1)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.28" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="ListBoxItem:pointerover :is(Control).tile-cover">
+    <Setter Property="RenderTransform" Value="scale(1.035)" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover :is(Control).tile-logo">
+    <Setter Property="RenderTransform" Value="scale(1.05)" />
+  </Style>
+
+  <!-- The logo on the cover gets a ring in the colour of the card so it stands out from any picture. -->
   <Style Selector="Border.logo-ring">
     <Setter Property="Background" Value="{DynamicResource Mat.Surface}" />
-    <Setter Property="CornerRadius" Value="16" />
-    <Setter Property="Padding" Value="3" />
+    <Setter Property="CornerRadius" Value="15" />
+    <Setter Property="Padding" Value="4" />
     <Setter Property="BorderBrush" Value="{DynamicResource Mat.Border}" />
     <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <!-- The progress of a busy app on the band: on a capsule of the card's colour, so the track reads on any picture. -->
+  <Style Selector="Border.progress-plate">
+    <Setter Property="Background" Value="{DynamicResource Mat.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Mat.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Mat.RadiusPill}" />
+    <Setter Property="Padding" Value="7,6" />
+  </Style>
+  <Style Selector="Border.progress-plate > ProgressBar">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource Mat.BorderStrong}" />
+  </Style>
+
+  <!--
+    The play button: round, the accent (its theme is MatButton.Primary). Not there – no pointer, no screen reader – until the
+    pointer is over the tile, or the tile is chosen or holds the keyboard focus (never only under the pointer); the keyboard
+    runs it with Space on the chosen tile (the pages: AppCard.RunMainAction). It fades in and grows to its size; under the
+    pointer it grows a little more, pressed it gives way.
+  -->
+  <Style Selector="Button.tile-play">
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Mat.RadiusPill}" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="RenderTransform" Value="scale(0.86)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.14" Easing="CubicEaseOut" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.tile-play /template/ Border#Ring">
+    <Setter Property="CornerRadius" Value="{DynamicResource Mat.RadiusPill}" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover Button.tile-play, ListBoxItem:selected Button.tile-play, ListBoxItem:focus-within Button.tile-play">
+    <Setter Property="IsVisible" Value="True" />
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="scale(1)" />
+  </Style>
+  <Style Selector="ListBoxItem Button.tile-play:pointerover">
+    <Setter Property="RenderTransform" Value="scale(1.08)" />
+  </Style>
+  <Style Selector="ListBoxItem Button.tile-play:pressed">
+    <Setter Property="RenderTransform" Value="scale(0.94)" />
+  </Style>
+
+  <!-- "Apps hinzufügen": the plus in the tint of the accent, the accent itself under the pointer or chosen. -->
+  <Style Selector="Border.add-plus">
+    <Setter Property="Background" Value="{DynamicResource Mat.AccentSoftStrong}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Mat.AccentText}" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.16" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="ListBoxItem:pointerover Border.add-plus, ListBoxItem:selected Border.add-plus">
+    <Setter Property="Background" Value="{DynamicResource Mat.Accent}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Mat.OnAccent}" />
   </Style>
 </Styles>
