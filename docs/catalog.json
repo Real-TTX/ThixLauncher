@@ -336,6 +336,50 @@
       ]
     },
     {
+      "id": "thixscribe",
+      "shortName": "scribe",
+      "name": "ThixScribe",
+      "tagline": "Schreibprogramm für Romane und Geschichten",
+      "description": "Das Manuskript in Kapiteln und Szenen mit Fokus- und Schreibmaschinenmodus, Figuren, Orte und Recherche, ein Zeitstrahl der Handlung und ein Denkbrett für Ideen. Dazu Stilanalyse mit Lesbarkeit, Schreibziele mit Statistik und der Export als Normseite, Word, PDF und E-Book. Mit der MatCloud ist jedes Buch auf all deinen Computern gleich.",
+      "repository": "Real-TTX/ThixScribe",
+      "manifest": "https://github.com/Real-TTX/ThixScribe/releases/download/release-channel/thixscribe-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixscribe.png",
+      "project": "https://github.com/Real-TTX/ThixScribe",
+      "cloud": true,
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixScribe/main/docs/images/main-manuscript-light.png",
+          "caption": "Kapitel, Szenen und der Text",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixScribe/main/docs/images/main-manuscript-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixScribe/main/docs/images/main-element-light.png",
+          "caption": "Figuren, Orte und Recherche",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixScribe/main/docs/images/main-element-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixScribe/main/docs/images/main-timeline-light.png",
+          "caption": "Der Zeitstrahl der Handlung",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixScribe/main/docs/images/main-timeline-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixScribe/main/docs/images/main-board-light.png",
+          "caption": "Das Denkbrett",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixScribe/main/docs/images/main-board-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixScribe/main/docs/images/main-analysis-light.png",
+          "caption": "Stilanalyse und Lesbarkeit",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixScribe/main/docs/images/main-analysis-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixScribe/main/docs/images/main-goals-light.png",
+          "caption": "Schreibziele und Statistik",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixScribe/main/docs/images/main-goals-dark.png"
+        }
+      ]
+    },
+    {
       "id": "thixshot",
       "shortName": "shot",
       "name": "ThixShot",

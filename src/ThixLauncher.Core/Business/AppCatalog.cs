@@ -291,6 +291,37 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "thixscribe",
+            ShortName = "scribe",
+            CloudApp = CloudApps.Scribe,
+            Name = "ThixScribe",
+            Tagline = "Schreibprogramm für Romane und Geschichten",
+            Description = "Das Manuskript in Kapiteln und Szenen mit Fokus- und Schreibmaschinenmodus, Figuren, Orte und Recherche, ein " +
+                          "Zeitstrahl der Handlung und ein Denkbrett für Ideen. Dazu Stilanalyse mit Lesbarkeit, Schreibziele mit Statistik und " +
+                          "der Export als Normseite, Word, PDF und E-Book. Mit der MatCloud ist jedes Buch auf all deinen Computern gleich.",
+            Icon = "book",
+            Repository = "Real-TTX/ThixScribe",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "thixscribe-update.json",
+            WindowsExecutable = "ThixScribe.exe",
+            WindowsUninstallKey = "ThixScribe",
+            // ThixScribeSetup.exe (the program itself) --update installs or updates without a window; a running ThixScribe saves the
+            // open text and ends, the installed one starts in the tray.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "ThixScribe.app",
+            MacBundleId = "info.schmoldt.thixscribe",
+            Screenshots =
+            [
+                new AppScreenshot("main-manuscript-light.png", "Kapitel, Szenen und der Text"),
+                new AppScreenshot("main-element-light.png", "Figuren, Orte und Recherche"),
+                new AppScreenshot("main-timeline-light.png", "Der Zeitstrahl der Handlung"),
+                new AppScreenshot("main-board-light.png", "Das Denkbrett"),
+                new AppScreenshot("main-analysis-light.png", "Stilanalyse und Lesbarkeit"),
+                new AppScreenshot("main-goals-light.png", "Schreibziele und Statistik"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixshot",
             ShortName = "shot",
             Name = "ThixShot",
