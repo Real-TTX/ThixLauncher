@@ -110,6 +110,35 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "thixcleaner",
+            ShortName = "clean",
+            CloudApp = CloudApps.Clean,
+            Name = "ThixCleaner",
+            Tagline = "Computer reinigen und pflegen",
+            Description = "Aufräumen ohne Risiko: Die Zustandsprüfung zeigt mit einem Klick, was sich lohnt – temporäre Dateien, Browser-Caches, " +
+                          "Cookies (mit Ausnahmen) und Verlauf, die Registry unter Windows bzw. App-Reste unter macOS. Dazu Autostart, Programme " +
+                          "deinstallieren, Software-Updates, Speicher-Analyse und Duplikate. Alles wird vorher gesichert und protokolliert und lässt " +
+                          "sich mit einem Klick rückgängig machen; mit der MatCloud sind Profile, Ausnahmen und Cookie-Listen auf allen Computern gleich.",
+            Icon = "broom",
+            Repository = "Real-TTX/ThixCleaner",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "thixcleaner-update.json",
+            WindowsExecutable = "ThixCleaner.exe",
+            WindowsUninstallKey = "ThixCleaner",
+            // ThixCleanerSetup.exe (the program itself) --update installs or updates without a window and starts ThixCleaner in the tray.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "ThixCleaner.app",
+            MacBundleId = "info.schmoldt.thixcleaner",
+            Screenshots =
+            [
+                new AppScreenshot("main-overview-light.png", "Zustandsprüfung mit einem Klick"),
+                new AppScreenshot("main-clean-light.png", "Reinigung mit Analyse vorher"),
+                new AppScreenshot("main-run-light.png", "Jede Reinigung im Verlauf – mit Rückgängig"),
+                new AppScreenshot("main-startup-light.png", "Autostart im Griff"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixclip",
             ShortName = "clip",
             CloudApp = CloudApps.Clip,

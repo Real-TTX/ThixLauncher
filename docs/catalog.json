@@ -116,6 +116,40 @@
       ]
     },
     {
+      "id": "thixcleaner",
+      "shortName": "clean",
+      "name": "ThixCleaner",
+      "tagline": "Computer reinigen und pflegen",
+      "description": "Aufräumen ohne Risiko: Die Zustandsprüfung zeigt mit einem Klick, was sich lohnt – temporäre Dateien, Browser-Caches, Cookies (mit Ausnahmen) und Verlauf, die Registry unter Windows bzw. App-Reste unter macOS. Dazu Autostart, Programme deinstallieren, Software-Updates, Speicher-Analyse und Duplikate. Alles wird vorher gesichert und protokolliert und lässt sich mit einem Klick rückgängig machen; mit der MatCloud sind Profile, Ausnahmen und Cookie-Listen auf allen Computern gleich.",
+      "repository": "Real-TTX/ThixCleaner",
+      "manifest": "https://github.com/Real-TTX/ThixCleaner/releases/download/release-channel/thixcleaner-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixcleaner.png",
+      "project": "https://github.com/Real-TTX/ThixCleaner",
+      "cloud": true,
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixCleaner/main/docs/images/main-overview-light.png",
+          "caption": "Zustandsprüfung mit einem Klick",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixCleaner/main/docs/images/main-overview-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixCleaner/main/docs/images/main-clean-light.png",
+          "caption": "Reinigung mit Analyse vorher",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixCleaner/main/docs/images/main-clean-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixCleaner/main/docs/images/main-run-light.png",
+          "caption": "Jede Reinigung im Verlauf – mit Rückgängig",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixCleaner/main/docs/images/main-run-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixCleaner/main/docs/images/main-startup-light.png",
+          "caption": "Autostart im Griff",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixCleaner/main/docs/images/main-startup-dark.png"
+        }
+      ]
+    },
+    {
       "id": "thixclip",
       "shortName": "clip",
       "name": "ThixClip",

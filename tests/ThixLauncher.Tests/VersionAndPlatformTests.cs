@@ -95,7 +95,7 @@ public sealed class VersionAndPlatformTests
     [Fact]
     public void Every_app_of_the_catalog_is_complete()
     {
-        Assert.Equal(["kommaskorrektus", "thixcalc", "thixcalendar", "thixclip", "thixcontacts", "thixdock", "thixflash", "thixfred", "thixgate", "thixmail", "thixnote", "thixpdf", "thixphoto", "thixscribe", "thixshot", "thixshow", "thixspace", "thixsync", "thixtunnel", "thixwrite"], AppCatalog.Apps.Select(app => app.Id));
+        Assert.Equal(["kommaskorrektus", "thixcalc", "thixcalendar", "thixcleaner", "thixclip", "thixcontacts", "thixdock", "thixflash", "thixfred", "thixgate", "thixmail", "thixnote", "thixpdf", "thixphoto", "thixscribe", "thixshot", "thixshow", "thixspace", "thixsync", "thixtunnel", "thixwrite"], AppCatalog.Apps.Select(app => app.Id));
         foreach (var app in AppCatalog.Apps)
         {
             Assert.Matches("^Real-TTX/", app.Repository);   // the owner's repositories (ThixClip …, KommasKorrektus)
