@@ -794,7 +794,10 @@ public sealed class UiTests
         Assert.True(calc.InstallButton.IsEffectivelyVisible);
         calc.InstallButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         await WaitUntil(window, () => AppService.Get("thixcalc").IsBusy);
+        // held in its setup (the download is over): before that the line rightly says "Herunterladen · x %"
+        await WaitUntil(window, () => { lock (data.System.Setups) { return data.System.Setups.Any(setup => setup.AppId == "thixcalc"); } });
         Settle(window);
+        await WaitUntil(window, () => calc.TileLine.StartsWith("Version 0.1.", StringComparison.Ordinal));
         Assert.True(calc.ShowsBadge);
         Assert.Equal("Wird installiert", calc.Badge.Text); // no "…" on the small pill
         Assert.NotEqual(calc.App.Tagline, calc.TileLine);
