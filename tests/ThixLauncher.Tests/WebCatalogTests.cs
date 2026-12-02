@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using ThixLauncher.Core.Business;
+using ThixLauncher.Core.Infrastructure;
 using ThixLauncher.Core.Models;
 
 namespace ThixLauncher.Tests;
@@ -23,6 +24,21 @@ public sealed class WebCatalogTests
         Assert.True(File.Exists(path), $"{WebCatalog.FilePath} is missing: run the tests with THIXLAUNCHER_WRITE_CATALOG=1");
         Assert.True(expected == File.ReadAllText(path).Replace("\r\n", "\n"),
             $"{WebCatalog.FilePath} is not the catalog any more: run the tests with THIXLAUNCHER_WRITE_CATALOG=1");
+    }
+
+    [Fact]
+    public async Task Personal_apps_never_reach_the_catalog_of_the_website_also_when_the_cache_holds_some()
+    {
+        using var data = new TestData();
+        await CloudService.ConnectAsync(SampleCloud.Address, SampleCloud.UserName,
+            SampleCloud.Password, "ANNA-PC");
+        await CatalogService.RefreshAsync(manual: true);
+        Assert.NotEmpty(CatalogService.KnownApps);
+
+        var json = WebCatalog.Json();
+        Assert.DoesNotContain("thixlab", json, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("thixbeta", json, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(json, File.ReadAllText(Path.Combine(Repository.Root, WebCatalog.FilePath)).Replace("\r\n", "\n", StringComparison.Ordinal));
     }
 
     [Fact]

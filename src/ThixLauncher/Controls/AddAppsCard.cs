@@ -35,9 +35,9 @@ public sealed class AddAppsCard : Decorator
         {
             var line = new TextBlock { Text = "Alle Thix-Apps im Store", FontSize = MatTokens.Type.FsSm, TextTrimming = TextTrimming.CharacterEllipsis }
                 .Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
-            // The plus where an app's logo stands (the picture part of AppCard, the logo a little above its middle).
-            var plus = Plus(76, 30);
-            plus.Margin = new Thickness(0, 0, 0, 24);
+            // The plus where an app's logo stands (the picture part of AppCard, the logo a little below its middle).
+            var plus = Plus(80, 30);
+            plus.Margin = AppCard.LibraryLogoMargin;
             var art = new Panel { Height = AppCard.ArtHeight, Children = { plus } };
             var texts = new StackPanel { Margin = new Thickness(16, 0, 16, 14), Spacing = 1, VerticalAlignment = VerticalAlignment.Top, Children = { title, line } };
             var content = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), Children = { art, texts } };

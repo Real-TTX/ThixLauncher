@@ -22,6 +22,86 @@ public sealed class SettingsAndUpdateTests
     }
 
     [Fact]
+    public void Favourites_keep_the_order_they_were_starred_in_and_survive_a_save()
+    {
+        using var data = new TestData();
+        Assert.Empty(SettingsService.Favorites());
+
+        SettingsService.SetFavorite("thixnote", true);
+        SettingsService.SetFavorite("ThixClip", true); // the catalog's spelling is kept
+        SettingsService.SetFavorite("thixcalc", true);
+        Assert.Equal(["thixnote", "thixclip", "thixcalc"], SettingsService.Favorites());
+        Assert.True(SettingsService.IsFavorite("thixclip"));
+        Assert.False(SettingsService.IsFavorite("thixfred"));
+
+        // starring again changes nothing (the place stays); taking the star away and back puts it at the end
+        SettingsService.SetFavorite("thixnote", true);
+        Assert.Equal(["thixnote", "thixclip", "thixcalc"], SettingsService.Favorites());
+        SettingsService.SetFavorite("thixnote", false);
+        SettingsService.SetFavorite("thixnote", false);
+        Assert.Equal(["thixclip", "thixcalc"], SettingsService.Favorites());
+        SettingsService.SetFavorite("thixnote", true);
+        Assert.Equal(["thixclip", "thixcalc", "thixnote"], SettingsService.Favorites());
+
+        // the settings page cannot change them by the way
+        SettingsService.Update(settings => settings with { Theme = ThemeChoice.Dark, FavoriteApps = [] });
+        SettingsStore.Reset();
+        Assert.Equal(["thixclip", "thixcalc", "thixnote"], SettingsService.Get().FavoriteApps);
+        Assert.Equal(ThemeChoice.Dark, SettingsService.Get().Theme);
+    }
+
+    [Fact]
+    public void An_unknown_app_cannot_be_a_favourite_and_an_app_gone_from_the_catalog_is_left_out()
+    {
+        using var data = new TestData();
+        var refused = Assert.Throws<BusinessException>(() => SettingsService.SetFavorite("thixnothing", true));
+        Assert.Equal(nameof(AppSettings.FavoriteApps), refused.Field);
+        Assert.Empty(SettingsService.Get().FavoriteApps);
+
+        // settings.json of an older catalog: the app that is gone is skipped, the others keep their order; its id stays in the file
+        // (it may be a personal app whose catalog is not read yet), what is no app id at all goes
+        Directory.CreateDirectory(AppPaths.DataDirectory);
+        File.WriteAllText(AppPaths.SettingsFile, """{ "FavoriteApps": [ "thixfred", "thixgone", "thixclip", "thixfred", "Thix Gone!" ] }""");
+        SettingsStore.Reset();
+        Assert.Equal(["thixfred", "thixclip"], SettingsService.Favorites());
+        Assert.False(SettingsService.IsFavorite("thixgone"));
+        SettingsService.SetFavorite("thixnote", true);
+        Assert.Equal(["thixfred", "thixclip", "thixnote"], SettingsService.Favorites());
+        Assert.Equal(["thixfred", "thixgone", "thixclip", "thixnote"], SettingsService.Get().FavoriteApps);
+    }
+
+    [Fact]
+    public void A_locked_configuration_leaves_the_favourites_free()
+    {
+        using var data = new TestData();
+        data.Policies.Add("LockConfiguration");
+        SettingsService.SetFavorite("thixclip", true);
+        Assert.True(SettingsService.IsFavorite("thixclip"));
+    }
+
+    [Fact]
+    public async Task Only_installed_favourites_are_offered_to_start_and_a_removed_one_comes_back_with_its_installation()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.12-20261115");
+        data.System.Add(AppCatalog.Find("thixfred")!, "0.1.1-20261117");
+        await AppService.RefreshAsync();
+        Assert.Empty(AppService.InstalledFavorites()); // installed is not a favourite yet
+
+        SettingsService.SetFavorite("thixnote", true); // not installed
+        SettingsService.SetFavorite("thixfred", true);
+        SettingsService.SetFavorite("thixclip", true);
+        Assert.Equal(["thixfred", "thixclip"], AppService.InstalledFavorites().Select(status => status.App.Id));
+
+        await AppService.UninstallAsync("thixfred");
+        Assert.Equal(["thixclip"], AppService.InstalledFavorites().Select(status => status.App.Id));
+        Assert.True(SettingsService.IsFavorite("thixfred")); // the star stays for a new installation
+
+        await AppService.InstallAsync("thixnote");
+        Assert.Equal(["thixnote", "thixclip"], AppService.InstalledFavorites().Select(status => status.App.Id));
+    }
+
+    [Fact]
     public void Values_that_do_not_exist_are_refused_at_their_field()
     {
         using var data = new TestData();

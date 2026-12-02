@@ -52,7 +52,7 @@ public sealed class UiTests
         window.ShowStore();
         Settle(window);
         var rows = window.Store.Cards;
-        Assert.Equal(["ThixCalc", "ThixCalendar", "ThixClip", "ThixContacts", "ThixDock", "ThixFred", "ThixGate", "ThixMail", "ThixNote", "ThixPdf", "ThixPhoto", "ThixScribe", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], rows.Select(row => row.App.Name));
+        Assert.Equal(["ThixCalc", "ThixCalendar", "ThixClip", "ThixContacts", "ThixDock", "ThixFlash", "ThixFred", "ThixGate", "ThixMail", "ThixNote", "ThixPdf", "ThixPhoto", "ThixScribe", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], rows.Select(row => row.App.Name));
         var clip = rows[2];
         Assert.Equal("Aktualisieren", clip.ActionText);
         Assert.Equal("Update auf 0.1.12", clip.Badge.Text); // a tile names the waiting version on its badge
@@ -61,18 +61,24 @@ public sealed class UiTests
         Assert.False(rows[0].ShowsBadge); // a store tile leaves "Nicht installiert" out; a screen reader hears it
         Assert.StartsWith("Nicht installiert · Version 0.1.", Avalonia.Automation.AutomationProperties.GetHelpText(rows[0]));
 
-        // the installed app sits in the title bar and starts with one click
-        Assert.Single(window.QuickLaunchButtons);
-        window.QuickLaunchButtons[0].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        // installed is not yet a favourite: the title bar has no strip; starred, the app sits there and starts with one click
+        Assert.False(window.ShowsFavorites);
+        Assert.Empty(window.FavoriteButtons);
+        SettingsService.SetFavorite("thixclip", true);
+        Settle(window);
+        Assert.True(window.ShowsFavorites);
+        var favorite = Assert.Single(window.FavoriteButtons);
+        Assert.Equal("ThixClip starten", ToolTip.GetTip(favorite));
+        favorite.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         await WaitUntil(window, () => data.System.Launched.Count == 1); // the start runs on a worker thread
         Assert.Equal(["thixclip"], data.System.Launched);
 
-        Assert.StartsWith("18 Thix-Apps · 17 noch nicht installiert", window.Store.SubtitleText.Text);
+        Assert.StartsWith("19 Thix-Apps · 18 noch nicht installiert", window.Store.SubtitleText.Text);
         window.Close();
     }
 
     [AvaloniaFact]
-    public async Task Installing_from_the_store_updates_the_tile_the_library_and_the_title_bar()
+    public async Task Installing_from_the_store_updates_the_tile_and_the_library()
     {
         using var data = new TestData();
         await AppService.RefreshAsync();
@@ -99,7 +105,7 @@ public sealed class UiTests
 
         Assert.Equal("Öffnen", note.ActionText);
         Assert.Equal("Installiert", note.Badge.Text);
-        Assert.Single(window.QuickLaunchButtons);
+        Assert.Empty(window.FavoriteButtons); // a new app is no favourite by itself
         Assert.Equal(["ThixNote"], window.Apps.Cards.Select(card => card.App.Name));
         window.Close();
     }
@@ -401,7 +407,7 @@ public sealed class UiTests
     }
 
     [AvaloniaFact]
-    public async Task A_tile_runs_its_main_action_from_the_play_button_and_shows_its_state_as_a_badge_only_where_it_says_something()
+    public async Task A_click_on_the_picture_of_a_library_tile_starts_the_app_and_its_state_shows_as_a_badge_only_where_it_says_something()
     {
         using var data = new TestData();
         data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
@@ -416,99 +422,502 @@ public sealed class UiTests
         Assert.Equal("Update auf 0.1.12", libraryClip.Badge.Text);
         Assert.False(libraryFred.ShowsBadge);
         Assert.Equal(libraryFred.App.Tagline, libraryFred.TileLine);
-        Assert.Equal("Aktualisieren: ThixClip", Avalonia.Automation.AutomationProperties.GetName(libraryClip.PlayButton));
-        Assert.Equal("Öffnen: ThixFred", Avalonia.Automation.AutomationProperties.GetName(libraryFred.PlayButton));
-        Assert.Equal("Öffnen: ThixFred (Leertaste)", ToolTip.GetTip(libraryFred.PlayButton));
         Assert.Equal("Installiert · Version 0.1.1-20261117", Avalonia.Automation.AutomationProperties.GetHelpText(libraryFred));
-        Assert.True(libraryFred.HasPlayButton);
         Assert.False(libraryFred.HasProgress);
 
-        // the icon of the play button: "play" filled for Öffnen, "download" for Aktualisieren and Installieren
-        var fredIcon = Assert.IsType<MatDesktop.MatIcon>(libraryFred.PlayButton.Content);
-        Assert.Equal("play", fredIcon.Icon);
-        Assert.True(fredIcon.IsFilled);
-        var clipIcon = Assert.IsType<MatDesktop.MatIcon>(libraryClip.PlayButton.Content);
-        Assert.Equal("download", clipIcon.Icon);
-        Assert.False(clipIcon.IsFilled);
+        // no round button at the edge of the picture in the library: the picture itself starts – also while an update waits
+        Assert.False(libraryClip.HasInstallButton);
+        Assert.False(libraryFred.HasInstallButton);
+        Assert.True(libraryClip.CanStart);
+        Assert.True(libraryFred.CanStart);
+        Assert.Equal("ThixFred starten (Klick oder Leertaste)", ToolTip.GetTip(libraryFred.PictureArea));
+        Assert.NotNull(libraryFred.PictureArea.Cursor);
 
-        // the play button is there on the chosen tile (not only under the pointer), and not on the others: no hidden buttons
-        Assert.True(window.Apps.Select("thixclip"));
-        Settle(window);
-        Assert.True(libraryClip.PlayButton.IsEffectivelyVisible);
-        Assert.False(libraryFred.PlayButton.IsEffectivelyVisible);
-        Assert.True(window.Apps.Select("thixfred"));
-        Settle(window);
-        Assert.True(libraryFred.PlayButton.IsEffectivelyVisible);
-        Assert.False(libraryClip.PlayButton.IsEffectivelyVisible);
+        Click(window, libraryClip.PictureArea);
+        await WaitUntil(window, () => data.System.Launched.Count == 1); // the start runs on a worker thread
+        Assert.Equal(["thixclip"], data.System.Launched);
+        Assert.Equal("0.1.9-20261110", AppService.Get("thixclip").Installed!.VersionText); // the installed version: the update waits
+        Assert.Equal("thixclip", window.Apps.Selected?.App.Id);
+        Assert.Same(window.Apps, window.PageHost.Content);
 
-        // the play button runs the main action: ThixFred starts
-        libraryFred.PlayButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-        await WaitUntil(window, () => data.System.Launched.Count == 1);
-        Assert.Equal(["thixfred"], data.System.Launched);
+        // a click on the name only chooses the tile
+        Click(window, libraryFred, new Point(60, libraryFred.Bounds.Height - 40));
+        Assert.Equal("thixfred", window.Apps.Selected?.App.Id);
+        Assert.Single(data.System.Launched);
 
-        // the keyboard: Space on the chosen tile runs it too (Enter stays the app's page)
+        // the keyboard: Space starts the chosen app, Enter stays its page
         window.Apps.FocusList();
         window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
         await WaitUntil(window, () => data.System.Launched.Count == 2);
-        Assert.Equal(["thixfred", "thixfred"], data.System.Launched);
+        Assert.Equal(["thixclip", "thixfred"], data.System.Launched);
+
+        // a double click anywhere on the tile starts it once – on the picture the first click did already
+        DoubleClick(window, libraryFred, new Point(60, libraryFred.Bounds.Height - 40));
+        await WaitUntil(window, () => data.System.Launched.Count == 3);
+        DoubleClick(window, libraryFred.PictureArea);
+        await WaitUntil(window, () => data.System.Launched.Count == 4);
+        Settle(window);
+        await Task.Delay(50);
+        Settle(window);
+        Assert.Equal(["thixclip", "thixfred", "thixfred", "thixfred"], data.System.Launched);
+        Assert.Same(window.Apps, window.PageHost.Content);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task While_an_app_is_busy_a_click_on_its_picture_only_chooses_it()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.Add(AppCatalog.Find("thixfred")!, "0.1.1-20261117");
+        await AppService.RefreshAsync();
+        var window = Open();
+        var clip = window.Apps.Cards.Single(card => card.App.Id == "thixclip");
+        window.Apps.Select("thixfred");
+
+        data.System.Hold = new TaskCompletionSource();
+        var updating = AppService.InstallAsync("thixclip");
+        await WaitUntil(window, () => AppService.Get("thixclip").IsBusy);
+        Settle(window);
+        Assert.False(clip.CanStart);
+        Assert.True(clip.HasProgress);
+        Assert.Null(ToolTip.GetTip(clip.PictureArea));
+
+        Click(window, clip.PictureArea);
+        Assert.Equal("thixclip", window.Apps.Selected?.App.Id);
+        window.Apps.FocusList();
+        window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        Settle(window);
+        await Task.Delay(50);
+        Settle(window);
+        Assert.Empty(data.System.Launched);
+
+        data.System.Hold.TrySetResult();
+        await WaitUntil(window, () => updating.IsCompleted);
+        Settle(window);
+        Assert.True(clip.CanStart);
+        Click(window, clip.PictureArea);
+        await WaitUntil(window, () => data.System.Launched.Count == 1);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Info_opens_the_app_s_page_and_the_star_makes_it_a_favourite_that_stays()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.Add(AppCatalog.Find("thixfred")!, "0.1.1-20261117");
+        await AppService.RefreshAsync();
+        var window = Open();
+        var clip = window.Apps.Cards.Single(card => card.App.Id == "thixclip");
+        var fred = window.Apps.Cards.Single(card => card.App.Id == "thixfred");
+
+        // Info and the star show on the chosen tile (and under the pointer), not on the others: no hidden buttons
+        Assert.True(window.Apps.Select("thixclip"));
+        Settle(window);
+        Assert.True(clip.InfoButton.IsEffectivelyVisible);
+        Assert.True(clip.FavoriteButton.IsEffectivelyVisible);
+        Assert.False(fred.InfoButton.IsEffectivelyVisible);
+        Assert.False(fred.FavoriteButton.IsEffectivelyVisible);
+        Assert.Equal("Details: ThixClip", Avalonia.Automation.AutomationProperties.GetName(clip.InfoButton));
+        Assert.Equal("Zu Favoriten hinzufügen: ThixClip", Avalonia.Automation.AutomationProperties.GetName(clip.FavoriteButton));
+        Assert.Equal("Zu Favoriten hinzufügen", ToolTip.GetTip(clip.FavoriteButton));
+
+        // Info: the app's page, back to the library
+        clip.InfoButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Settle(window);
+        Assert.Equal("thixclip", Assert.IsType<AppDetailPage>(window.PageHost.Content).AppId);
+        Assert.Equal("Bibliothek", window.Detail.BackText);
+        Assert.Empty(data.System.Launched);
+        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        Settle(window);
         Assert.Same(window.Apps, window.PageHost.Content);
 
-        // the rows name every state in its words
+        // the star: ThixFred becomes a favourite – the title bar has it, and its star stays when another tile is chosen
+        Assert.True(window.Apps.Select("thixfred"));
+        Settle(window);
+        Click(window, fred.FavoriteButton);
+        Assert.True(fred.IsFavorite);
+        Assert.True(SettingsService.IsFavorite("thixfred"));
+        Assert.Equal("Aus Favoriten entfernen", ToolTip.GetTip(fred.FavoriteButton));
+        Assert.Empty(data.System.Launched); // the star is no click on the picture
+        Assert.Equal(["thixfred"], window.FavoriteButtons.Select(button => button.Tag));
+        Assert.True(window.Apps.Select("thixclip"));
+        window.MouseMove(new Point(window.Width - 200, 30)); // the pointer leaves the tile, the focus goes with the choice
+        window.Apps.FocusList();
+        Settle(window);
+        Assert.True(fred.FavoriteButton.IsEffectivelyVisible);
+        Assert.False(fred.InfoButton.IsEffectivelyVisible);
+        window.Close();
+
+        // a new window (a new start) knows it; the app's page takes the star away again
+        var again = Open();
+        var fredAgain = again.Apps.Cards.Single(card => card.App.Id == "thixfred");
+        Assert.True(fredAgain.IsFavorite);
+        Assert.True(fredAgain.FavoriteButton.IsEffectivelyVisible);
+        Assert.Equal(["thixfred"], again.FavoriteButtons.Select(button => button.Tag));
+        again.ShowDetails("thixfred");
+        Settle(again);
+        Assert.True(again.Detail.FavoriteButton.IsVisible);
+        Assert.Equal("Favorit", again.Detail.FavoriteLabel.Text);
+        Assert.Contains("on", again.Detail.FavoriteButton.Classes);
+        again.Detail.FavoriteButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Settle(again);
+        Assert.False(SettingsService.IsFavorite("thixfred"));
+        Assert.Equal("Zu Favoriten", again.Detail.FavoriteLabel.Text);
+        Assert.False(again.ShowsFavorites);
+        Assert.Empty(again.FavoriteButtons);
+        Assert.False(fredAgain.IsFavorite);
+
+        // an app that is not installed has no star on its page
+        again.ShowDetails("thixnote");
+        Settle(again);
+        Assert.False(again.Detail.FavoriteButton.IsVisible);
+        again.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Tab_reaches_Info_and_the_star_of_the_chosen_tile_in_the_library_and_the_store()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.Add(AppCatalog.Find("thixfred")!, "0.1.1-20261117");
+        await AppService.RefreshAsync();
+        var window = Open();
+        var fred = window.Apps.Cards.Single(card => card.App.Id == "thixfred");
+        Assert.True(window.Apps.Select("thixfred"));
+        window.Apps.FocusList();
+        Settle(window);
+        var item = Assert.IsType<ListBoxItem>(Focused(window));
+        Assert.Same(fred, item.Content);
+
+        // Tab: Info, then the star; Space on the star makes ThixFred a favourite (and starts nothing)
+        window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+        Settle(window);
+        Assert.Same(fred.InfoButton, Focused(window));
+        window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+        Settle(window);
+        Assert.Same(fred.FavoriteButton, Focused(window));
+        window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None); // a button clicks when Space comes up
+        Settle(window);
+        Assert.True(SettingsService.IsFavorite("thixfred"));
+        Assert.True(fred.IsFavorite);
+        Assert.Empty(data.System.Launched);
+
+        // Shift+Tab goes back: Info, the tile; Enter on Info opens the page like Enter on the tile
+        window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.Shift);
+        Settle(window);
+        Assert.Same(fred.InfoButton, Focused(window));
+        window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.Shift);
+        Settle(window);
+        Assert.Same(item, Focused(window));
+        window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+        Settle(window);
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Settle(window);
+        Assert.Equal("thixfred", Assert.IsType<AppDetailPage>(window.PageHost.Content).AppId);
+
+        // the store: an app not installed has Info and its install button, no star; an installed one Info and the star
+        window.ShowStore();
+        Settle(window);
+        var note = window.Store.Cards.Single(card => card.App.Id == "thixnote");
+        Assert.True(window.Store.Select("thixnote"));
+        window.Store.FocusList();
+        Settle(window);
+        window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+        Settle(window);
+        Assert.Same(note.InfoButton, Focused(window));
+        window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+        Settle(window);
+        Assert.Same(note.InstallButton, Focused(window));
+
+        var storeFred = window.Store.Cards.Single(card => card.App.Id == "thixfred");
+        Assert.True(window.Store.Select("thixfred"));
+        window.Store.FocusList();
+        Settle(window);
+        window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+        window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+        Settle(window);
+        Assert.Same(storeFred.FavoriteButton, Focused(window));
+        window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None); // a button clicks when Space comes up
+        Settle(window);
+        Assert.False(SettingsService.IsFavorite("thixfred"));
+        Assert.Empty(data.System.Launched);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Two_windows_share_the_favourites_and_the_policy_still_lets_the_picture_start()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.Add(AppCatalog.Find("thixfred")!, "0.1.1-20261117");
+        await AppService.RefreshAsync();
+        var a = Open();
+        var b = Open();
+
+        // a star set in one window shows in the other at once: its tile and its title bar (no state of one window is shared)
+        var clipB = b.Apps.Cards.Single(card => card.App.Id == "thixclip");
+        Assert.True(b.Apps.Select("thixclip"));
+        Settle(b);
+        Click(b, clipB.FavoriteButton);
+        Settle(a);
+        Settle(b);
+        Assert.True(a.Apps.Cards.Single(card => card.App.Id == "thixclip").IsFavorite);
+        Assert.False(a.Apps.Cards.Single(card => card.App.Id == "thixfred").IsFavorite);
+        Assert.Equal(["thixclip"], a.FavoriteButtons.Select(button => button.Tag));
+        Assert.Equal(["thixclip"], b.FavoriteButtons.Select(button => button.Tag));
+
+        // each window starts from its own picture
+        Click(a, a.Apps.Cards.Single(card => card.App.Id == "thixfred").PictureArea);
+        await WaitUntil(a, () => data.System.Launched.Count == 1);
+        Click(b, clipB.PictureArea);
+        await WaitUntil(b, () => data.System.Launched.Count == 2);
+        Assert.Equal(["thixfred", "thixclip"], data.System.Launched);
+        b.Close();
+        a.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task An_installed_app_without_its_program_file_says_so_and_starts_nothing()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixfred")!, "0.1.1-20261117");
+        data.System.Installed["thixfred"] = data.System.Installed["thixfred"] with { Executable = null };
+        await AppService.RefreshAsync();
+        var window = Open();
+        var fred = window.Apps.Cards.Single(card => card.App.Id == "thixfred");
+
+        Assert.False(fred.CanStart);
+        Assert.Null(fred.PictureArea.Cursor);
+        Assert.Contains("Programmdatei", ToolTip.GetTip(fred.PictureArea) as string);
+        Click(window, fred.PictureArea);
+        Settle(window);
+        await Task.Delay(50);
+        Settle(window);
+        Assert.Empty(data.System.Launched);
+        Assert.Equal("thixfred", window.Apps.Selected?.App.Id);
+
+        // the row keeps its disabled "Öffnen" with the reason
         window.Apps.ShowView(AppsView.List, remember: false);
         Settle(window);
-        Assert.True(libraryFred.ShowsBadge);
-        Assert.Equal("Installiert", libraryFred.Badge.Text);
-        Assert.Equal("Update verfügbar", libraryClip.Badge.Text);
-        window.Apps.ShowView(AppsView.Tiles, remember: false);
-        Settle(window);
-        Assert.False(libraryFred.ShowsBadge);
-        Assert.Equal("Update auf 0.1.12", libraryClip.Badge.Text);
+        Assert.True(fred.HasActionButton);
+        Assert.Equal("Öffnen", fred.ActionText);
+        window.Close();
+    }
 
-        // the store marks the installed apps and leaves the others plain; the play button installs there
+    [AvaloniaFact]
+    public async Task The_title_bar_and_the_tray_offer_the_installed_favourites_in_their_order()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.Add(AppCatalog.Find("thixfred")!, "0.1.1-20261117");
+        data.System.Add(AppCatalog.Find("thixcalc")!, "0.1.1-20261119");
+        await AppService.RefreshAsync();
+        var window = Open();
+
+        // no favourite: no strip, no start item in the tray – the tray still counts the installed apps
+        Assert.False(window.ShowsFavorites);
+        Assert.Empty(Tray.TrayIcon.StartItems());
+
+        // the order they were starred in; a favourite that is not installed is skipped
+        SettingsService.SetFavorite("thixfred", true);
+        SettingsService.SetFavorite("thixnote", true);
+        SettingsService.SetFavorite("thixclip", true);
+        Settle(window);
+        Assert.True(window.ShowsFavorites);
+        Assert.Equal(["thixfred", "thixclip"], window.FavoriteButtons.Select(button => button.Tag));
+        Assert.Equal(["ThixFred starten", "ThixClip starten"], window.FavoriteButtons.Select(button => ToolTip.GetTip(button)));
+        Assert.Equal([new Tray.TrayStartItem("thixfred", "ThixFred starten", true), new Tray.TrayStartItem("thixclip", "ThixClip starten", true)], Tray.TrayIcon.StartItems());
+
+        // one click on a favourite starts the installed version (also while its update waits)
+        Click(window, window.FavoriteButtons[1]);
+        await WaitUntil(window, () => data.System.Launched.Count == 1);
+        Assert.Equal(["thixclip"], data.System.Launched);
+        Assert.Equal("0.1.9-20261110", AppService.Get("thixclip").Installed!.VersionText);
+
+        // while the app updates its button and its tray item are off
+        data.System.Hold = new TaskCompletionSource();
+        var updating = AppService.InstallAsync("thixclip");
+        await WaitUntil(window, () => AppService.Get("thixclip").IsBusy);
+        Settle(window);
+        Assert.False(window.FavoriteButtons[1].IsEnabled);
+        Assert.True(window.FavoriteButtons[0].IsEnabled);
+        Assert.False(Tray.TrayIcon.StartItems()[1].IsEnabled);
+        data.System.Hold.TrySetResult();
+        await updating;
+        data.System.Hold = null;
+        Settle(window);
+        Assert.True(window.FavoriteButtons[1].IsEnabled);
+
+        // removed, the app leaves the strip and keeps its star; installed again it comes back at its place
+        await AppService.UninstallAsync("thixfred");
+        Settle(window);
+        Assert.Equal(["thixclip"], window.FavoriteButtons.Select(button => button.Tag));
+        Assert.Equal(["thixclip"], Tray.TrayIcon.StartItems().Select(item => item.AppId));
+        await AppService.InstallAsync("thixfred");
+        Settle(window);
+        Assert.Equal(["thixfred", "thixclip"], window.FavoriteButtons.Select(button => button.Tag));
+
+        // the star taken away from every one: the strip goes
+        SettingsService.SetFavorite("thixfred", false);
+        SettingsService.SetFavorite("thixclip", false);
+        Settle(window);
+        Assert.False(window.ShowsFavorites);
+        Assert.Empty(window.FavoriteButtons);
+        Assert.Empty(Tray.TrayIcon.StartItems());
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task A_store_tile_installs_with_one_click_and_an_installed_one_starts_from_its_picture()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.Add(AppCatalog.Find("thixfred")!, "0.1.1-20261117");
+        await AppService.RefreshAsync();
+        var window = Open();
         window.ShowStore();
         Settle(window);
         var store = window.Store.Cards;
-        Assert.True(store.Single(card => card.App.Id == "thixfred").ShowsBadge);
+
+        // the store marks the installed apps and leaves the others plain; one not installed has the round install button and no star
+        var fred = store.Single(card => card.App.Id == "thixfred");
+        Assert.True(fred.ShowsBadge);
+        Assert.False(fred.HasInstallButton);
+        Assert.True(fred.HasFavoriteButton);
+        var clip = store.Single(card => card.App.Id == "thixclip");
+        Assert.False(clip.HasInstallButton); // its update is "Aktualisieren" on its page and in the library
         var note = store.Single(card => card.App.Id == "thixnote");
         Assert.False(note.ShowsBadge);
         Assert.Equal("Nicht installiert", note.Badge.Text);
-        Assert.Equal("Installieren: ThixNote", Avalonia.Automation.AutomationProperties.GetName(note.PlayButton));
-        Assert.Equal("download", Assert.IsType<MatDesktop.MatIcon>(note.PlayButton.Content).Icon);
+        Assert.True(note.HasInstallButton);
+        Assert.False(note.HasFavoriteButton);
+        Assert.False(note.CanStart);
+        Assert.Equal("Installieren: ThixNote", Avalonia.Automation.AutomationProperties.GetName(note.InstallButton));
 
-        // an app whose setup asks says so on the play button
+        // an app whose setup asks says so on the install button
         foreach (var card in store.Where(card => card.MainAction.Action == AppAction.Install))
         {
-            Assert.Equal(!card.App.InstallsQuietly, ToolTip.GetTip(card.PlayButton) is string tip && tip.Contains("Das Setup der App öffnet sich", StringComparison.Ordinal));
+            Assert.True(card.HasInstallButton);
+            Assert.Equal(!card.App.InstallsQuietly, ToolTip.GetTip(card.InstallButton) is string tip && tip.Contains("Das Setup der App öffnet sich", StringComparison.Ordinal));
         }
 
-        // while an app is busy its tile shows it as a badge, says what the badge does not and shows the progress, and offers nothing to click
-        data.System.Hold = new TaskCompletionSource();
-        var installing = AppService.InstallAsync("thixcalc");
-        await WaitUntil(window, () => AppService.Get("thixcalc").IsBusy);
+        // an installed app starts from its picture (the store stays); a click on its name opens its page
+        Assert.True(window.Store.Select("thixfred"));
         Settle(window);
+        Click(window, fred.PictureArea);
+        await WaitUntil(window, () => data.System.Launched.Count == 1);
+        Assert.Equal(["thixfred"], data.System.Launched);
+        Assert.Same(window.Store, window.PageHost.Content);
+        Click(window, fred, new Point(60, fred.Bounds.Height - 40));
+        Assert.Equal("thixfred", Assert.IsType<AppDetailPage>(window.PageHost.Content).AppId);
+        window.ShowStore();
+        Settle(window);
+
+        // ThixClip's update waits: its picture still starts the installed version, the store stays
+        Assert.True(window.Store.Select("thixclip"));
+        Settle(window);
+        Click(window, clip.PictureArea);
+        await WaitUntil(window, () => data.System.Launched.Count == 2);
+        Assert.Equal(["thixfred", "thixclip"], data.System.Launched);
+        Assert.Equal("0.1.9-20261110", AppService.Get("thixclip").Installed!.VersionText);
+        Assert.Same(window.Store, window.PageHost.Content);
+
+        // Space on an installed app's tile starts it; Info on one not installed opens its page
+        Assert.True(window.Store.Select("thixfred"));
+        window.Store.FocusList();
+        window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        await WaitUntil(window, () => data.System.Launched.Count == 3);
+        Assert.Same(window.Store, window.PageHost.Content);
+        note.InfoButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Settle(window);
+        Assert.Equal("thixnote", Assert.IsType<AppDetailPage>(window.PageHost.Content).AppId);
+        window.ShowStore();
+        Settle(window);
+
+        // one click on the install button installs; while busy the tile shows it as a badge, says what the badge does not, shows the progress and offers nothing to click
+        data.System.Hold = new TaskCompletionSource();
         var calc = store.Single(card => card.App.Id == "thixcalc");
         Assert.True(window.Store.Select("thixcalc"));
         Settle(window);
+        Assert.True(calc.InstallButton.IsEffectivelyVisible);
+        calc.InstallButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        await WaitUntil(window, () => AppService.Get("thixcalc").IsBusy);
+        // held in its setup (the download is over): before that the line rightly says "Herunterladen · x %"
+        await WaitUntil(window, () => { lock (data.System.Setups) { return data.System.Setups.Any(setup => setup.AppId == "thixcalc"); } });
+        Settle(window);
+        await WaitUntil(window, () => calc.TileLine.StartsWith("Version 0.1.", StringComparison.Ordinal));
         Assert.True(calc.ShowsBadge);
         Assert.Equal("Wird installiert", calc.Badge.Text); // no "…" on the small pill
         Assert.NotEqual(calc.App.Tagline, calc.TileLine);
         Assert.DoesNotContain("wird installiert", calc.TileLine, StringComparison.OrdinalIgnoreCase);
         Assert.StartsWith("Version 0.1.", calc.TileLine); // the setup step only repeats the badge: the version instead
         Assert.True(calc.HasProgress);
-        Assert.False(calc.HasPlayButton);
-        Assert.False(calc.PlayButton.IsEffectivelyVisible);
+        Assert.False(calc.HasInstallButton);
+        Assert.False(calc.InstallButton.IsEffectivelyVisible);
         window.Store.FocusList();
         window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None); // nothing to run while busy
         Settle(window);
         Assert.Same(window.Store, window.PageHost.Content);
-        data.System.Hold.TrySetResult();
-        await WaitUntil(window, () => installing.IsCompleted);
+        Click(window, calc.PictureArea); // the picture of a busy app is a click on the tile: its page, no start
+        Assert.Equal("thixcalc", Assert.IsType<AppDetailPage>(window.PageHost.Content).AppId);
+        Assert.Equal(3, data.System.Launched.Count);
+        window.ShowStore();
         Settle(window);
+        data.System.Hold.TrySetResult();
+        await WaitUntil(window, () => !AppService.Get("thixcalc").IsBusy);
+        Settle(window);
+        Assert.True(AppService.Get("thixcalc").IsInstalled);
         Assert.False(calc.HasProgress);
-        Assert.True(calc.HasPlayButton);
-        Assert.True(calc.PlayButton.IsEffectivelyVisible);
+        Assert.False(calc.HasInstallButton);
+        Assert.True(calc.CanStart);
+        Assert.True(calc.HasFavoriteButton);
         Assert.Equal(calc.App.Tagline, calc.TileLine);
-        Assert.Equal("Öffnen: ThixCalc", Avalonia.Automation.AutomationProperties.GetName(calc.PlayButton));
+        Assert.Single(data.System.Setups);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task A_row_of_the_list_starts_its_app_from_the_logo_and_offers_no_second_Oeffnen()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.Add(AppCatalog.Find("thixfred")!, "0.1.1-20261117");
+        await AppService.RefreshAsync();
+        var window = Open();
+        window.Apps.ShowView(AppsView.List, remember: false);
+        Settle(window);
+        var clip = window.Apps.Cards.Single(card => card.App.Id == "thixclip");
+        var fred = window.Apps.Cards.Single(card => card.App.Id == "thixfred");
+
+        // the rows name every state in its words; the button at the right only where it is not "Öffnen"
+        Assert.True(fred.ShowsBadge);
+        Assert.Equal("Installiert", fred.Badge.Text);
+        Assert.Equal("Update verfügbar", clip.Badge.Text);
+        Assert.False(fred.HasActionButton);
+        Assert.True(clip.HasActionButton);
+        Assert.Equal("Aktualisieren", clip.ActionText);
+
+        // the logo starts; Info and the star are there on the chosen row
+        Click(window, fred.PictureArea);
+        await WaitUntil(window, () => data.System.Launched.Count == 1);
+        Assert.Equal(["thixfred"], data.System.Launched);
+        Assert.Equal("thixfred", window.Apps.Selected?.App.Id);
+        Assert.True(fred.InfoButton.IsEffectivelyVisible);
+        Click(window, fred.FavoriteButton);
+        Assert.True(SettingsService.IsFavorite("thixfred"));
+
+        // back to tiles: the same parts, the badge where it says something
+        window.Apps.ShowView(AppsView.Tiles, remember: false);
+        Settle(window);
+        Assert.False(fred.ShowsBadge);
+        Assert.Equal("Update auf 0.1.12", clip.Badge.Text);
+        Assert.True(fred.IsFavorite);
+        Click(window, fred.PictureArea);
+        await WaitUntil(window, () => data.System.Launched.Count == 2);
         window.Close();
     }
 
@@ -544,6 +953,13 @@ public sealed class UiTests
         window.Apps.Select("thixclip");
         Settle(window);
         Assert.False(window.Apps.UninstallButton.IsEnabled);
+
+        // starting is no change: the picture still starts the app; the store offers no install button
+        var clip = window.Apps.Cards.Single(card => card.App.Id == "thixclip");
+        Assert.True(clip.CanStart);
+        Click(window, clip.PictureArea);
+        await WaitUntil(window, () => data.System.Launched.Count == 1);
+        Assert.False(window.Store.Cards.Single(card => card.App.Id == "thixnote").HasInstallButton);
         window.Close();
     }
 
@@ -646,6 +1062,157 @@ public sealed class UiTests
         {
             Ui.OpenExternalForTests = null;
         }
+    }
+
+    [AvaloniaFact]
+    public async Task Personal_apps_come_into_the_store_at_run_time_change_their_cards_and_go_again()
+    {
+        using var data = new TestData();
+        await AppService.RefreshAsync();
+        var window = Open();
+        window.ShowStore();
+        Settle(window);
+        Assert.Equal(AppCatalog.Apps.Count, window.Store.Cards.Count);
+
+        // the sign-in brings ThixLab and ThixBeta into the open store
+        await FetchPersonalAppsAsync(signIn: true);
+        await WaitUntil(window, () => window.Store.Cards.Any(card => card.App.Id == "thixlab") && window.Store.Cards.Any(card => card.App.Id == "thixbeta"));
+        var lab = window.Store.Cards.Single(card => card.App.Id == "thixlab");
+        Assert.False(lab.ShowsCover); // no pictures: the logo stands on the tile
+        await WaitUntil(window, () => lab.ActionText == "Installieren");
+        await WaitUntil(window, () => window.Store.Cards.Single(card => card.App.Id == "thixlab").Logo.ShowsPicture);
+        Assert.False(window.Store.Cards.Single(card => card.App.Id == "thixbeta").Logo.ShowsPicture); // ThixBeta has no logo: its icon
+
+        // a new name and a new logo build the card anew
+        data.Store.App("thixlab").Name = "ThixLab Neu";
+        data.Store.App("thixlab").LogoPng = Core.Infrastructure.SamplePicture.Logo("neu", 96);
+        data.Store.App("thixlab").UpdatedAt = new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero);
+        await FetchPersonalAppsAsync();
+        await WaitUntil(window, () => window.Store.Cards.Any(card => card.App.Name == "ThixLab Neu"));
+        var renamed = window.Store.Cards.Single(card => card.App.Id == "thixlab");
+        Assert.NotSame(lab, renamed);
+        Assert.NotEqual(lab.App.LogoSha256, renamed.App.LogoSha256);
+        await WaitUntil(window, () => window.Store.Cards.Single(card => card.App.Id == "thixlab").Logo.ShowsPicture);
+
+        // taken away and not installed: the card goes
+        data.Store.Revoke("thixbeta");
+        await FetchPersonalAppsAsync();
+        await WaitUntil(window, () => window.Store.Cards.All(card => card.App.Id != "thixbeta"));
+
+        // the page of an app that goes back to where it was opened
+        window.ShowDetails("thixlab");
+        Settle(window);
+        Assert.True(window.Detail.ShowsPersonalChip);
+        Assert.False(window.Detail.ShowsChangesTab);
+        Assert.Equal("Persönliche App über thixapps.de", window.Detail.SourceText.Text);
+        Assert.False(window.Detail.ProjectButton.IsVisible);
+        data.Store.Revoke("thixlab");
+        await FetchPersonalAppsAsync();
+        await WaitUntil(window, () => window.PageHost.Content == window.Store);
+        await WaitUntil(window, () => window.Store.Cards.Count == AppCatalog.Apps.Count);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task A_withdrawn_installed_app_says_so_on_its_tile_its_row_and_its_page()
+    {
+        using var data = new TestData();
+        await FetchPersonalAppsAsync(signIn: true);
+        await AppService.InstallAsync("thixbeta");
+        data.Store.Revoke("thixbeta");
+        await FetchPersonalAppsAsync();
+        var window = Open();
+
+        var tile = window.Apps.Cards.Single(card => card.App.Id == "thixbeta");
+        Assert.True(tile.ShowsBadge); // also in the library
+        Assert.Equal("Nicht mehr freigegeben", tile.Badge.Text);
+        Assert.Equal("Öffnen", tile.ActionText);
+        window.Apps.ShowView(AppsView.List, remember: false);
+        Settle(window);
+        Assert.Equal("Nicht mehr freigegeben", window.Apps.Cards.Single(card => card.App.Id == "thixbeta").Badge.Text);
+
+        window.ShowDetails("thixbeta");
+        Settle(window);
+        Assert.Equal("ThixBeta ist für dein Konto nicht mehr freigegeben. Die App bleibt installiert und lässt sich öffnen und entfernen, bekommt aber keine Updates mehr.",
+            window.Detail.AccessText);
+        Assert.True(window.Detail.UninstallButton.IsEnabled);
+
+        // signed out: nobody can tell – updates after the sign-in
+        await CloudService.DisconnectAsync();
+        await FetchPersonalAppsAsync();
+        await WaitUntil(window, () => window.Detail.AccessText == "Updates für ThixBeta gibt es nach der Anmeldung bei der MatCloud.");
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task The_cloud_tab_tells_where_the_personal_apps_stand()
+    {
+        using var data = new TestData();
+        var window = Open();
+        window.ShowSettings(SettingsPage.CloudTab);
+        Settle(window);
+        var page = (SettingsPage)window.PageHost.Content!;
+        Assert.Equal("Melde dich an, um Apps zu sehen, die für dein Konto freigegeben sind.", page.PersonalAppsStatusText);
+        Assert.False(page.FetchPersonalAppsButton.IsVisible);
+
+        await FetchPersonalAppsAsync(signIn: true);
+        await WaitUntil(window, () => page.PersonalAppsStatusText == "2 persönliche Apps für dein Konto freigegeben.");
+        Assert.True(page.FetchPersonalAppsButton.IsVisible);
+        Assert.Equal("Jetzt abrufen", Avalonia.Automation.AutomationProperties.GetName(page.FetchPersonalAppsButton));
+
+        data.Store.IsReachable = false;
+        page.FetchPersonalAppsButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        await WaitUntil(window, () => page.PersonalAppsStatusText.StartsWith("Der Store ist gerade nicht erreichbar. Zuletzt abgerufen: ", StringComparison.Ordinal));
+
+        data.Store.IsReachable = true;
+        data.Cloud.UntrustedIssuer = true;
+        Core.Business.CloudService.ForgetStoreTicket();
+        await FetchPersonalAppsAsync();
+        await WaitUntil(window, () => page.PersonalAppsStatusText == "Diese MatCloud ist für persönliche Apps nicht freigeschaltet.");
+        Assert.StartsWith("MatCloud.Contract 1.16.0 ", File.ReadLines(Path.Combine(Repository.Root, "src", "ThixLauncher.Core", "MatCloud", "matcloud.version")).First());
+        window.Close();
+    }
+
+    /// <summary>What the coordinator does after a sign-in and with "Jetzt abrufen": the catalog, then the apps.</summary>
+    private static async Task FetchPersonalAppsAsync(bool signIn = false)
+    {
+        if (signIn)
+        {
+            await CloudService.ConnectAsync(Core.Infrastructure.SampleCloud.Address, Core.Infrastructure.SampleCloud.UserName, Core.Infrastructure.SampleCloud.Password, "ANNA-PC");
+        }
+
+        await CatalogService.RefreshAsync(manual: true);
+        await AppService.RefreshAsync();
+    }
+
+    /// <summary>A click of the mouse like a user's (press and release on the window: selection, gestures and buttons all see it).</summary>
+    private static void Click(Window window, Control control, Point? at = null)
+    {
+        var point = PointOn(window, control, at);
+        window.MouseDown(point, MouseButton.Left);
+        window.MouseUp(point, MouseButton.Left);
+        Settle(window);
+    }
+
+    private static void DoubleClick(Window window, Control control, Point? at = null)
+    {
+        var point = PointOn(window, control, at);
+        for (var click = 0; click < 2; click++)
+        {
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
+        }
+
+        Settle(window);
+    }
+
+    private static object? Focused(Window window) => window.FocusManager?.GetFocusedElement();
+
+    private static Point PointOn(Window window, Control control, Point? at)
+    {
+        window.UpdateLayout();
+        return control.TranslatePoint(at ?? new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)
+               ?? throw new InvalidOperationException($"{control} is not on the window");
     }
 
     private static MainWindow Open()

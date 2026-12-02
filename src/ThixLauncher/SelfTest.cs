@@ -52,13 +52,20 @@ internal static class SelfTest
         CloudService.HandlerForTests = () => cloud;
         TokenStore.UseMemoryForTests(!OperatingSystem.IsWindows());
         CloudHandoff.Folder = Path.Combine(AppPaths.DataDirectory, "handoff");
+        var store = new SampleStore(cloud);
+        StoreApi.HandlerForTests = store;
+        ReleaseSignature.KeysForTests = SampleStore.ReleaseKeys;
 
         await Check("settings (JSON)", () =>
         {
             SettingsService.Update(settings => settings with { AppChannel = AppChannel.Nightly, Theme = ThemeChoice.Dark });
+            SettingsService.SetFavorite("thixnote", true);
+            SettingsService.SetFavorite("thixclip", true);
             SettingsStore.Reset();
             var read = SettingsService.Get();
             Ensure(read is { AppChannel: AppChannel.Nightly, Theme: ThemeChoice.Dark }, "settings did not survive a save");
+            Ensure(SettingsService.Favorites().SequenceEqual(["thixnote", "thixclip"]), "the favourites did not survive a save");
+            SettingsService.SetFavorite("thixnote", false);
             SettingsService.Update(settings => settings with { AppChannel = AppChannel.Release, Theme = ThemeChoice.System });
             return Task.FromResult("");
         });
@@ -134,6 +141,76 @@ internal static class SelfTest
             return "";
         });
 
+        await Check("store catalog (JSON)", () =>
+        {
+            var logo = SamplePicture.Logo("thixlab");
+            var sha = PersonalAppRules.Sha256Of(logo);
+            var json = $$"""{"account":{"key":"{{new string('a', 64)}}","name":"Anna Beispiel","userName":"anna"},"generatedAt":"2026-12-01T10:00:00Z","apps":[{"id":"thixlab","shortName":"lab","name":"ThixLab","tagline":"Experimente","description":"Erster Absatz.\nZweiter Absatz.","icon":"flask","windowsExecutable":"ThixLab.exe","windowsUninstallKey":"ThixLab","windowsQuietInstallArguments":"--update","macBundleName":"ThixLab.app","macBundleId":"info.schmoldt.thixlab","cloudApp":null,"packagePatterns":{"win-x64":"^ThixLabSetup\\.exe$","osx-arm64":"^ThixLab-macOS-arm64\\.zip$"},"logo":{"sha256":"{{sha}}","png":"{{Convert.ToBase64String(logo)}}"},"updatedAt":"2026-11-30T18:12:00Z"}]}""";
+            using var document = System.Text.Json.JsonDocument.Parse(json);
+            var entry = PersonalAppRules.Read(document.RootElement.GetProperty("apps")[0], fromCache: false, null, out var problem)
+                        ?? throw new InvalidOperationException($"the entry was refused ({problem})");
+            Ensure(entry.App is { Id: "thixlab", Feed: FeedKind.Store, WindowsUninstallKey: "ThixLab", Description: "Erster Absatz.\nZweiter Absatz." } && entry.App.LogoSha256 == sha &&
+                   entry.App.PackagePatterns.Count == 2 && entry.LogoPng?.Length == logo.Length, "the entry was not read");
+            return Task.FromResult("");
+        });
+
+        await Check("store release (JSON)", () =>
+        {
+            const string json = """{"app":"thixlab","version":"0.3.7-20261130","buildNumber":7,"channel":"release","publishedAt":"2026-11-30T17:55:00Z","fileName":"ThixLabSetup.exe","size":41234567,"sha256":"3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b","signature":"x","signatureKey":"y","url":"https://release-assets.githubusercontent.com/github-production-release-asset/1","urlExpiresAt":"2026-12-01T10:04:00Z","installer":{"autostart":{"default":false}}}""";
+            using var document = System.Text.Json.JsonDocument.Parse(json);
+            var release = StoreApi.ReadRelease(document.RootElement, "thixlab", "release", download: true);
+            Ensure(release is { Size: 41234567, FileName: "ThixLabSetup.exe", Installer.Autostart.Default: false } && release.Url!.StartsWith("https://release-assets.", StringComparison.Ordinal),
+                "the release was not read");
+            var again = System.Text.Json.JsonSerializer.Deserialize<InstallerConfig>(System.Text.Json.JsonSerializer.Serialize(release.Installer));
+            Ensure(again is { Autostart.Default: false, DesktopShortcut: null }, "the block \"installer\" did not survive a round trip");
+            return Task.FromResult("");
+        });
+
+        await Check("personal apps cache (JSON)", () =>
+        {
+            const string json = """{"id":"thixlab","shortName":"lab","name":"ThixLab","tagline":"","description":"","icon":"apps","windowsExecutable":"ThixLab.exe","windowsUninstallKey":"ThixLab","windowsQuietInstallArguments":null,"macBundleName":"ThixLab.app","macBundleId":"info.schmoldt.thixlab","cloudApp":null,"packagePatterns":{"win-x64":"^ThixLabSetup\\.exe$"},"logoSha256":null,"updatedAt":"2026-11-30T18:12:00Z"}""";
+            using var document = System.Text.Json.JsonDocument.Parse(json);
+            var entry = PersonalAppRules.Read(document.RootElement, fromCache: true, null, out var problem) ?? throw new InvalidOperationException($"refused ({problem})");
+            using var stream = new MemoryStream();
+            using (var writer = new System.Text.Json.Utf8JsonWriter(stream))
+            {
+                PersonalAppRules.Write(writer, entry);
+            }
+
+            using var written = System.Text.Json.JsonDocument.Parse(stream.ToArray());
+            var read = PersonalAppRules.Read(written.RootElement, fromCache: true, null, out problem) ?? throw new InvalidOperationException($"refused again ({problem})");
+            Ensure(read.Canonical == entry.Canonical && read.App.WindowsExecutable == "ThixLab.exe", "the cache entry did not survive a round trip");
+            return Task.FromResult("");
+        });
+
+        await Check("release signature (ECDSA)", () =>
+        {
+            const string sha = "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b";
+            var signature = ReleaseSignature.Sign(SampleStore.ReleaseKey, "thixlab", "release", "0.3.7-20261130", UpdateService.PlatformKey, "ThixLabSetup.exe", sha);
+            var kid = SampleStore.ReleaseKeys.Keys.Single();
+            Ensure(ReleaseSignature.Verify("thixlab", "release", "0.3.7-20261130", UpdateService.PlatformKey, "ThixLabSetup.exe", sha, signature, kid), "a valid signature was refused");
+            Ensure(!ReleaseSignature.Verify("thixlab", "release", "0.3.8-20261130", UpdateService.PlatformKey, "ThixLabSetup.exe", sha, signature, kid), "a wrong signature was taken");
+            return Task.FromResult($"{ReleaseSignature.Keys.Count} release key(s) compiled in");
+        });
+
+        await Check("MatCloud ticket and a personal app (in memory)", async () =>
+        {
+            await CloudService.ConnectAsync(SampleCloud.Address, SampleCloud.UserName, SampleCloud.Password, "SELFTEST");
+            await CatalogService.RefreshAsync(manual: true);
+            Ensure(CatalogService.Status is { State: PersonalCatalogState.Ready, Count: 2 }, $"no catalog ({CatalogService.Status.State}: {CatalogService.Status.Message})");
+            Ensure(store is { IssuerCalls: 1, CatalogCalls: 1 } && cloud.TicketsIssued == 1, "issuers, ticket or catalog not asked once");
+            await AppService.RefreshAsync();
+            Ensure(AppService.Get("thixlab") is { Access: AppAccess.Granted, Latest.Sha256.Length: 64 }, $"ThixLab: {AppService.Get("thixlab").FeedError}");
+            await AppService.InstallAsync("thixlab");
+            Ensure(AppService.Get("thixlab").Installed?.VersionText == "0.3.7-20261130" && store.Downloads == 1, "ThixLab was not installed");
+            await AppService.UninstallAsync("thixlab");
+            Ensure(!AppService.Get("thixlab").IsInstalled, "ThixLab was not removed");
+            await CloudService.DisconnectAsync();
+            await CatalogService.RefreshAsync(manual: true);
+            Ensure(!AppService.Apps.Any(app => app.IsPersonal), "a personal app is still shown after the sign-out");
+            return "";
+        });
+
         if (OperatingSystem.IsWindows())
         {
             await Check("shortcut (COM)", () =>
@@ -164,7 +241,8 @@ internal static class SelfTest
             await Settle();
             Ensure(window.Apps.Cards.Count == 1 && window.Apps.ShowsAddCard, "the library does not show the installed app and the add tile");
             Ensure(window.Apps.Cards.Single(row => row.App.Id == "thixclip").ActionText == "Aktualisieren", "the update is not offered");
-            Ensure(window.QuickLaunchButtons.Count == 1, "the installed app is not in the title bar");
+            Ensure(window.FavoriteButtons.Count == 1, "the installed favourite is not in the title bar");
+            Ensure(Tray.TrayIcon.StartItems().Select(item => item.AppId).SequenceEqual(["thixclip"]), "the tray does not start the installed favourite");
             window.ShowStore();
             await Settle();
             Ensure(window.Store.Cards.Count == AppCatalog.Apps.Count, "the store does not show every app of the catalog");

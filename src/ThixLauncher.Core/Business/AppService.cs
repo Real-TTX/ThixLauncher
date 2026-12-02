@@ -5,10 +5,12 @@ using ThixLauncher.Core.Platform;
 namespace ThixLauncher.Core.Business;
 
 /// <summary>
-/// The apps of the catalog on this computer: what is installed (asked from the system), what their channel offers (read
-/// from GitHub), and the actions – install, update, remove, start. Every action checks here what may happen (policy,
-/// platform, state, a checksum for every package), whatever the UI shows or hides. One action per app at a time; the state
-/// of each app is kept in memory and <see cref="Changed"/> tells the UI (from any thread).
+/// The apps on this computer – the built-in ones of <see cref="AppCatalog"/> and the personal ones of the signed-in account
+/// (<see cref="CatalogService"/>): what is installed (asked from the system), what their channel offers (read from GitHub, for a
+/// personal app from the store on thixapps.de), and the actions – install, update, remove, start. Every action checks here what may
+/// happen (policy, platform, state, the access to a personal app, a checksum for every package and the release signature of a personal
+/// one), whatever the UI shows or hides. One action per app at a time; the state of each app is kept in memory and <see cref="Changed"/>
+/// tells the UI (from any thread), <see cref="AppsChanged"/> when the list itself changed.
 /// Everything that asks the system (registry, Windows Installer, files, processes) runs on a worker thread, never on the
 /// caller's: the UI thread only reads the state kept here, and <see cref="Gate"/> is never held across a call to the system.
 /// </summary>
@@ -20,12 +22,49 @@ public static class AppService
     private static Task? _detection;
     private static bool _hasDetected;
     private static bool _isUpdatingAll;
+    private static IReadOnlyList<ThixApp> _lastApps = AppCatalog.Apps;
 
     /// <summary>Counts <see cref="ResetForTests"/>: a detection of an earlier test does not write into the next one.</summary>
     private static int _generation;
 
+    static AppService() => CatalogService.Changed += (_, _) => OnCatalogChanged();
+
     /// <summary>Raised after every change of an app's state (any thread).</summary>
     public static event EventHandler? Changed;
+
+    /// <summary>
+    /// Raised when the set of <see cref="Apps"/> or an app in it changed (any thread): after a new catalog of personal apps, a sign-in or
+    /// sign-out, or a detection that shows or hides a personal app. The pages reconcile their cards with it.
+    /// </summary>
+    public static event EventHandler? AppsChanged;
+
+    /// <summary>
+    /// The apps shown: the built-in apps the store does not hide here (or that are installed – docs/PERSONAL-APPS.md §12), then the visible
+    /// personal ones (granted, or installed – <see cref="CatalogService.IsVisible"/>; those of the catalog first, then retained ones, each by id).
+    /// </summary>
+    public static IReadOnlyList<ThixApp> Apps
+    {
+        get
+        {
+            var known = CatalogService.KnownApps;
+            if (known.Count == 0 && !CatalogService.HidesAny)
+            {
+                return AppCatalog.Apps;
+            }
+
+            HashSet<string> installed;
+            lock (Gate)
+            {
+                installed = InstalledIdsUnderGate();
+            }
+
+            return [.. AppCatalog.Apps.Concat(known).Where(app => CatalogService.IsVisible(app, installed.Contains(app.Id)))];
+        }
+    }
+
+    /// <summary>The app with this id: a built-in one or a personal one the launcher knows (also a hidden one: it can still be removed or started).</summary>
+    public static ThixApp? Find(string appId) =>
+        AppCatalog.Find(appId) ?? CatalogService.KnownApps.FirstOrDefault(app => string.Equals(app.Id, appId, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The launcher can install apps on this system (Windows, macOS).</summary>
     public static bool IsSupported => AppSystem.Current.IsSupported;
@@ -87,12 +126,19 @@ public static class AppService
     /// <summary>The state of one app.</summary>
     public static AppStatus Get(string appId)
     {
-        var app = AppCatalog.Find(appId) ?? throw new BusinessException("Diese App gibt es nicht.");
+        var app = Find(appId) ?? throw new BusinessException("Diese App gibt es nicht.");
         return StatusOf(app);
     }
 
-    /// <summary>Every app of the catalog with its state, in the order of the catalog.</summary>
-    public static IReadOnlyList<AppStatus> All() => AppCatalog.Apps.Select(StatusOf).ToList();
+    /// <summary>Every app shown (<see cref="Apps"/>) with its state, in the order of the catalog, the personal ones after it.</summary>
+    public static IReadOnlyList<AppStatus> All() => Apps.Select(StatusOf).ToList();
+
+    /// <summary>
+    /// The favourite apps that are installed, in the order they were starred (<see cref="SettingsService.Favorites"/>): what the
+    /// title bar and the tray offer to start. A favourite that is not installed is skipped and comes back with its installation.
+    /// </summary>
+    public static IReadOnlyList<AppStatus> InstalledFavorites() =>
+        SettingsService.Favorites().Select(Get).Where(status => status.IsInstalled).ToList();
 
     /// <summary>The list of the toolbar: search over name, line and description, the filter and the order.</summary>
     public static IReadOnlyList<AppStatus> Query(AppQuery query)
@@ -228,13 +274,25 @@ public static class AppService
 
     private static async Task<string?> InstallOnWorkerAsync(string appId, InstallChoices? choices, CancellationToken cancellationToken)
     {
-        var app = AppCatalog.Find(appId) ?? throw new BusinessException("Diese App gibt es nicht.");
+        var app = Find(appId) ?? throw new BusinessException("Diese App gibt es nicht.");
         AccessPolicy.EnsureAppChangesAllowed();
         EnsureSupported();
 
         var installed = Detect(app);
-        var latest = LatestOf(app) ?? await ReadLatestAsync(app, cancellationToken)
-                     ?? throw new BusinessException($"Für {app.Name} gibt es im Kanal {ChannelName} noch keinen Build für dieses System.");
+        if (installed is null && CatalogService.IsHidden(app))
+        {
+            // a built-in app the store does not offer here (§12): one that is installed keeps its updates
+            throw new BusinessException($"{app.Name} wird auf diesem System gerade nicht angeboten.");
+        }
+
+        // A personal app: only while it is granted, and always a fresh answer of the store with the short-lived address (never the one of a refresh).
+        var latest = app.IsPersonal
+            ? await FreshPersonalReleaseAsync(app, installed, cancellationToken)
+            : LatestOf(app) ?? await ReadLatestAsync(app, cancellationToken);
+        if (latest is null)
+        {
+            throw new BusinessException($"Für {app.Name} gibt es im Kanal {ChannelName} noch keinen Build für dieses System.");
+        }
         if (installed?.Version is { } current && current.Channel == latest.Version.Channel && !latest.Version.IsNewerThan(current))
         {
             throw new BusinessException($"{app.Name} ist schon aktuell ({current.Text}).");
@@ -254,8 +312,31 @@ public static class AppService
         {
             Log.Info($"{(isUpdate ? "Updating" : "Installing")} {app.Id} {latest.Version.Text} ({latest.PackageFile})");
             var packageFile = Path.Combine(folder, latest.PackageFile);
-            await ReleaseFeed.DownloadAsync(latest.DownloadUrl, packageFile, latest.Sha256,
-                new Reporter<double>(fraction => Report(app, new AppProgress("Herunterladen", fraction))), cancellationToken);
+            var downloadProgress = new Reporter<double>(fraction => Report(app, new AppProgress("Herunterladen", fraction)));
+            if (app.IsPersonal)
+            {
+                try
+                {
+                    await StoreApi.DownloadAsync(latest.DownloadUrl, packageFile, latest.Sha256, latest.Size ?? 0, app.Name, downloadProgress, cancellationToken);
+                }
+                catch (DownloadException exception) when (exception.IsExpiredUrl)
+                {
+                    // the signed address ran out: once more with a fresh one from the store
+                    Log.Warning($"The download address of {app.Id} answered {exception.StatusCode}: asking the store once more");
+                    var again = await PersonalLatestAsync(app, Channel, forDownload: true, cancellationToken)
+                                ?? throw new FeedException($"Für {app.Name} gibt es im Kanal {ChannelName} noch keinen Build für dieses System.");
+                    if (again.Version.Text != latest.Version.Text || again.Sha256 != latest.Sha256 || again.PackageFile != latest.PackageFile)
+                    {
+                        throw new FeedException(StoreApi.NotMatching(app.Name));
+                    }
+
+                    await StoreApi.DownloadAsync(again.DownloadUrl, packageFile, again.Sha256!, again.Size ?? 0, app.Name, downloadProgress, cancellationToken);
+                }
+            }
+            else
+            {
+                await ReleaseFeed.DownloadAsync(latest.DownloadUrl, packageFile, latest.Sha256, downloadProgress, cancellationToken);
+            }
 
             if (!isUpdate && app.CloudApp is not null && CloudService.IsConnected)
             {
@@ -302,7 +383,8 @@ public static class AppService
 
     private static async Task UninstallOnWorkerAsync(string appId, CancellationToken cancellationToken)
     {
-        var app = AppCatalog.Find(appId) ?? throw new BusinessException("Diese App gibt es nicht.");
+        // every app that is installed can be removed – a personal one also when it is no longer granted or nobody can tell
+        var app = Find(appId) ?? throw new BusinessException("Diese App gibt es nicht.");
         AccessPolicy.EnsureAppChangesAllowed();
         EnsureSupported();
         var installed = Detect(app) ?? throw new BusinessException($"{app.Name} ist nicht installiert.");
@@ -323,6 +405,10 @@ public static class AppService
 
             Log.Info($"{app.Id} was removed");
             CloudService.ForgetHandoff(app);
+            if (app.IsPersonal)
+            {
+                ReportInstalledToCatalog();
+            }
         }
         catch (Exception exception) when (exception is AppSystemException or IOException or UnauthorizedAccessException)
         {
@@ -430,6 +516,7 @@ public static class AppService
             _detection = null;
             _hasDetected = false;
             _isUpdatingAll = false;
+            _lastApps = AppCatalog.Apps;
             LastRefresh = null;
         }
 
@@ -440,19 +527,32 @@ public static class AppService
     {
         var channel = Channel;
         var stamps = StampsNow();
-        await Task.WhenAll(AppCatalog.Apps.Select(async app =>
+        await Task.WhenAll(Everything().Select(async app =>
         {
             var installed = Detect(app);
             AppRelease? latest = null;
             string? error = null;
             try
             {
-                latest = await ReleaseFeed.LatestAsync(app, channel, UpdateService.PlatformKey, cancellationToken);
+                // a personal app is asked only while it is granted (never "Update verfügbar" otherwise), without a download address
+                latest = !app.IsPersonal ? await ReleaseFeed.LatestAsync(app, channel, UpdateService.PlatformKey, cancellationToken)
+                    : CatalogService.AccessOf(app, installed is not null) == AppAccess.Granted ? await PersonalLatestAsync(app, channel, forDownload: false, cancellationToken)
+                    : null;
+            }
+            catch (StoreAnswerException exception) when (exception is { Status: 404, Code: "app_not_available" })
+            {
+                // marked as no longer granted: no error, no update
             }
             catch (FeedException exception)
             {
                 Log.Warning($"Feed of {app.Id} could not be read: {exception.Message} ({exception.InnerException?.Message})");
                 error = exception.Message;
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+            {
+                // one app whose answer the launcher did not expect never ends the refresh of the others (their updates, the notices)
+                Log.Error($"Feed of {app.Id} failed unexpectedly", exception);
+                error = $"Die Angaben zu {app.Name} konnten nicht gelesen werden.";
             }
 
             lock (Gate)
@@ -461,6 +561,7 @@ public static class AppService
                 if (IsCurrent(app, entry, stamps))
                 {
                     entry.Installed = installed;
+                    entry.Detected = true;
                 }
 
                 if (error is null || entry.LatestChannel != channel)
@@ -473,9 +574,16 @@ public static class AppService
             }
         }));
 
+        var current = false;
         lock (Gate)
         {
-            _hasDetected |= stamps.Generation == _generation;
+            current = stamps.Generation == _generation;
+            _hasDetected |= current;
+        }
+
+        if (current)
+        {
+            ReportInstalledToCatalog();
         }
 
         LastRefresh = AppClock.Now;
@@ -487,25 +595,9 @@ public static class AppService
     {
         try
         {
-            var stamps = StampsNow();
-            var found = AppCatalog.Apps.Select(app => (App: app, Installed: Detect(app, system))).ToList();
-            lock (Gate)
+            if (DetectSome(Everything(), system, generation, isComplete: true))
             {
-                if (generation != _generation)
-                {
-                    return;
-                }
-
-                foreach (var (app, installed) in found)
-                {
-                    var entry = EntryOf(app);
-                    if (IsCurrent(app, entry, stamps))
-                    {
-                        entry.Installed = installed;
-                    }
-                }
-
-                _hasDetected = true;
+                ReportInstalledToCatalog();
             }
 
             RaiseChanged();
@@ -517,6 +609,186 @@ public static class AppService
         }
     }
 
+    /// <summary>Asks the system for <paramref name="apps"/> and keeps it; false when a reset of the tests came in between.</summary>
+    private static bool DetectSome(IReadOnlyList<ThixApp> apps, IAppSystem system, int generation, bool isComplete)
+    {
+        var stamps = StampsNow();
+        var found = apps.Select(app => (App: app, Installed: Detect(app, system))).ToList();
+        lock (Gate)
+        {
+            if (generation != _generation)
+            {
+                return false;
+            }
+
+            foreach (var (app, installed) in found)
+            {
+                var entry = EntryOf(app);
+                if (IsCurrent(app, entry, stamps))
+                {
+                    entry.Installed = installed;
+                    entry.Detected = true;
+                }
+            }
+
+            _hasDetected |= isComplete;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// The personal apps changed (a catalog, the cache, a sign-in or sign-out): apps the launcher has not looked for yet are detected on a
+    /// worker thread (a cached app installed before a restart shows again), and the pages hear of it.
+    /// </summary>
+    private static void OnCatalogChanged()
+    {
+        List<ThixApp> undetected;
+        int generation;
+        lock (Gate)
+        {
+            generation = _generation;
+            undetected = CatalogService.KnownApps.Where(app => !Entries.TryGetValue(app.Id, out var entry) || !entry.Detected).ToList();
+        }
+
+        if (undetected.Count > 0)
+        {
+            var system = AppSystem.Current;
+            _ = Task.Run(() =>
+            {
+                try
+                {
+                    if (DetectSome(undetected, system, generation, isComplete: false) && HasDetected)
+                    {
+                        ReportInstalledToCatalog();
+                    }
+
+                    RaiseChanged();
+                }
+                catch (Exception exception)
+                {
+                    Log.Error("Detecting the personal apps failed", exception);
+                }
+            });
+        }
+
+        RaiseChanged();
+    }
+
+    /// <summary>After a detection: the catalog keeps a retained personal app only while it is installed (never under <see cref="Gate"/>).</summary>
+    private static void ReportInstalledToCatalog()
+    {
+        HashSet<string> installed;
+        lock (Gate)
+        {
+            if (!_hasDetected)
+            {
+                return;
+            }
+
+            installed = InstalledIdsUnderGate();
+        }
+
+        CatalogService.ForgetUninstalled(installed);
+    }
+
+    /// <summary>Every app the launcher may find on this computer: the built-in ones and every personal one it knows (also hidden ones).</summary>
+    private static IReadOnlyList<ThixApp> Everything()
+    {
+        var known = CatalogService.KnownApps;
+        return known.Count == 0 ? AppCatalog.Apps : [.. AppCatalog.Apps, .. known];
+    }
+
+    /// <summary>The ids of the installed apps (under <see cref="Gate"/>).</summary>
+    private static HashSet<string> InstalledIdsUnderGate() =>
+        Entries.Where(pair => pair.Value.Installed is not null).Select(pair => pair.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The newest build of a personal app from the store, with a ticket that may go there (<see cref="CatalogService.TrustedTicketAsync"/>):
+    /// a refused ticket is replaced once; the answer app_not_available marks the app as no longer granted at once; a redirect drops the ticket.
+    /// </summary>
+    private static async Task<AppRelease?> PersonalLatestAsync(ThixApp app, string channel, bool forDownload, CancellationToken cancellationToken)
+    {
+        // the platform the store knows (Windows on ARM takes the x64 build, like the launcher itself)
+        var platform = PersonalAppRules.StorePlatform ?? throw new FeedException(PersonalAppRules.NoPlatformMessage);
+        for (var attempt = 0; ; attempt++)
+        {
+            var answer = await CatalogService.TrustedTicketAsync(cancellationToken);
+            if (answer.Ticket is null)
+            {
+                throw new FeedException(answer.Problem == PersonalCatalogState.Off
+                    ? $"Für {app.Name} bitte zuerst bei der MatCloud anmelden."
+                    : StoreApi.Unreachable(app.Name));
+            }
+
+            try
+            {
+                return await ReleaseFeed.LatestAsync(app, channel, platform, cancellationToken, answer.Ticket, forDownload);
+            }
+            catch (StoreAnswerException exception) when (exception.IsTicketRefused && attempt == 0)
+            {
+                Log.Warning($"The store refused the ticket for {app.Id} ({exception.Code}): asking MatCloud for a new one");
+                CloudService.ForgetStoreTicket();
+            }
+            catch (StoreAnswerException exception)
+            {
+                if (exception is { Status: 404, Code: "app_not_available" })
+                {
+                    CatalogService.MarkNoLongerGranted(app.Id);
+                }
+                else if (exception is { Status: 403, Code: "issuer_untrusted" })
+                {
+                    CatalogService.ForgetIssuers();
+                }
+
+                if (exception.IsRedirect || exception.IsTicketRefused)
+                {
+                    CloudService.ForgetStoreTicket();
+                }
+
+                throw;
+            }
+        }
+    }
+
+    /// <summary>
+    /// The build to install of a personal app: first its access (granted to the signed-in account), then a fresh answer of the store with the
+    /// download address (signature, file name and address checked by <see cref="ReleaseFeed"/>).
+    /// </summary>
+    private static async Task<AppRelease?> FreshPersonalReleaseAsync(ThixApp app, InstalledApp? installed, CancellationToken cancellationToken)
+    {
+        switch (CatalogService.AccessOf(app, installed is not null))
+        {
+            case AppAccess.Granted:
+                break;
+            case AppAccess.NoLongerGranted:
+                throw new BusinessException($"{app.Name} ist für dein Konto nicht mehr freigegeben.");
+            default:
+                throw new BusinessException(CloudService.IsConnected && !AccessPolicy.IsCloudDisabled
+                    ? StoreApi.Unreachable(app.Name)
+                    : $"Für {app.Name} bitte zuerst bei der MatCloud anmelden.");
+        }
+
+        var channel = Channel;
+        try
+        {
+            var latest = await PersonalLatestAsync(app, channel, forDownload: true, cancellationToken);
+            lock (Gate)
+            {
+                var entry = EntryOf(app);
+                entry.Latest = latest;
+                entry.LatestChannel = channel;
+                entry.FeedError = null;
+            }
+
+            return latest;
+        }
+        catch (FeedException exception)
+        {
+            throw new BusinessException(exception.Message);
+        }
+    }
+
     /// <summary>The installation an action found afterwards; a detection that started before it does not overwrite it.</summary>
     private static void SetInstalled(ThixApp app, InstalledApp? installed)
     {
@@ -524,6 +796,7 @@ public static class AppService
         {
             var entry = EntryOf(app);
             entry.Installed = installed;
+            entry.Detected = true;
             entry.Stamp++;
         }
     }
@@ -569,17 +842,32 @@ public static class AppService
     private static AppStatus StatusOf(ThixApp app)
     {
         var channel = Channel;
-        AppStatus status;
         bool startDetection;
+        InstalledApp? installed;
+        AppRelease? latest;
+        AppState? busy;
+        string? feedError;
+        AppProgress? progress;
         lock (Gate)
         {
             startDetection = !_hasDetected && _detection is null && _refresh is not { IsCompleted: false };
             var entry = EntryOf(app);
-            var latest = entry.LatestChannel == channel ? entry.Latest : null;
-            var state = entry.Busy ?? StateOf(entry.Installed, latest);
-            status = new AppStatus(app, entry.Installed, latest, state, entry.FeedError, entry.Progress);
+            installed = entry.Installed;
+            latest = entry.LatestChannel == channel ? entry.Latest : null;
+            busy = entry.Busy;
+            feedError = entry.FeedError;
+            progress = entry.Progress;
         }
 
+        // a personal app that is not granted (any more, or right now) offers no build: never "Update verfügbar", never "Installieren"
+        var access = CatalogService.AccessOf(app, installed is not null);
+        if (access is AppAccess.NoLongerGranted or AppAccess.Unverified)
+        {
+            latest = null;
+            feedError = null;
+        }
+
+        var status = new AppStatus(app, installed, latest, busy ?? StateOf(installed, latest), feedError, progress, access);
         if (startDetection)
         {
             _ = DetectInstalledAsync();
@@ -702,7 +990,27 @@ public static class AppService
         _ => 2,
     };
 
-    private static void RaiseChanged() => Changed?.Invoke(null, EventArgs.Empty);
+    /// <summary>Tells the UI: every change of a state, and – when the list itself changed (a personal app came, went or changed) – <see cref="AppsChanged"/>.</summary>
+    private static void RaiseChanged()
+    {
+        var apps = Apps;
+        bool listChanged;
+        lock (Gate)
+        {
+            listChanged = !apps.SequenceEqual(_lastApps, ReferenceEqualityComparer.Instance);
+            if (listChanged)
+            {
+                _lastApps = apps;
+            }
+        }
+
+        if (listChanged)
+        {
+            AppsChanged?.Invoke(null, EventArgs.Empty);
+        }
+
+        Changed?.Invoke(null, EventArgs.Empty);
+    }
 
     private static void DeleteFolder(string folder)
     {
@@ -736,6 +1044,9 @@ public static class AppService
 
         /// <summary>Counts the installations an action set (<see cref="SetInstalled"/>).</summary>
         public int Stamp { get; set; }
+
+        /// <summary>The system was asked for this app at least once (a personal app the catalog brings later is looked for then).</summary>
+        public bool Detected { get; set; }
     }
 
     /// <summary>The generation and each app's <see cref="Entry.Stamp"/> when a detection began.</summary>

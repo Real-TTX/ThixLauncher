@@ -1,11 +1,16 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text;
 using ThixLauncher.Core.Business;
 using ThixLauncher.Core.Infrastructure;
 using ThixLauncher.Core.Models;
 
 namespace ThixLauncher.Tests;
 
-/// <summary>The watchdog's timing, the hang report's text, and its dumps: taken without freezing the launcher, at most one per run, three kept.</summary>
+/// <summary>
+/// The watchdog's timing, the hang report's text, and its dumps: written by another process from a snapshot, without freezing the
+/// launcher, given up at a deadline, at most one per run, three kept.
+/// </summary>
 public sealed class HangReportTests
 {
     private static readonly TimeSpan Threshold = TimeSpan.FromSeconds(8);
@@ -138,7 +143,7 @@ public sealed class HangReportTests
     }
 
     [Fact]
-    public void The_dump_is_taken_from_a_snapshot_once_per_run_and_never_more_than_three_are_kept()
+    public void The_dump_is_written_by_another_process_from_a_snapshot_once_per_run_and_never_more_than_three_are_kept()
     {
         if (!OperatingSystem.IsWindows())
         {
@@ -153,40 +158,28 @@ public sealed class HangReportTests
         }
 
         ProblemReports.ResetDumpForTests();
+        using var load = new Load();
         try
         {
-            // a thread that ticks every 10 ms: the dump must not stop it for long
-            var longestGap = TimeSpan.Zero;
-            using var stop = new CancellationTokenSource();
-            var ticker = new Thread(() =>
-            {
-                var last = Stopwatch.GetTimestamp();
-                while (!stop.IsCancellationRequested)
-                {
-                    Thread.Sleep(10);
-                    var now = Stopwatch.GetTimestamp();
-                    var gap = Stopwatch.GetElapsedTime(last, now);
-                    if (gap > longestGap)
-                    {
-                        longestGap = gap;
-                    }
-
-                    last = now;
-                }
-            }) { IsBackground = true };
-            ticker.Start();
-            Thread.Sleep(100);
-
-            var first = ProblemReports.WriteHang(TimeSpan.FromSeconds(9), ["Oberfläche: Test."])!;
-            stop.Cancel();
-            ticker.Join();
+            // the launcher is busy meanwhile (native heap, garbage collections), and a thread ticks every 10 ms: the dump must
+            // not stop it for long – and however it goes, it ends here (a hang fails this test, never the whole run)
+            var first = RunWithin(TimeSpan.FromSeconds(180), () => ProblemReports.WriteHang(TimeSpan.FromSeconds(9), ["Oberfläche: Test."]))!;
+            var longestGap = load.Stop();
 
             var dump = Path.ChangeExtension(first.Path, ".dmp");
-            Assert.True(File.Exists(dump) && new FileInfo(dump).Length > 1024 * 1024, "no dump written");
+            Assert.True(File.Exists(dump) && new FileInfo(dump).Length > 1024 * 1024, "no dump written: " + File.ReadAllText(first.Path));
             if (Environment.GetEnvironmentVariable("THIXLAUNCHER_KEEP_DUMP") is { Length: > 0 } keep)
             {
                 File.Copy(dump, keep, overwrite: true); // to look at it with dotnet-dump analyze (clrstack -all)
             }
+
+            // it is a dump of this process, taken while it ran: its threads (the ticker among them), the runtime, the memory
+            var content = Minidump.Read(dump);
+            Assert.Contains(load.TickerThreadId, content.ThreadIds);
+            Assert.Contains(content.Modules, module => Path.GetFileName(module).Equals("coreclr.dll", StringComparison.OrdinalIgnoreCase));
+            Assert.True(content.MemoryRanges > 100, $"the dump holds {content.MemoryRanges} memory ranges");
+            Assert.NotEqual(Environment.ProcessId, ProblemReports.LastDumpWriter);
+            Assert.True(HasEnded(ProblemReports.LastDumpWriter), "the writer of the dump still runs");
 
             Assert.True(first.DumpPause < TimeSpan.FromSeconds(1), $"the snapshot held the process for {first.DumpPause}");
             Assert.True(longestGap < TimeSpan.FromSeconds(1), $"a thread stood still for {longestGap} while the dump was written");
@@ -202,6 +195,221 @@ public sealed class HangReportTests
         finally
         {
             ProblemReports.ResetDumpForTests();
+        }
+    }
+
+    [Fact]
+    public void A_writer_that_does_not_finish_is_stopped_at_its_deadline_and_leaves_no_dump()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        using var data = new TestData();
+        Directory.CreateDirectory(AppPaths.LogDirectory);
+        ProblemReports.ResetDumpForTests();
+        var deadline = ProblemReports.DumpDeadline;
+        // a writer that hangs (as dbghelp might): it has begun its file and never ends
+        ProblemReports.DumpWriterForTests = (_, path) => new ProcessStartInfo("powershell.exe",
+            ["-NoProfile", "-NonInteractive", "-Command", $"Set-Content -LiteralPath '{path}' -Value begun; Start-Sleep -Seconds 120"]);
+        ProblemReports.DumpDeadline = TimeSpan.FromSeconds(10);
+        try
+        {
+            var clock = Stopwatch.StartNew();
+            var report = RunWithin(TimeSpan.FromSeconds(60), () => ProblemReports.WriteHang(TimeSpan.FromSeconds(9), ["Oberfläche: Test."]))!;
+            Assert.True(clock.Elapsed >= TimeSpan.FromSeconds(10) && clock.Elapsed < TimeSpan.FromSeconds(30),
+                $"{clock.Elapsed.TotalSeconds:0.0} s (test began {DateTime.Now - clock.Elapsed:HH:mm:ss.fff}): {string.Join(" | ", Log.Recent(6))}");
+            Assert.True(HasEnded(ProblemReports.LastDumpWriter), "the writer of the dump was not stopped");
+            Assert.False(File.Exists(Path.ChangeExtension(report.Path, ".dmp")), "the unfinished dump stayed");
+            Assert.Contains("Das Speicherabbild konnte nicht geschrieben werden", File.ReadAllText(report.Path));
+            Assert.Equal(TimeSpan.Zero, report.DumpPause);
+        }
+        finally
+        {
+            ProblemReports.DumpWriterForTests = TestData.DumpWriter;
+            ProblemReports.DumpDeadline = deadline;
+            ProblemReports.ResetDumpForTests();
+        }
+    }
+
+    [Fact]
+    public void The_writer_of_a_dump_takes_a_process_id_and_a_full_dmp_path_only()
+    {
+        Assert.Equal(2, ProblemReports.WriteDumpOf([]));
+        Assert.Equal(2, ProblemReports.WriteDumpOf(["eins", Path.Combine(Path.GetTempPath(), "a.dmp")]));
+        Assert.Equal(2, ProblemReports.WriteDumpOf(["-1", Path.Combine(Path.GetTempPath(), "a.dmp")]));
+        Assert.Equal(2, ProblemReports.WriteDumpOf(["1", "a.dmp"]));
+        Assert.Equal(2, ProblemReports.WriteDumpOf(["1", Path.Combine(Path.GetTempPath(), "a.txt")]));
+    }
+
+    /// <summary>Runs <paramref name="action"/> on a thread of its own and fails when it takes longer than <paramref name="limit"/>.</summary>
+    private static T RunWithin<T>(TimeSpan limit, Func<T> action)
+    {
+        var task = Task.Factory.StartNew(action, TaskCreationOptions.LongRunning);
+        Assert.True(task.Wait(limit), $"still running after {limit.TotalSeconds:0} s");
+        return task.Result;
+    }
+
+    private static bool HasEnded(int processId)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(processId);
+            return process.HasExited;
+        }
+        catch (ArgumentException)
+        {
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// What a launcher does while its dump is taken: threads that allocate and free native and managed memory (the process heap's
+    /// lock, garbage collections) and one that ticks every 10 ms and measures its longest gap.
+    /// </summary>
+    private sealed class Load : IDisposable
+    {
+        private readonly CancellationTokenSource _stop = new();
+        private readonly List<Thread> _threads = [];
+        private long _longestGap;
+        private volatile int _tickerThreadId;
+
+        public Load()
+        {
+            for (var index = 0; index < 4; index++)
+            {
+                var seed = index;
+                Start(() =>
+                {
+                    var random = new Random(seed);
+                    var kept = new List<byte[]>();
+                    while (!_stop.IsCancellationRequested)
+                    {
+                        var native = Marshal.AllocHGlobal(random.Next(2) == 0 ? random.Next(16, 4096) : random.Next(32 * 1024, 512 * 1024));
+                        Marshal.FreeHGlobal(native);
+                        kept.Add(new byte[random.Next(16, 128 * 1024)]);
+                        if (kept.Count > 100)
+                        {
+                            kept.Clear();
+                        }
+                    }
+                });
+            }
+
+            Start(() =>
+            {
+                _tickerThreadId = GetCurrentThreadId();
+                var last = Stopwatch.GetTimestamp();
+                while (!_stop.IsCancellationRequested)
+                {
+                    Thread.Sleep(10);
+                    var now = Stopwatch.GetTimestamp();
+                    var gap = now - last;
+                    if (gap > Interlocked.Read(ref _longestGap))
+                    {
+                        Interlocked.Exchange(ref _longestGap, gap);
+                    }
+
+                    last = now;
+                }
+            });
+            while (_tickerThreadId == 0)
+            {
+                Thread.Sleep(10);
+            }
+
+            Thread.Sleep(100);
+        }
+
+        /// <summary>The native id of the ticking thread.</summary>
+        public int TickerThreadId => _tickerThreadId;
+
+        /// <summary>Ends the load; returns the ticker's longest gap.</summary>
+        public TimeSpan Stop()
+        {
+            _stop.Cancel();
+            foreach (var thread in _threads)
+            {
+                thread.Join();
+            }
+
+            return Stopwatch.GetElapsedTime(0, Interlocked.Read(ref _longestGap));
+        }
+
+        public void Dispose()
+        {
+            Stop();
+            _stop.Dispose();
+        }
+
+        private void Start(Action work)
+        {
+            var thread = new Thread(() => work()) { IsBackground = true };
+            _threads.Add(thread);
+            thread.Start();
+        }
+
+        [DllImport("kernel32.dll")]
+        private static extern int GetCurrentThreadId();
+    }
+
+    /// <summary>The parts of a minidump file the test looks at: thread ids, module names, the number of memory ranges (both lists).</summary>
+    private sealed record Minidump(IReadOnlyList<int> ThreadIds, IReadOnlyList<string> Modules, long MemoryRanges)
+    {
+        public static Minidump Read(string path)
+        {
+            const int threadList = 3, moduleList = 4, memoryList = 5, memory64List = 9, moduleSize = 108;
+            using var reader = new BinaryReader(File.OpenRead(path), Encoding.Unicode);
+            Assert.Equal(0x504D444Du, reader.ReadUInt32()); // "MDMP"
+            reader.ReadUInt32();
+            var streams = reader.ReadUInt32();
+            var directory = reader.ReadUInt32();
+            var threads = new List<int>();
+            var modules = new List<string>();
+            long ranges = 0;
+            for (var index = 0u; index < streams; index++)
+            {
+                reader.BaseStream.Position = directory + index * 12;
+                var type = reader.ReadUInt32();
+                reader.ReadUInt32();
+                var at = reader.ReadUInt32();
+                reader.BaseStream.Position = at;
+                switch (type)
+                {
+                    case threadList:
+                        var threadCount = reader.ReadUInt32();
+                        for (var thread = 0u; thread < threadCount; thread++)
+                        {
+                            reader.BaseStream.Position = at + 4 + thread * 48; // MINIDUMP_THREAD, ThreadId first
+                            threads.Add(reader.ReadInt32());
+                        }
+
+                        break;
+
+                    case moduleList:
+                        var moduleCount = reader.ReadUInt32();
+                        for (var module = 0u; module < moduleCount; module++)
+                        {
+                            reader.BaseStream.Position = at + 4 + module * moduleSize + 20; // MINIDUMP_MODULE.ModuleNameRva
+                            reader.BaseStream.Position = reader.ReadUInt32();
+                            var bytes = reader.ReadUInt32();
+                            modules.Add(Encoding.Unicode.GetString(reader.ReadBytes((int)bytes)));
+                        }
+
+                        break;
+
+                    case memoryList:
+                        ranges += reader.ReadUInt32();
+                        break;
+
+                    case memory64List:
+                        ranges += (long)reader.ReadUInt64();
+                        break;
+                }
+            }
+
+            return new Minidump(threads, modules, ranges);
         }
     }
 }

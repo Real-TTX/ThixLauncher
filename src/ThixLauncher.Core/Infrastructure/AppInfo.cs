@@ -35,6 +35,16 @@ public static class AppInfo
     /// <summary>"Windows" or "macOS" (the about page).</summary>
     public static string PlatformName => OperatingSystem.IsWindows() ? "Windows" : OperatingSystem.IsMacOS() ? "macOS" : RuntimeInformation.OSDescription;
 
+    /// <summary>"ThixLauncher/0.1.42-20261117 (Windows)": how the launcher names itself to MatCloud and the store.</summary>
+    public static string UserAgent => $"ThixLauncher/{HeaderToken(Version)} ({HeaderToken(PlatformName)})";
+
+    /// <summary>Only what a User-Agent header allows (letters, digits, '.', '-', '_').</summary>
+    private static string HeaderToken(string text)
+    {
+        var token = new string(text.Select(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_' ? c : '-').ToArray()).Trim('-');
+        return token.Length > 0 ? token : "unknown";
+    }
+
     /// <summary>The name of this computer, (pinned in the snapshots).</summary>
     public static string MachineName
     {

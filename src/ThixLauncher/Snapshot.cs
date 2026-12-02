@@ -18,8 +18,8 @@ namespace ThixLauncher;
 /// headless with Skia, the real windows, themes and fonts of the machine), in light and dark – the pictures of the README
 /// and of MatDesign. It works in a temporary data folder (Program sets it) with sample data only: GitHub in memory
 /// (<see cref="SampleGitHub"/>; the pictures of the store are the real screenshots of the apps when their repositories lie next
-/// to this one – ../ThixClip/docs/images … –, else plain sample pictures), a computer in memory with ThixClip 0.1.9 and
-/// ThixFred 0.1.1 installed (<see cref="SampleAppSystem"/>), a pinned
+/// to this one – ../ThixClip/docs/images … –, else plain sample pictures), a computer in memory with ThixClip 0.1.9 (a
+/// favourite) and ThixFred 0.1.1 installed (<see cref="SampleAppSystem"/>), a pinned
 /// clock, version 1.0.0 on the release channel and a fixed computer name, MatCloud in memory (<see cref="SampleCloud"/>). No app, registry value,
 /// browser or network is touched.
 /// </summary>
@@ -41,10 +41,13 @@ internal static class Snapshot
 
     private static readonly string[] Themes = ["light", "dark"];
 
+    /// <summary>The MatCloud in memory of the pictures (the sample store trusts its issuer).</summary>
+    private static SampleCloud? _cloud;
+
     private static readonly string[] ThemedPictures =
     [
         "setup-welcome", "setup-options", "setup-progress", "setup-finish", "setup-update", "setup-uninstall",
-        "main-apps", "main-list", "main-store", "main-installing", "main-store-tiles", "main-updating", "main-detail", "main-detail-changes", "main-settings", "main-settings-cloud-code", "main-settings-cloud", "main-about", "main-folded", "dialog-install-options", "dialog-uninstall", "toast",
+        "main-apps", "main-apps-hover", "main-list", "main-list-hover", "main-store", "main-installing", "main-store-tiles", "main-store-hover", "main-updating", "main-detail", "main-detail-changes", "main-settings", "main-settings-cloud-code", "main-settings-cloud", "main-store-personal", "main-detail-personal-revoked", "main-about", "main-folded", "dialog-install-options", "dialog-uninstall", "toast",
     ];
 
     /// <summary>Every file a snapshot writes (the tray icons are the same in both themes).</summary>
@@ -132,14 +135,48 @@ internal static class Snapshot
         return report;
     }
 
-    /// <summary>The sample state: ThixClip 0.1.9 installed (0.1.12 waits), ThixFred 0.1.1 installed, the rest not installed, the feeds read.</summary>
+    /// <summary>
+    /// The sample state: ThixClip 0.1.9 installed (0.1.12 waits) and a favourite (in the title bar), ThixFred 0.1.1 installed, the
+    /// rest not installed, the feeds read; not signed in, no personal apps (a fresh store in memory, no cache).
+    /// </summary>
     private static void ResetSample(SampleAppSystem system)
     {
         system.Installed.Clear();
         system.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
         system.Add(AppCatalog.Find("thixfred")!, "0.1.1-20261117");
+        StoreApi.HandlerForTests = new SampleStore(_cloud!);
+        CatalogService.ResetForTests();
+        TryDelete(Path.Combine(AppPaths.DataDirectory, CatalogService.CacheFileName));
+        SettingsService.SetFavorite("thixfred", false);
+        SettingsService.SetFavorite("thixclip", true);
         AppService.ResetForTests();
         Wait(AppService.RefreshAsync());
+    }
+
+    /// <summary>
+    /// Signed in as Anna with the personal apps of the sample store: ThixLab granted and not installed, ThixBeta installed and then taken away
+    /// (the store page, the page of ThixBeta, the card of Einstellungen › Cloud).
+    /// </summary>
+    private static void ShowPersonalApps()
+    {
+        var store = (SampleStore)StoreApi.HandlerForTests!;
+        Wait(CatalogService.RefreshAsync(manual: true));
+        Wait(AppService.RefreshAsync());
+        Wait(AppService.InstallAsync("thixbeta"));
+        store.Revoke("thixbeta");
+        Wait(CatalogService.RefreshAsync(manual: true));
+        Wait(AppService.RefreshAsync());
+    }
+
+    private static void TryDelete(string file)
+    {
+        try
+        {
+            File.Delete(file);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+        }
     }
 
     private static void RenderSetup(string folder, string theme, SnapshotReport report)
@@ -207,9 +244,27 @@ internal static class Snapshot
         window.Apps.Select("thixclip");
         SettlePictures(window);
         Save(window, folder, $"main-apps-{theme}.png", report);
+
+        // The pointer on ThixClip's picture (the play mark in its middle, Info and its star in the corner beside the badge),
+        // ThixFred chosen (its Info and its empty star).
+        window.Apps.Select("thixfred");
+        var clip = window.Apps.Cards.Single(card => card.App.Id == "thixclip");
+        PointAt(window, clip.PictureArea);
+        Save(window, folder, $"main-apps-hover-{theme}.png", report);
+        window.MouseMove(new Point(window.Width - 200, 30)); // the pointer leaves the pages: an empty spot of the title bar
+        window.Apps.Select("thixclip");
+        Settle(window, waitLonger: true);
+
         window.Apps.ShowView(AppsView.List, remember: false);
         Settle(window, waitLonger: true);
         Save(window, folder, $"main-list-{theme}.png", report);
+
+        // The list with the pointer on ThixClip's logo (the small play mark, Info and its star), ThixFred chosen.
+        window.Apps.Select("thixfred");
+        PointAt(window, clip.PictureArea);
+        Save(window, folder, $"main-list-hover-{theme}.png", report);
+        window.MouseMove(new Point(window.Width - 200, 30));
+        window.Apps.Select("thixclip");
         window.Apps.ShowView(AppsView.Tiles, remember: false);
         Settle(window);
 
@@ -237,14 +292,24 @@ internal static class Snapshot
         SettlePictures(window);
         Save(window, folder, $"main-installing-{theme}.png", report);
 
-        // The tiles of the store further down: ThixNote installing on its tile, ThixFred chosen with its play button.
+        // The tiles of the store further down: ThixNote installing on its tile, ThixFred chosen with Info and its star.
         window.Store.Select("thixnote");
         Settle(window, waitLonger: true);
         window.Store.Select("thixfred");
         SettlePictures(window);
         Save(window, folder, $"main-store-tiles-{theme}.png", report);
 
-        // The library while ThixClip updates (ThixFred chosen with its play button); the update is called off again.
+        // The same tiles with the pointer on ThixFred's cover (installed: the play mark in its middle) and ThixDock chosen (not
+        // installed: its round install button).
+        window.Store.Select("thixdock");
+        PointAt(window, window.Store.Cards.Single(card => card.App.Id == "thixfred").PictureArea);
+        SettlePictures(window);
+        Save(window, folder, $"main-store-hover-{theme}.png", report);
+        window.MouseMove(new Point(window.Width - 200, 30));
+        window.Store.Select("thixfred");
+        Settle(window, waitLonger: true);
+
+        // The library while ThixClip updates (ThixFred chosen with Info and its star); the update is called off again.
         using (var cancel = new CancellationTokenSource())
         {
             var updating = AppService.InstallAsync("thixclip", cancellationToken: cancel.Token);
@@ -292,9 +357,26 @@ internal static class Snapshot
         Save(window, folder, $"main-settings-cloud-code-{theme}.png", report);
         settings.ShowSignInWay(password: false);
         Wait(CloudService.ConnectAsync(SampleCloud.Address, SampleCloud.UserName, SampleCloud.Password, MachineName));
-        Settle(window);
+        ShowPersonalApps();
+        Settle(window, waitLonger: true);
         Save(window, folder, $"main-settings-cloud-{theme}.png", report);
+
+        // The personal apps: ThixLab big in the store (its logo, no pictures), ThixBeta – taken away – on its tile and on its page.
+        window.ShowStore();
+        window.Store.ShowHero("thixlab");
+        window.Store.Select("thixbeta");
+        SettlePictures(window);
+        window.Store.Scroller.Offset = default; // the top: ThixLab big, the first tiles (ThixBeta) under it
+        Settle(window, waitLonger: true);
+        Save(window, folder, $"main-store-personal-{theme}.png", report);
+        window.ShowDetails("thixbeta");
+        Settle(window, waitLonger: true);
+        Save(window, folder, $"main-detail-personal-revoked-{theme}.png", report);
+
+        // back to the sample state: ThixBeta removed, signed out
+        Wait(AppService.UninstallAsync("thixbeta"));
         Wait(CloudService.DisconnectAsync());
+        Wait(CatalogService.RefreshAsync(manual: true));
         Settle(window);
 
         // The about page tells this machine's system and folder: the pictures show a typical installation instead.
@@ -363,6 +445,14 @@ internal static class Snapshot
         task.GetAwaiter().GetResult();
     }
 
+    /// <summary>The pointer on the middle of <paramref name="control"/> (its hover state), settled with the transitions run out.</summary>
+    private static void PointAt(Window window, Control control)
+    {
+        window.UpdateLayout();
+        window.MouseMove(control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window) ?? default);
+        Settle(window, waitLonger: true);
+    }
+
     /// <summary>Settles until every picture of the store on the window is shown (they load and decode in the background), at most 5 s.</summary>
     private static void SettlePictures(Window window)
     {
@@ -422,14 +512,22 @@ internal static class Snapshot
         github.Pictures = PicturesNextTo(folder);
         ReleaseFeed.HandlerForTests = github;
         var cloud = new SampleCloud();
+        _cloud = cloud;
         CloudService.HandlerForTests = () => cloud;
         CloudService.ResetForTests();
         TokenStore.UseMemoryForTests(true);
         CloudHandoff.Folder = Path.Combine(AppPaths.DataDirectory, "handoff");
+        StoreApi.HandlerForTests = new SampleStore(cloud);
+        ReleaseSignature.KeysForTests = SampleStore.ReleaseKeys;
+        CatalogService.ResetForTests();
         Ui.OpenExternalForTests = _ => { };
         return new Restore(() =>
         {
             Ui.OpenExternalForTests = null;
+            CatalogService.ResetForTests();
+            ReleaseSignature.KeysForTests = null;
+            StoreApi.HandlerForTests = null;
+            _cloud = null;
             CloudHandoff.Folder = CloudHandoff.DefaultFolder();
             TokenStore.UseMemoryForTests(false);
             CloudService.ResetForTests();
