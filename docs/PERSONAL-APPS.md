@@ -241,8 +241,9 @@ schreibt und die der Store unverändert weiterreicht.
   Repositories der persönlichen Apps – nie auf thixapps.de, nie in der MatCloud. Der öffentliche Schlüssel ist im Launcher einkompiliert:
   `ReleaseSignature.Keys` (Infrastructure, `kid` = RFC-7638-Thumbprint → `x`, `y`). Mehrere Schlüssel sind erlaubt (Wechsel mit einem
   Launcher-Update). Erzeugt wird das Paar mit `node tools/release-signing.js new` im ThixLauncher-Repository (gibt den PEM für das Secret
-  und die C#-Zeile für `ReleaseSignature.Keys` aus; nichts davon wird ins Repository geschrieben). Solange `ReleaseSignature.Keys` leer ist,
-  installiert der Launcher **keine** persönliche App (Text §7.7).
+  und die C#-Zeile für `ReleaseSignature.Keys` aus; nichts davon wird ins Repository geschrieben). Ohne Schlüssel in `ReleaseSignature.Keys`
+  installiert der Launcher **keine** persönliche App (Text §7.7). Seit dem 2. Dezember 2026 steht dort der Schlüssel `T24IS5yx…` des
+  Eigentümers.
 - **Aussage:** die UTF-8-Bytes dieser sieben Zeilen, mit `\n` verbunden, ohne `\n` am Ende:
 
   ```
@@ -1163,7 +1164,8 @@ Bericht genannt):
    Ticket-Tests des Plugins die im Store.
 3. **Der Eigentümer** (nicht die Umsetzungen): erzeugt den Release-Schlüssel (`node tools/release-signing.js new`), legt das Secret
    `THIX_RELEASE_SIGNING_KEY` in den privaten Repositories an, lässt deren CI signieren (§4.7) und trägt den öffentlichen Schlüssel in
-   `ReleaseSignature.Keys` ein. Bis dahin installiert der Launcher keine persönliche App; die Tests nehmen `KeysForTests`.
+   `ReleaseSignature.Keys` ein. Bis dahin installiert der Launcher keine persönliche App; die Tests nehmen `KeysForTests`. (Erledigt am
+   2. Dezember 2026: Schlüssel `T24IS5yx…` eingetragen; die Secrets der privaten Repositories legt der Eigentümer je App an.)
 4. Niemand committet, pusht, wechselt Branches oder rollt aus.
 
 ## 10. Offene Risiken und Grenzen

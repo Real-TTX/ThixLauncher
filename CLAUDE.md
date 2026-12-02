@@ -50,9 +50,10 @@ apps is read from the system and GitHub; settings are `settings.json`.
 - `scripts/package-macos.sh` builds `ThixLauncher.app` (Info.plist, icns, ad-hoc signature), the update zip and the dmg.
 - **Release signature of the personal apps:** `node tools/release-signing.js new` makes the key pair (the PEM for the GitHub secret
   `THIX_RELEASE_SIGNING_KEY` of the private repositories, the C# line for `ReleaseSignature.Keys`; nothing is written), `sign --app …
-  --channel … --version … --platform … --file … --sha256 …` signs a release (the CI of the private repositories takes a copy). While
-  `ReleaseSignature.Keys` is empty the launcher installs no personal app; `ReleaseSignatureTests` hold a fixed vector of the script and
-  check every compiled-in key (its id is its thumbprint, x and y 32 bytes each).
+  --channel … --version … --platform … --file … --sha256 …` signs a release (the CI of the private repositories takes a copy).
+  `ReleaseSignature.Keys` holds the owner's key `T24IS5yx…` (2 December 2026); the launcher installs a personal app only when one of its
+  keys signed it. The private key is never in this repository. `ReleaseSignatureTests` hold a fixed vector of the script and check
+  every compiled-in key (its id is its thumbprint, x and y 32 bytes each).
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (installed Edge, headless) into
   `branding/png` and `src/ThixLauncher/Assets`.
 - **MatCloud contract** (`src/ThixLauncher.Core/MatCloud/`: routes, DTOs, `MatCloudClient`, `CloudHandoff`, `Store/` – contract 1.13.0) is a COPY from MatCloud

@@ -22,10 +22,15 @@ internal static class ReleaseSignature
     public const int KeyIdLength = 43;
 
     /// <summary>
-    /// The public release keys: key id (RFC 7638 thumbprint) → x, y (base64url, 32 bytes each). Empty until the owner made the key
-    /// (docs/PERSONAL-APPS.md §9.3): until then the launcher installs no personal app.
+    /// The public release keys: key id (RFC 7638 thumbprint) → x, y (base64url, 32 bytes each), lines from
+    /// <c>node tools/release-signing.js new</c> (docs/PERSONAL-APPS.md §9.3). For a new key add its line next to the old one, ship that
+    /// launcher, then sign with the new key; remove the old line only when no release signed with it is in use any more.
     /// </summary>
-    public static IReadOnlyDictionary<string, (string X, string Y)> Keys { get; } = new Dictionary<string, (string X, string Y)>(StringComparer.Ordinal);
+    public static IReadOnlyDictionary<string, (string X, string Y)> Keys { get; } = new Dictionary<string, (string X, string Y)>(StringComparer.Ordinal)
+    {
+        // The release key of the owner, made on 2 December 2026.
+        ["T24IS5yxzGDcUT5w3DoTzc8QdPFoSjA63Ne8q7xMVCE"] = ("4yUktr1pUvPdFvPu8WPqxFWeDaQapyOAQ0w4BLHlx7A", "pB4BTLNzlfox10iolv1C02qqSpXzTmjwMUsCcvRQs20"),
+    };
 
     /// <summary>Tests, the self test and the snapshots trust these keys instead of <see cref="Keys"/> (null = the compiled keys).</summary>
     internal static IReadOnlyDictionary<string, (string X, string Y)>? KeysForTests { get; set; }
