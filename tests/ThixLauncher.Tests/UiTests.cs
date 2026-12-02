@@ -5,6 +5,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using ThixLauncher.Core.Business;
 using ThixLauncher.Core.Models;
 using ThixLauncher.Pages;
@@ -324,6 +325,10 @@ public sealed class UiTests
         Assert.Equal(["Cloud"], clip.Features.Texts);
         Assert.True(clip.Features.IsEffectivelyVisible);
         Assert.True(clip.Features.Bounds.Width > 0);
+        var chipTop = clip.Features.TranslatePoint(default, clip)!.Value.Y;
+        var pictureBottom = clip.PictureArea.TranslatePoint(new Point(0, clip.PictureArea.Bounds.Height), clip)!.Value.Y;
+        Assert.True(chipTop >= pictureBottom, "the feature chips stand on the name's line under the picture, clear of Info and the star");
+        Assert.False(clip.Features.IsCompact);
         Assert.Equal(cloud, ToolTip.GetTip(clip.Features.Chips[0]));
         Assert.Equal($"Cloud: {cloud}", Avalonia.Automation.AutomationProperties.GetName(clip.Features.Chips[0]));
         Assert.False(window.Store.Cards.Single(card => card.App.Id == "thixtunnel").Features.IsVisible);
@@ -358,6 +363,36 @@ public sealed class UiTests
         chips.Show(AppCatalog.Find("thixtunnel")! with { Features = [AppFeature.Cloud, AppFeature.Mcp] });
         Assert.Equal(["Cloud", "MCP"], chips.Texts);
         Assert.Equal("KI-Assistenten können die App über das Model Context Protocol nutzen", ToolTip.GetTip(chips.Chips[1]));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void A_tile_with_several_features_shows_their_icons_and_keeps_the_name_whole()
+    {
+        using var data = new TestData();
+        var app = AppCatalog.Find("thixcontacts")! with { Features = [AppFeature.Cloud, AppFeature.Mcp] };
+        var card = new Controls.AppCard(app, AppsView.Tiles, Controls.AppCardMode.Store) { Width = 264 };
+        var window = new Window { Width = 600, Height = 500, Content = card };
+        window.Show();
+        Settle(window);
+
+        // icons only, each still saying what it means
+        Assert.True(card.Features.IsCompact);
+        Assert.Equal(2, card.Features.Chips.Count);
+        Assert.All(card.Features.Chips, chip => Assert.IsType<MatDesktop.MatIcon>(chip.Child));
+        Assert.Equal("MCP: KI-Assistenten können die App über das Model Context Protocol nutzen", Avalonia.Automation.AutomationProperties.GetName(card.Features.Chips[1]));
+
+        // the name has the room it needs: not cut
+        var name = card.GetVisualDescendants().OfType<TextBlock>().First(text => text.Text == app.Name);
+        var whole = new TextBlock { Text = name.Text, FontSize = name.FontSize, FontWeight = name.FontWeight, FontFamily = name.FontFamily };
+        whole.Measure(Size.Infinity);
+        Assert.True(name.Bounds.Width >= whole.DesiredSize.Width - 0.5, $"the name is cut: {name.Bounds.Width} < {whole.DesiredSize.Width}");
+
+        // the row shows the words again
+        card.ShowView(AppsView.List);
+        Settle(window);
+        Assert.False(card.Features.IsCompact);
+        Assert.IsNotType<MatDesktop.MatIcon>(card.Features.Chips[0].Child);
         window.Close();
     }
 

@@ -10,14 +10,17 @@ namespace ThixLauncher.Controls;
 
 /// <summary>
 /// The notable features of an app (<see cref="ThixApp.Features"/>: Cloud, MCP) as small chips side by side – icon and word in the
-/// accent's text colour on its soft tint, what the feature means as the tool tip. Hidden when the app has none. On a picture
-/// (<see cref="IsOnPicture"/>, the band of a tile) a chip sits on the page's surface with a border so it stands out from any
-/// picture. Colours come from MatDesktop's theme and follow light and dark.
+/// accent's text colour on its soft tint, what the feature means as the tool tip. Hidden when the app has none. On a tile's
+/// band (<see cref="IsOnBand"/>, the band takes the tile's state, AccentSoft when chosen) a chip sits on the page's surface
+/// with a border, so it reads on every state. Compact (<see cref="IsCompact"/>) a chip shows only its icon, so several of them
+/// leave the name of a tile its line; the tool tip and the accessible name still say what it means. Colours come from
+/// MatDesktop's theme and follow light and dark.
 /// </summary>
 public sealed class FeatureChips : StackPanel
 {
     private IReadOnlyList<AppFeature> _features = [];
-    private bool _isOnPicture;
+    private bool _isOnBand;
+    private bool _isCompact;
 
     public FeatureChips()
     {
@@ -27,18 +30,34 @@ public sealed class FeatureChips : StackPanel
         IsVisible = false;
     }
 
-    /// <summary>The chips sit on a picture: an opaque surface with a border instead of the soft tint.</summary>
-    public bool IsOnPicture
+    /// <summary>The chips sit on a tile's band: an opaque surface with a border instead of the soft tint.</summary>
+    public bool IsOnBand
     {
-        get => _isOnPicture;
+        get => _isOnBand;
         set
         {
-            if (_isOnPicture == value)
+            if (_isOnBand == value)
             {
                 return;
             }
 
-            _isOnPicture = value;
+            _isOnBand = value;
+            Build();
+        }
+    }
+
+    /// <summary>The chips show only their icons (a tile with several features); the tool tip and the name keep the meaning.</summary>
+    public bool IsCompact
+    {
+        get => _isCompact;
+        set
+        {
+            if (_isCompact == value)
+            {
+                return;
+            }
+
+            _isCompact = value;
             Build();
         }
     }
@@ -87,12 +106,12 @@ public sealed class FeatureChips : StackPanel
         }.Use(TextBlock.ForegroundProperty, "Mat.AccentText");
         var chip = new Border
         {
-            Padding = new Thickness(7, 2, 8, 2),
+            Padding = IsCompact ? new Thickness(4) : new Thickness(7, 2, 8, 2),
             CornerRadius = new CornerRadius(999),
             VerticalAlignment = VerticalAlignment.Center,
-            Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { icon, text } },
+            Child = IsCompact ? icon : new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { icon, text } },
         };
-        if (IsOnPicture)
+        if (IsOnBand)
         {
             chip.BorderThickness = new Thickness(1);
             chip.Use(Border.BackgroundProperty, "Mat.Surface").Use(Border.BorderBrushProperty, "Mat.Border");

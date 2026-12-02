@@ -253,7 +253,8 @@ src/ThixLauncher        (Avalonia app)
                         AppLogo (a personal app: its PNG of the store decoded in the background – Ui.PersonalLogoAsync, kept by id + SHA-256,
                         never a missing one –; an icon the sprite lacks is "apps"), StateBadge ("Nicht mehr freigegeben", also in the
                         library), FeatureChips (an app's features: icon + word in Mat.AccentText on Mat.AccentSoft, the meaning as tool tip; on a
-                        tile Mat.Surface with Mat.Border – the band takes the tile's state –; hidden without features), ActionBar, IconLabel, InfoBar, FormErrors
+                        tile's band (IsOnBand) Mat.Surface with Mat.Border – the band takes the tile's state –, a tile with several features shows icons
+                        only (IsCompact) so the name keeps its line; hidden without features), ActionBar, IconLabel, InfoBar, FormErrors
   Tray/                 TrayIcon (TRAY-01 order; own items: start each installed FAVOURITE in its order – StartItems(), none: no such part –,
                         Nach Updates suchen, Alle Apps aktualisieren; the tool tip counts the installed apps; amber dot while updates wait)
   Setup/                ThixLauncherSetup (MatSetupWindow: install, update, uninstall; the Options switches from installer.json)

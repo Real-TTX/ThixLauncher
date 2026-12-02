@@ -41,7 +41,7 @@ public enum AppCardMode
 /// installed yet (store) and, while the app is busy, the progress on a capsule. Under it the name and the line: the tagline in up
 /// to two lines, while the app is busy what happens and the badge does not say (<see cref="Ui.BusyLine"/>). The app's features
 /// (<see cref="FeatureChips"/>: Cloud, MCP) stand as small chips at the right of the name's line, clear of the corners (a row:
-/// beside the name); the name gives way, it never pushes them off.
+/// beside the name); with several features a tile shows only their icons, so the name keeps its line.
 /// </para>
 /// <para>
 /// The row is the logo (a click starts, like the picture of a tile), the texts with the version, the action button only where
@@ -422,7 +422,8 @@ public sealed class AppCard : Decorator
         _badge.HorizontalAlignment = HorizontalAlignment.Left;
         _badge.VerticalAlignment = VerticalAlignment.Center;
         _badge.Margin = default;
-        _features.IsOnPicture = true; // the band takes the tile's state (AccentSoft when chosen): an opaque chip with a hairline reads on each
+        _features.IsOnBand = true; // the band takes the tile's state (AccentSoft when chosen): an opaque chip with a hairline reads on each
+        _features.IsCompact = App.Features.Count > 1; // several chips with words would cut the name: icons only (the tool tip says what)
         _features.HorizontalAlignment = HorizontalAlignment.Right;
         _features.VerticalAlignment = VerticalAlignment.Center;
         _features.Margin = new Thickness(8, 0, 0, 0);
@@ -579,7 +580,8 @@ public sealed class AppCard : Decorator
         _badge.HorizontalAlignment = HorizontalAlignment.Right;
         _badge.VerticalAlignment = VerticalAlignment.Center;
         _badge.Margin = new Thickness(16, 0, 12, 0);
-        _features.IsOnPicture = false;
+        _features.IsOnBand = false;
+        _features.IsCompact = false;
         _features.HorizontalAlignment = HorizontalAlignment.Left;
         _features.VerticalAlignment = VerticalAlignment.Center;
         _features.Margin = new Thickness(10, 0, 0, 0);
