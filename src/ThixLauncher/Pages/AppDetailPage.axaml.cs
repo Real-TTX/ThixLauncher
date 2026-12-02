@@ -271,6 +271,7 @@ public partial class AppDetailPage : UserControl
         ToolTip.SetTip(PrimaryButton, primary.Tip);
         var secondary = AppActions.Secondary(status);
         SecondaryButton.IsVisible = secondary is not null;
+        ShowFavorite(status);
         UninstallButton.IsVisible = status.IsInstalled;
         UninstallButton.IsEnabled = AppActions.CanUninstall(status);
         ToolTip.SetTip(UninstallButton, AccessPolicy.AreAppChangesDisabled ? "Von deiner Organisation festgelegt" : $"{app.Name} entfernen – deine Daten bleiben");
@@ -297,6 +298,38 @@ public partial class AppDetailPage : UserControl
                 AccessMessage.Hide();
                 break;
         }
+    }
+
+    /// <summary>The star of an installed app: "Zu Favoriten", or "Favorit" filled in the accent's tint; a click turns it.</summary>
+    private void ShowFavorite(AppStatus status)
+    {
+        var isFavorite = SettingsService.IsFavorite(status.App.Id);
+        FavoriteButton.IsVisible = status.IsInstalled;
+        FavoriteButton.Classes.Set("on", isFavorite);
+        FavoriteLabel.Text = isFavorite ? "Favorit" : "Zu Favoriten";
+        FavoriteLabel.IsIconFilled = isFavorite;
+        var tip = AppActions.FavoriteTip(isFavorite);
+        ToolTip.SetTip(FavoriteButton, isFavorite ? $"{tip} – nicht mehr in der Titelleiste und im Tray" : $"{tip} – in der Titelleiste und im Tray mit einem Klick starten");
+        Avalonia.Automation.AutomationProperties.SetName(FavoriteButton, $"{tip}: {status.App.Name}");
+    }
+
+    private void OnFavoriteClick(object? sender, RoutedEventArgs e)
+    {
+        if (Status is not { } status)
+        {
+            return;
+        }
+
+        try
+        {
+            SettingsService.SetFavorite(status.App.Id, !SettingsService.IsFavorite(status.App.Id));
+        }
+        catch (BusinessException exception)
+        {
+            PageMessage.Show(exception.Message, InfoSeverity.Error);
+        }
+
+        ShowFavorite(status);
     }
 
     private void PostRefresh()

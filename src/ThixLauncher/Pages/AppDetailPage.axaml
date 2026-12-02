@@ -5,7 +5,8 @@
              x:Class="ThixLauncher.Pages.AppDetailPage">
   <!--
     One app, like its page in a store: the header card with logo, name, line, state and version and the actions in one row
-    from positive to negative – the main action, Öffnen, Projekt, Zurück – and Deinstallieren after a gap; then the pictures
+    from positive to negative – the main action, Öffnen, Projekt, Zurück – and Deinstallieren after a gap; the star of an installed
+    app ("Zu Favoriten" / "Favorit") top right of the card; then the pictures
     of the app from GitHub (one big with what it shows, the others small to choose), and the areas in tabs (Übersicht |
     Änderungen – the newest commits on GitHub – | Details).
   -->
@@ -20,6 +21,14 @@
     <Style Selector="Button.thumbnail.current">
       <Setter Property="BorderBrush" Value="{DynamicResource Mat.Accent}" />
     </Style>
+    <Style Selector="Button.favorite-toggle.on">
+      <Setter Property="Background" Value="{DynamicResource Mat.AccentSoft}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Mat.Accent}" />
+      <Setter Property="Foreground" Value="{DynamicResource Mat.AccentText}" />
+    </Style>
+    <Style Selector="Button.favorite-toggle.on:pointerover /template/ Border#Frame">
+      <Setter Property="Background" Value="{DynamicResource Mat.AccentSoftStrong}" />
+    </Style>
   </UserControl.Styles>
 
   <Border Background="{DynamicResource Mat.Surface}">
@@ -32,7 +41,11 @@
         <!-- The header card: the app and its actions -->
         <Border Theme="{StaticResource MatCard}" Padding="22">
           <StackPanel Spacing="18">
-            <Grid ColumnDefinitions="Auto,*">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <!-- The star of an installed app, top right of the card: "Zu Favoriten" – the title bar and the tray start it –, "Favorit" in the accent's tint once set -->
+              <Button Grid.Column="2" x:Name="FavoriteButton" Classes="favorite-toggle" Click="OnFavoriteClick" VerticalAlignment="Top" Margin="16,0,0,0">
+                <controls:IconLabel x:Name="FavoriteLabel" Icon="star" Text="Zu Favoriten" />
+              </Button>
               <controls:AppLogo x:Name="Logo" Size="96" Margin="0,0,22,0" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
                 <StackPanel Orientation="Horizontal" Spacing="12">

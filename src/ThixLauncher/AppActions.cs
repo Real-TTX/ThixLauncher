@@ -51,6 +51,17 @@ internal static class AppActions
             ? new AppButton(AppAction.Open, "Öffnen", "play", $"{status.App.Name} starten")
             : null;
 
+    /// <summary>
+    /// Starting the installed version – the click on the picture of a tile or the logo of a row, a double click, Space, the
+    /// favourites in the title bar and the tray; also while an update waits (that one is "Aktualisieren"). Null while the app
+    /// is not installed, busy or its program file is missing.
+    /// </summary>
+    public static AppButton? Start(AppStatus status) =>
+        status.CanLaunch ? new AppButton(AppAction.Open, "Starten", "play", $"{status.App.Name} starten") : null;
+
+    /// <summary>The words of the star: "Zu Favoriten hinzufügen" or "Aus Favoriten entfernen".</summary>
+    public static string FavoriteTip(bool isFavorite) => isFavorite ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen";
+
     /// <summary>Deinstallieren is offered for installed apps that are not busy (disabled under the policy).</summary>
     public static bool CanUninstall(AppStatus status) => status.IsInstalled && !status.IsBusy && !AccessPolicy.AreAppChangesDisabled && AppService.IsSupported;
 

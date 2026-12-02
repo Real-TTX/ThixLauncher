@@ -28,6 +28,27 @@ public sealed class PersonalAppsRobustnessTests
 
     private static string[] PersonalShown() => AppService.Apps.Where(app => app.IsPersonal).Select(app => app.Id).ToArray();
 
+    [Fact]
+    public async Task A_personal_app_can_be_a_favourite_and_keeps_its_star_while_its_catalog_is_not_read()
+    {
+        using var data = new TestData();
+        await SignInAndFetchAsync();
+        Assert.Contains("thixlab", PersonalShown());
+
+        SettingsService.SetFavorite("thixclip", true);
+        SettingsService.SetFavorite("thixlab", true);
+        Assert.Equal(["thixclip", "thixlab"], SettingsService.Favorites());
+
+        // the next start before the catalog was read: the star is not offered, but it is not lost either – starring another app keeps it
+        CatalogService.ResetForTests();
+        Assert.Equal(["thixclip"], SettingsService.Favorites());
+        SettingsService.SetFavorite("thixfred", true);
+        Assert.Equal(["thixclip", "thixlab", "thixfred"], SettingsService.Get().FavoriteApps);
+
+        await CatalogService.LoadCacheAsync();
+        Assert.Equal(["thixclip", "thixlab", "thixfred"], SettingsService.Favorites());
+    }
+
     [Theory]
     [InlineData("\"2026-11-30T17:55:00\"")]
     [InlineData("\"gestern\"")]

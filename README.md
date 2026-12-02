@@ -15,6 +15,10 @@ installierten Apps, der **Store** mit allen Apps – mit ihren Screenshots und �
 |---|---|
 | ![Die installierten Apps als Kacheln, zuletzt „Apps hinzufügen“](docs/images/main-apps-light.png) | ![ThixClip mit Galerie](docs/images/main-detail-dark.png) |
 
+| Bibliothek: Klick aufs Bild startet, Info und Stern in der Ecke, Favoriten oben | Store: ein Klick aufs Bild startet, der runde Knopf installiert |
+|---|---|
+| ![Unter dem Mauszeiger der Start-Knopf in der Mitte, Info und Stern oben rechts, der Favorit ThixClip in der Titelleiste](docs/images/main-apps-hover-light.png) | ![Im Store der Start-Knopf auf dem Bild von ThixFred, der Installieren-Knopf von ThixDock](docs/images/main-store-hover-dark.png) |
+
 | Änderungen auf GitHub | Eine App installiert sich |
 |---|---|
 | ![Die neuesten Commits von ThixClip](docs/images/main-detail-changes-dark.png) | ![ThixNote wird installiert](docs/images/main-installing-light.png) |
@@ -90,11 +94,22 @@ Nightlies aus dem Branch `dev` stehen im Pre-Release `nightly-channel`.
   Bibliothek mit den Apps, für die es ein Update gibt. Solange Updates warten, bringt **„Alle aktualisieren (n)“** neben der Suche
   (auch Strg+U und das Tray-Menü) jede dieser Apps nacheinander auf den neuesten Stand; was nicht ging, steht danach mit Grund über
   den Apps. Wartet ein Update von ThixLauncher selbst, zeigt „Updates“ es darüber an.
-- **Kacheln:** Jede Kachel hat einen runden **Start-Knopf** – unter dem Mauszeiger und auf der gewählten Kachel, mit der
-  Tastatur die **Leertaste** –, der die App öffnet, installiert oder aktualisiert. Der Zustand steht als Plakette in der Ecke
-  („Update auf 0.1.12“, „Wird installiert“), während der Arbeit läuft der Fortschritt auf dem Bild. Enter öffnet die Seite der App.
+- **Kacheln:** Ein Klick auf das **Bild** einer installierten App **startet** sie – unter dem Mauszeiger steht dort ein runder
+  Start-Knopf in der Mitte; auch ein Doppelklick auf die Kachel und die **Leertaste** starten. Wartet ein Update, startet der Klick
+  die installierte Version (das Update bringt „Aktualisieren“ unten oder „Alle aktualisieren“). Ein Klick auf Name und Text wählt die
+  Kachel nur. Oben rechts in der Ecke (unter dem Mauszeiger, auf der gewählten Kachel): **Info** – die Seite der App, wie Enter –
+  und der **Stern** für die Favoriten; die Tab-Taste erreicht beide auf der gewählten Kachel. Der Stern eines Favoriten bleibt
+  immer zu sehen. Der Zustand steht als Plakette oben links („Update auf 0.1.12“, „Wird installiert“),
+  während der Arbeit läuft der Fortschritt auf dem Bild – und ein Klick aufs Bild wählt die Kachel nur. Fehlt die Programmdatei
+  einer installierten App, sagt es der Tooltip des Bildes. In der Liste startet das Logo; der Knopf rechts steht nur noch für
+  Aktualisieren (Plaketten und Sterne aller Zeilen stehen untereinander).
+- **Favoriten:** Der Stern (auf der Kachel, in der Liste, auf der Seite der App: „Zu Favoriten“ / „Favorit“) setzt eine
+  installierte App in die **Titelleiste** und in das **Tray-Menü** – in der Reihenfolge, in der sie einen Stern bekam. Ohne
+  Favoriten gibt es dort keine Starter. Eine entfernte App behält ihren Stern und ist nach einer neuen Installation wieder da.
 - **Store:** eine App groß (zuerst die erste, die noch nicht installiert ist; ‹ › blättert durch alle) und darunter alle Apps als
-  Kacheln mit ihrem ersten Screenshot. Ein Klick öffnet die **Seite der App**: ihre Screenshots (eins groß, die anderen zum Anklicken), Übersicht,
+  Kacheln mit ihrem ersten Screenshot. Eine noch nicht installierte App hat unten rechts den runden **Installieren**-Knopf
+  (ein Klick, auch die Leertaste); eine installierte startet wie in der Bibliothek mit einem Klick auf ihr Bild. Ein Klick auf
+  die übrige Kachel oder Info öffnet die **Seite der App**: ihre Screenshots (eins groß, die anderen zum Anklicken), Übersicht,
   **Änderungen** und Details, mit Installieren / Aktualisieren / Öffnen / Deinstallieren.
 - **GitHub, ohne Limit:** Die Screenshots kommen aus `docs/images` des Repositorys der App
   (`raw.githubusercontent.com/<repo>/main/docs/images/…`, im dunklen Design die `-dark`-Variante, sonst die helle), die
@@ -102,7 +117,8 @@ Nightlies aus dem Branch `dev` stehen im Pre-Release `nightly-channel`.
   nicht die GitHub-API – deren 60 Anfragen pro Stunde bleiben den Releases. Bilder bleiben im Datenordner (`store/`) und werden
   höchstens einmal am Tag neu gefragt (mit ETag: unverändert = nichts geladen); ohne Verbindung zeigt der Store die gespeicherten.
   Welche Bilder eine App zeigt, steht im Katalog (`ThixApp.Screenshots`).
-- **Starten:** aus der Bibliothek, über die Symbole oben in der Titelleiste oder aus dem Menü des Tray-Symbols.
+- **Starten:** mit einem Klick auf das Bild in der Bibliothek (oder im Store), über die Favoriten oben in der Titelleiste oder aus
+  dem Menü des Tray-Symbols (ebenfalls die Favoriten).
 - **Updates von ThixLauncher selbst (OTA):** aus dem eigenen Kanal (`thixlauncher-update.json`), optional als
   **Full-Auto-Update** ohne Rückfrage. Lokale Builds aktualisieren sich nicht. Danach startet ThixLauncher wieder: mit seinem
   Fenster, wenn das Update dort mit „Update installieren“ angestoßen wurde oder das Fenster offen war, sonst still im Tray bzw.
@@ -132,6 +148,8 @@ Nightlies aus dem Branch `dev` stehen im Pre-Release `nightly-channel`.
 | Strg+R oder F5 | Nach Updates suchen |
 | Strg+U | Alle Apps aktualisieren |
 | Enter | Seite der gewählten App (auf „Apps hinzufügen“: der Store) |
+| Leertaste | Gewählte App starten (im Store: eine nicht installierte installieren) |
+| Tab / Umschalt+Tab | Auf der gewählten Kachel zu Info, Stern und Installieren-Knopf (und zurück) |
 | Esc | Zurück (von der Seite einer App dorthin, wo sie geöffnet wurde) / Fenster ausblenden |
 | Strg+, | Einstellungen |
 | Strg+B | Menü ein- und ausklappen |
@@ -142,7 +160,7 @@ Windows: `HKLM\SOFTWARE\Policies\ThixLauncher` (DWORD = 1), macOS: Konfiguration
 
 | Richtlinie | Wirkung |
 |---|---|
-| `LockConfiguration` | Die Einstellungen sind schreibgeschützt (Apps starten geht weiter). |
+| `LockConfiguration` | Die Einstellungen sind schreibgeschützt (Apps starten geht weiter, die Favoriten bleiben frei). |
 | `DisableAppChanges` | Keine App wird über den Launcher installiert, aktualisiert oder entfernt. |
 | `DisableUpdates` | ThixLauncher sucht und installiert keine eigenen Updates. |
 | `DisableCloud` | ThixLauncher meldet sich nicht bei der MatCloud an und gibt keine Anmeldung an Apps weiter; persönliche Apps gibt es dann nicht (installierte bleiben, ohne Updates). |
