@@ -16,8 +16,9 @@ namespace ThixLauncher.Pages;
 /// settings), the last tile "Apps hinzufügen" opens the store (<see cref="StoreRequested"/>). The toolbar beside the title (search,
 /// filter "Alle installierten" / "Mit Update", sort, "Alle aktualisieren (n)" while updates wait) asks <see cref="AppService.Query"/>;
 /// every card is built once and shows each new state (a running installation updates its card many times a second without
-/// rebuilding the list). Enter or a double click opens the details; the actions below act on the chosen app. On "Updates" a
-/// waiting update of ThixLauncher itself is shown above the apps (<see cref="LauncherUpdateRequested"/>).
+/// rebuilding the list). A click on an app's picture (the logo of a row), a double click or Space starts it, Info or Enter opens
+/// its page, the star makes it a favourite (the title bar and the tray start the favourites); the actions below act on the
+/// chosen app. On "Updates" a waiting update of ThixLauncher itself is shown above the apps (<see cref="LauncherUpdateRequested"/>).
 /// </summary>
 public partial class AppsPage : UserControl
 {
@@ -50,6 +51,12 @@ public partial class AppsPage : UserControl
         {
             var card = new AppCard(app, View);
             card.ActionRequested += async (_, action) => await RunAsync(action, card.Status!);
+            card.DetailsRequested += (_, _) =>
+            {
+                Select(app.Id);
+                DetailsRequested?.Invoke(this, app.Id);
+            };
+            card.FavoriteRequested += (_, isFavorite) => SetFavorite(card, isFavorite);
             _cards[app.Id] = card;
         }
 
@@ -67,7 +74,7 @@ public partial class AppsPage : UserControl
         FilterChoice.SelectionChanged += (_, _) => OnToolbarChanged();
         SortChoice.SelectionChanged += (_, _) => OnToolbarChanged();
         AppList.SelectionChanged += (_, _) => RefreshActions();
-        AppList.DoubleTapped += (_, _) => OpenDetails();
+        AppList.DoubleTapped += OnListDoubleTapped;
         AppList.Tapped += (_, e) =>
         {
             if ((e.Source as Avalonia.Visual)?.FindAncestorOfType<AddAppsCard>(includeSelf: true) is not null)
@@ -88,7 +95,7 @@ public partial class AppsPage : UserControl
         }
     }
 
-    /// <summary>"Details" was asked for an app (Enter, double click, the button).</summary>
+    /// <summary>"Details" was asked for an app (Enter, Info on its card, the button below).</summary>
     public event EventHandler<string>? DetailsRequested;
 
     /// <summary>"Apps hinzufügen" was chosen: the store.</summary>
@@ -394,6 +401,22 @@ public partial class AppsPage : UserControl
         }
     }
 
+    /// <summary>The star of a card: the business layer keeps the favourites (a new one goes to the end); a refusal shows here.</summary>
+    private void SetFavorite(AppCard card, bool isFavorite)
+    {
+        PageMessage.Hide();
+        try
+        {
+            SettingsService.SetFavorite(card.App.Id, isFavorite);
+        }
+        catch (BusinessException exception)
+        {
+            PageMessage.Show(exception.Message, InfoSeverity.Error);
+        }
+
+        card.ShowFavorite();
+    }
+
     private void OpenDetails()
     {
         if (Selected is { } status)
@@ -402,9 +425,29 @@ public partial class AppsPage : UserControl
         }
     }
 
-    /// <summary>Enter opens the chosen app's page, Space runs its main action (the play button of the tile); both open the store on "Apps hinzufügen".</summary>
+    /// <summary>A double click on a card starts its app (on its picture the first click did already: AppCard); not on its buttons.</summary>
+    private void OnListDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        var source = e.Source as Avalonia.Visual;
+        if (source?.FindAncestorOfType<Button>(includeSelf: true) is null && source?.FindAncestorOfType<AppCard>(includeSelf: true) is { } card)
+        {
+            card.RunDefaultAction();
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>
+    /// Enter opens the chosen app's page, Space starts it (like a click on its picture); both open the store on "Apps hinzufügen".
+    /// Tab goes from the chosen card through its buttons (Info, the star, a row's action), then on out of the list.
+    /// </summary>
     private void OnListKeyDown(object? sender, KeyEventArgs e)
     {
+        if (AppCard.TabWithin(e))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key is not (Key.Enter or Key.Space) || e.KeyModifiers != KeyModifiers.None || (e.Source as Avalonia.Visual)?.FindAncestorOfType<Button>(includeSelf: true) is not null)
         {
             return;
@@ -421,7 +464,7 @@ public partial class AppsPage : UserControl
         {
             if (AppList.SelectedItem is AppCard card)
             {
-                card.RunMainAction();
+                card.RunDefaultAction();
                 e.Handled = true;
             }
 

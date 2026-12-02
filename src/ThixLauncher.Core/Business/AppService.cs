@@ -94,6 +94,13 @@ public static class AppService
     /// <summary>Every app of the catalog with its state, in the order of the catalog.</summary>
     public static IReadOnlyList<AppStatus> All() => AppCatalog.Apps.Select(StatusOf).ToList();
 
+    /// <summary>
+    /// The favourite apps that are installed, in the order they were starred (<see cref="SettingsService.Favorites"/>): what the
+    /// title bar and the tray offer to start. A favourite that is not installed is skipped and comes back with its installation.
+    /// </summary>
+    public static IReadOnlyList<AppStatus> InstalledFavorites() =>
+        SettingsService.Favorites().Select(Get).Where(status => status.IsInstalled).ToList();
+
     /// <summary>The list of the toolbar: search over name, line and description, the filter and the order.</summary>
     public static IReadOnlyList<AppStatus> Query(AppQuery query)
     {

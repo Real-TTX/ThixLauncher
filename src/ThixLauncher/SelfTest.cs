@@ -56,9 +56,13 @@ internal static class SelfTest
         await Check("settings (JSON)", () =>
         {
             SettingsService.Update(settings => settings with { AppChannel = AppChannel.Nightly, Theme = ThemeChoice.Dark });
+            SettingsService.SetFavorite("thixnote", true);
+            SettingsService.SetFavorite("thixclip", true);
             SettingsStore.Reset();
             var read = SettingsService.Get();
             Ensure(read is { AppChannel: AppChannel.Nightly, Theme: ThemeChoice.Dark }, "settings did not survive a save");
+            Ensure(SettingsService.Favorites().SequenceEqual(["thixnote", "thixclip"]), "the favourites did not survive a save");
+            SettingsService.SetFavorite("thixnote", false);
             SettingsService.Update(settings => settings with { AppChannel = AppChannel.Release, Theme = ThemeChoice.System });
             return Task.FromResult("");
         });
@@ -164,7 +168,8 @@ internal static class SelfTest
             await Settle();
             Ensure(window.Apps.Cards.Count == 1 && window.Apps.ShowsAddCard, "the library does not show the installed app and the add tile");
             Ensure(window.Apps.Cards.Single(row => row.App.Id == "thixclip").ActionText == "Aktualisieren", "the update is not offered");
-            Ensure(window.QuickLaunchButtons.Count == 1, "the installed app is not in the title bar");
+            Ensure(window.FavoriteButtons.Count == 1, "the installed favourite is not in the title bar");
+            Ensure(Tray.TrayIcon.StartItems().Select(item => item.AppId).SequenceEqual(["thixclip"]), "the tray does not start the installed favourite");
             window.ShowStore();
             await Settle();
             Ensure(window.Store.Cards.Count == AppCatalog.Apps.Count, "the store does not show every app of the catalog");
