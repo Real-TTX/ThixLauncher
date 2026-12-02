@@ -9,6 +9,52 @@
   },
   "apps": [
     {
+      "id": "kommaskorrektus",
+      "shortName": "komma",
+      "name": "KommasKorrektus",
+      "tagline": "Lektorat und Korrektorat: Manuskripte, Versionen, Änderungen und Anmerkungen",
+      "description": "Das Lektoratsbüro auf dem Computer: Manuskripte aus Word und PDF, jeder Durchgang eine Version, die Änderungen gegen die Version davor im Text, Anmerkungen, Stilblatt, die Prüfung von Zeichensetzung und Typografie und der Export nach Word mit Änderungsverfolgung und Kommentaren – auch offline. Mit der MatCloud sind die Projekte auf allen Computern gleich, verknüpfte Projekte gleichen sich mit der Website von KommasKorrektus ab.",
+      "repository": "Real-TTX/KommasKorrektus",
+      "manifest": "https://github.com/Real-TTX/KommasKorrektus/releases/download/release-channel/kommaskorrektus-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/kommaskorrektus.png",
+      "project": "https://github.com/Real-TTX/KommasKorrektus",
+      "cloud": true,
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/KommasKorrektus/main/docs/images/desktop/main-editor-light.png",
+          "caption": "Der Text mit den Änderungen gegen die Version davor",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/KommasKorrektus/main/docs/images/desktop/main-editor-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/KommasKorrektus/main/docs/images/desktop/main-compare-light.png",
+          "caption": "Zwei Versionen nebeneinander verglichen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/KommasKorrektus/main/docs/images/desktop/main-compare-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/KommasKorrektus/main/docs/images/desktop/main-documents-light.png",
+          "caption": "Dokumente eines Projekts mit ihren Versionen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/KommasKorrektus/main/docs/images/desktop/main-documents-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/KommasKorrektus/main/docs/images/desktop/main-check-light.png",
+          "caption": "Die Prüfung von Zeichensetzung und Typografie",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/KommasKorrektus/main/docs/images/desktop/main-check-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/KommasKorrektus/main/docs/images/desktop/main-remarks-light.png",
+          "caption": "Anmerkungen zum Text",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/KommasKorrektus/main/docs/images/desktop/main-remarks-dark.png"
+        }
+      ]
+    },
+    {
       "id": "thixcalc",
       "shortName": "calc",
       "name": "ThixCalc",

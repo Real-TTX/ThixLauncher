@@ -96,10 +96,10 @@ public sealed class VersionAndPlatformTests
     [Fact]
     public void Every_app_of_the_catalog_is_complete()
     {
-        Assert.Equal(["thixcalc", "thixcalendar", "thixclip", "thixcontacts", "thixdock", "thixflash", "thixfred", "thixgate", "thixmail", "thixnote", "thixpdf", "thixphoto", "thixscribe", "thixshot", "thixshow", "thixspace", "thixsync", "thixtunnel", "thixwrite"], AppCatalog.Apps.Select(app => app.Id));
+        Assert.Equal(["kommaskorrektus", "thixcalc", "thixcalendar", "thixclip", "thixcontacts", "thixdock", "thixflash", "thixfred", "thixgate", "thixmail", "thixnote", "thixpdf", "thixphoto", "thixscribe", "thixshot", "thixshow", "thixspace", "thixsync", "thixtunnel", "thixwrite"], AppCatalog.Apps.Select(app => app.Id));
         foreach (var app in AppCatalog.Apps)
         {
-            Assert.Matches("^Real-TTX/Thix", app.Repository);
+            Assert.Matches("^Real-TTX/", app.Repository);   // the owner's repositories (ThixClip …, KommasKorrektus)
             Assert.EndsWith(".exe", app.WindowsExecutable);
             Assert.EndsWith(".app", app.MacBundleName);
             Assert.True(app.Feed == FeedKind.ChannelManifest ? app.ManifestFileName is not null : app.PackagePatterns.Count == 3, app.Id);
@@ -130,7 +130,7 @@ public sealed class VersionAndPlatformTests
             Assert.Equal(AppFeatures.All.Where(app.Features.Contains), app.Features);
         }
 
-        Assert.Equal(["thixcalc", "thixcalendar", "thixclip", "thixcontacts", "thixdock", "thixflash", "thixfred", "thixgate", "thixmail", "thixnote", "thixpdf", "thixphoto", "thixscribe", "thixshow", "thixspace", "thixsync", "thixwrite"],
+        Assert.Equal(["kommaskorrektus", "thixcalc", "thixcalendar", "thixclip", "thixcontacts", "thixdock", "thixflash", "thixfred", "thixgate", "thixmail", "thixnote", "thixpdf", "thixphoto", "thixscribe", "thixshow", "thixspace", "thixsync", "thixwrite"],
             AppCatalog.Apps.Where(app => app.Features.Contains(AppFeature.Cloud)).Select(app => app.Id));
 
         // no app speaks MCP yet

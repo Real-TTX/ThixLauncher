@@ -12,6 +12,42 @@ public static class AppCatalog
 {
     public static IReadOnlyList<ThixApp> Apps { get; } =
     [
+        // Not offered to everybody: the store on thixapps.de holds the rule "Nur freigegeben" for it (docs/PERSONAL-APPS.md §12), so
+        // only the accounts it is granted to see it; its builds lie in a public repository like every built-in app's.
+        new ThixApp
+        {
+            Id = "kommaskorrektus",
+            ShortName = "komma",
+            CloudApp = CloudApps.Komma,
+            Features = [AppFeature.Cloud],
+            Name = "KommasKorrektus",
+            Tagline = "Lektorat und Korrektorat: Manuskripte, Versionen, Änderungen und Anmerkungen",
+            Description = "Das Lektoratsbüro auf dem Computer: Manuskripte aus Word und PDF, jeder Durchgang eine Version, die Änderungen " +
+                          "gegen die Version davor im Text, Anmerkungen, Stilblatt, die Prüfung von Zeichensetzung und Typografie und der " +
+                          "Export nach Word mit Änderungsverfolgung und Kommentaren – auch offline. Mit der MatCloud sind die Projekte auf " +
+                          "allen Computern gleich, verknüpfte Projekte gleichen sich mit der Website von KommasKorrektus ab.",
+            Icon = "edit",
+            // The repository also holds the web app; the desktop app publishes KommasKorrektusSetup.exe and
+            // KommasKorrektus-macOS-{arm64,x64}.zip with the manifest kommaskorrektus-update.json into the rolling releases.
+            Repository = "Real-TTX/KommasKorrektus",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "kommaskorrektus-update.json",
+            WindowsExecutable = "KommasKorrektus.exe",
+            WindowsUninstallKey = "KommasKorrektus",
+            // KommasKorrektusSetup.exe (the program itself) --update installs or updates without a window and starts it in the tray.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "KommasKorrektus.app",
+            MacBundleId = "info.schmoldt.kommaskorrektus",
+            ScreenshotFolder = "docs/images/desktop",
+            Screenshots =
+            [
+                new AppScreenshot("main-editor-light.png", "Der Text mit den Änderungen gegen die Version davor"),
+                new AppScreenshot("main-compare-light.png", "Zwei Versionen nebeneinander verglichen"),
+                new AppScreenshot("main-documents-light.png", "Dokumente eines Projekts mit ihren Versionen"),
+                new AppScreenshot("main-check-light.png", "Die Prüfung von Zeichensetzung und Typografie"),
+                new AppScreenshot("main-remarks-light.png", "Anmerkungen zum Text"),
+            ],
+        },
         new ThixApp
         {
             Id = "thixcalc",
