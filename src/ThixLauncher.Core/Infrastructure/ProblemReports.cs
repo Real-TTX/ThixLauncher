@@ -358,17 +358,18 @@ public static class ProblemReports
     /// </summary>
     public static int WriteDumpOf(IReadOnlyList<string> args)
     {
-        if (!OperatingSystem.IsWindows())
-        {
-            Console.Out.WriteLine("dumps are written on Windows only");
-            return 1;
-        }
-
+        // the arguments first: they are the same on every platform
         if (args.Count != 2 || !int.TryParse(args[0], NumberStyles.None, CultureInfo.InvariantCulture, out var processId)
             || !Path.IsPathFullyQualified(args[1]) || !string.Equals(Path.GetExtension(args[1]), ".dmp", StringComparison.OrdinalIgnoreCase))
         {
             Console.Out.WriteLine($"usage: {DumpArgument} <process id> <full path of the .dmp file>");
             return 2;
+        }
+
+        if (!OperatingSystem.IsWindows())
+        {
+            Console.Out.WriteLine("dumps are written on Windows only");
+            return 1;
         }
 
         var target = OpenProcess(ProcessAccess, false, processId);
