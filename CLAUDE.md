@@ -31,7 +31,9 @@ apps is read from the system and GitHub; settings are `settings.json`.
   `ReleaseSignatureTests`), settings and policies,
   the self update, and the **UI rendered headless** (`UiTests`; `THIXLAUNCHER_SCREENSHOTS=<folder>` keeps the pictures).
   Tests never touch the network, the real apps, registry values, the Keychain, the real hand-over folder, a browser or LaunchAgents (`TestData`,
-  `Ui.OpenExternalForTests`; `TestData` trusts `SampleStore.ReleaseKeys` through `ReleaseSignature.KeysForTests`).
+  `Ui.OpenExternalForTests`; `TestData` trusts `SampleStore.ReleaseKeys` through `ReleaseSignature.KeysForTests`) – also not between and
+  after tests: `TestRun` (module initializer) points every seam at a run folder, a computer in memory and no network, and `TestData.Dispose`
+  goes back there, never to "null = the real computer" (`TestIsolationTests`; a test that wants the real thing returns with `TestRun.Isolate()`).
   `THIXLAUNCHER_LIVE_FEEDS=1` enables `LiveFeedTests` (reads the real feeds of every app, downloads no package; every picture of
   the catalog must be in its repository, every commit feed readable).
 - Run: `dotnet run --project src/ThixLauncher` (with `THIXLAUNCHER_DATA_DIR=<folder>` an instance of its own). A development

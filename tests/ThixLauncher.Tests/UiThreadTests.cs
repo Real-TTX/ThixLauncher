@@ -232,7 +232,8 @@ public sealed class UiThreadTests
         public void Dispose()
         {
             _released.Set();
-            AppSystem.UseForTests(null);
+            // the computer in memory of the test again (TestData is disposed after this), never the real one
+            AppSystem.UseForTests(inner);
         }
 
         private void Note(string call)
