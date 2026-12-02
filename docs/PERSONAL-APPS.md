@@ -4,7 +4,7 @@ Stand 01.12.2026, überarbeitet nach der Prüfung (§11). Diese Datei ist die **
 
 | Repository | Worktree / Branch | Was dort entsteht |
 |---|---|---|
-| MatCloud | `MatCloud-store-ticket`, `feature/store-ticket` | das Store-Ticket (Route, Signaturschlüssel, JWKS, Admin-Seite), Contract **1.13.0** |
+| MatCloud | `MatCloud-store-ticket`, `feature/store-ticket` | das Store-Ticket (Route, Signaturschlüssel, JWKS, Admin-Seite), Contract **1.14.0** |
 | matcms-websites (Projekt-Plugin `thix-store`) | `matcms-websites-thix-store/_plugins/thix-store`, `feature/thix-store-2` | thix-store **2.0**: Konten, persönliche Apps, Freigaben, drei Routen für den Launcher, Verwaltung |
 | ThixLauncher | `ThixLauncher-personal-apps`, `feature/personal-apps` | `CatalogService`, `StoreApi`, `ReleaseSignature`, Feed-Art `Store`, Cache, Status „Nicht mehr freigegeben“, UI, `tools/release-signing.js` |
 
@@ -723,7 +723,7 @@ Antwort als Ganzes (kein JSON, > **8 MB**, `apps` kein Array, `account.key` ung�
 
 ## 7. ThixLauncher
 
-### 7.1 MatCloud-Contract 1.13.0
+### 7.1 MatCloud-Contract 1.14.0
 
 Nach dem Stand von MatCloud (§8.2) kopieren:
 `node C:/Users/Matthias/Desktop/Development/MatCloud-store-ticket/tools/contract-copy.js C:/Users/Matthias/Desktop/Development/ThixLauncher-personal-apps/src/ThixLauncher.Core`
@@ -1016,7 +1016,7 @@ Tests (`dotnet test tests/ThixLauncher.Tests`, nie Netz, nie echte Apps):
 - `UiTests`: Store zeigt ThixLab mit Logo; eine Anmeldung fügt ThixLab im Store **zur Laufzeit** hinzu; ein Entzug einer nicht
   installierten App entfernt die Karte; eine Namens- oder Logo-Änderung baut die Karte neu; die App-Seite einer verschwundenen App geht
   zurück; Badge „Nicht mehr freigegeben“; App-Seite ohne Tab „Änderungen“; Einstellungen › Cloud zeigt die Texte aus §7.7; Kopie des
-  MatCloud-Contracts unverändert (1.13.0).
+  MatCloud-Contracts unverändert (1.14.0).
 - `UiThreadTests`: `CatalogService.RefreshAsync`, das Lesen des Caches und das Dekodieren der Logos laufen nicht auf dem UI-Thread.
 
 Self-Test (`--self-test`, getrimmte Ausgabe): neue Prüfungen „store catalog (JSON)“, „store release (JSON)“ (mit
@@ -1029,7 +1029,7 @@ und entzogen): neu `main-store-personal`, `main-detail-personal-revoked`; `main-
 Bilder ansehen.
 
 Doku: `CLAUDE.md` (Map: `CatalogService`, `StoreApi`, `ReleaseSignature`, `SampleStore`, `FeedKind.Store`, `AppAccess`,
-`AppService.AppsChanged`, Cache-Datei, `tools/release-signing.js`, Snapshots, Contract 1.13.0), `README.md` (ein Absatz „Persönliche Apps“).
+`AppService.AppsChanged`, Cache-Datei, `tools/release-signing.js`, Snapshots, Contract 1.14.0), `README.md` (ein Absatz „Persönliche Apps“).
 
 ## 8. MatCloud
 
@@ -1061,9 +1061,9 @@ und für die Verwaltung `KeysAsync`, `StoreEntryAsync` (der Eintrag für den Sto
 `RemoveRetiredKeysAsync` (jeweils `UserService.RequireAdmin`). `StoreSigningKeys` ist ein Singleton wie `CalendarKeys` (Data Protection) und
 liest/schreibt die Zeilen aus §4.2. Tickets und private Schlüssel werden nie protokolliert.
 
-### 8.2 Contract 1.13.0 (genau so)
+### 8.2 Contract 1.14.0 (genau so)
 
-`src/MatCloud.Contract/MatCloud.Contract.csproj`: `<MatCloudContractVersion>1.13.0</MatCloudContractVersion>`. `ProtocolVersion` bleibt 1
+`src/MatCloud.Contract/MatCloud.Contract.csproj`: `<MatCloudContractVersion>1.14.0</MatCloudContractVersion>`. `ProtocolVersion` bleibt 1
 (nur ergänzt).
 
 `src/MatCloud.Contract/Store/StoreContract.cs`:
@@ -1138,7 +1138,7 @@ JSON (camelCase): Anfrage `{"audience":"thixapps-store"}`, Antwort
 
 ### 8.4 Doku und Tests
 
-Doku: `docs/CONTRACT.md` neuer Abschnitt „Der Store der Thix-Apps (contract 1.13.0)“ mit Route, Ticket (§4 kurz), JWKS, Eintrag für den
+Doku: `docs/CONTRACT.md` neuer Abschnitt „Der Store der Thix-Apps (contract 1.14.0)“ mit Route, Ticket (§4 kurz), JWKS, Eintrag für den
 Store; `CLAUDE.md` (Map: `Store/` im Contract, `StoreTicketService`, `StoreSigningKeys`, Seite Admin/Store, `/.well-known` in
 `SetupRedirect`).
 
@@ -1157,7 +1157,7 @@ Bericht genannt):
 
 ## 9. Reihenfolge bei paralleler Arbeit
 
-1. **MatCloud** schreibt zuerst `src/MatCloud.Contract/Store/*` genau wie §8.2 und hebt die Version auf 1.13.0 (vor allem anderen), damit
+1. **MatCloud** schreibt zuerst `src/MatCloud.Contract/Store/*` genau wie §8.2 und hebt die Version auf 1.14.0 (vor allem anderen), damit
    der Launcher kopieren kann. Bis dahin baut der Launcher gegen diese Datei (gleicher Code) und kopiert, sobald die Dateien da sind –
    nie von Hand angelegt.
 2. Store und Launcher sind voneinander unabhängig: beide halten sich an §4–§6; `SampleStore` ist die Gegenprobe im Launcher, die

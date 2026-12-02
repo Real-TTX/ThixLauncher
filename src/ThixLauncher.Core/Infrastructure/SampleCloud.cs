@@ -38,7 +38,7 @@ internal sealed class SampleCloud : HttpMessageHandler
     /// <summary>False: every request fails as if the cloud were not reachable.</summary>
     public bool IsReachable { get; set; } = true;
 
-    /// <summary>False: the route of the store ticket answers 404, like a MatCloud older than contract 1.13.0.</summary>
+    /// <summary>False: the route of the store ticket answers 404, like a MatCloud older than contract 1.14.0.</summary>
     public bool TicketsSupported { get; set; } = true;
 
     /// <summary>Set: the route of the store ticket answers with this status (429 of its limit, 502 of a proxy …) instead of a ticket.</summary>
