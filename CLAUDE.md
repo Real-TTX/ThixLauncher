@@ -30,8 +30,8 @@ apps is read from the system and GitHub; settings are `settings.json`.
 - Run: `dotnet run --project src/ThixLauncher` (with `THIXLAUNCHER_DATA_DIR=<folder>` an instance of its own). A development
   run works on the real computer: Installieren really installs the app.
 - **Snapshots:** `dotnet run --project src/ThixLauncher -- --snapshot docs/images` draws every window headless from sample
-  data (ThixClip 0.1.9 installed with 0.1.12 waiting, ThixFred 0.1.1 installed, ThixNote 1.1.1 offered, pinned clock 16.11.2026 14:32, version 1.0.0,
-  ANNA-PC) in light and dark: `setup-*`, `main-{apps,list,store,installing,store-tiles,updating,detail,detail-changes,settings,settings-cloud-code,settings-cloud,about,folded}` (the cloud tab against `SampleCloud`; `installing` and `store-tiles`: ThixNote's download held at 42 % – `SampleGitHub.HoldDownloads`, a fixed bar instead of a moving one –, in the store's big one and on its tile, ThixFred chosen with its play button; `updating`: the library while ThixClip's update downloads, called off again), `dialog-install-options` (ThixNote's), `dialog-uninstall`, `toast`,
+  data (ThixClip 0.1.9 installed with 0.1.12 waiting and a favourite – in the title bar –, ThixFred 0.1.1 installed, ThixNote 1.1.1 offered, pinned clock 16.11.2026 14:32, version 1.0.0,
+  ANNA-PC) in light and dark: `setup-*`, `main-{apps,apps-hover,list,list-hover,store,installing,store-tiles,store-hover,updating,detail,detail-changes,settings,settings-cloud-code,settings-cloud,about,folded}` (`apps-hover`: the pointer on ThixClip's picture – the play mark in its middle, Info and its filled star beside the badge – with ThixFred chosen – Info and its empty star –, the headless `MouseMove`; `list-hover`: the same in the list, the pointer on ThixClip's logo; `store-hover`: the pointer on ThixFred's cover – installed: the play mark – with ThixDock chosen – its round install button; the cloud tab against `SampleCloud`; `installing` and `store-tiles`: ThixNote's download held at 42 % – `SampleGitHub.HoldDownloads`, a fixed bar instead of a moving one –, in the store's big one and on its tile, ThixFred chosen with Info and its star; `updating`: the library while ThixClip's update downloads, called off again), `dialog-install-options` (ThixNote's), `dialog-uninstall`, `toast`,
   `tray-icon-{windows,macos}[-updates]`. The pictures of the store are the real screenshots of the apps when their
   repositories lie next to this one (`../ThixClip/docs/images` …), else plain sample pictures. A new window or page: add it to
   `Snapshot.cs` and look at the pictures.
@@ -60,18 +60,26 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
                         Screenshots = AppScreenshot(file in ScreenshotFolder, caption)), AppChange (a commit),
                         AppVersion (release / nightly / local, build number compare), AppRelease, InstalledApp, AppStatus + AppState,
                         AppQuery (search, AppFilter, AppSort), AppSettings (theme, AppChannel, updates, AppsView tiles / list, Cloud = CloudSettings – only CloudService
-                        writes it –, ConnectInstalledApps), UpdateManifest (+ "installer"), BusinessException; ThixApp.CloudApp = its id at MatCloud;
+                        writes it –, ConnectInstalledApps, FavoriteApps = app ids in the order they were starred – only SettingsService.SetFavorite
+                        writes it, Update/Remember keep it), UpdateManifest (+ "installer"), BusinessException; ThixApp.CloudApp = its id at MatCloud;
                         InstallerConfig (SETUP-08: InstallerSwitch, InstallerFileType, InstallChoices, SetupAction, SetupRequest,
                         AppSetupCommand = how a platform runs an app's package)
   Business/             AppCatalog (the apps), WebCatalog (docs/catalog.json for the website), StoreService (the store's talk with GitHub WITHOUT the API: PictureAsync – raw.githubusercontent.com
                         /<repo>/main/<ScreenshotFolder>/<file>, kept in <data>/store/<app>/, asked again once a day with the ETag, "-dark" first in
                         the dark theme, only PNG, safe names –, ChangesAsync – github.com/<repo>/commits/<main|dev>.atom, first line of the
                         whole message, 6 h in memory –, Featured = the first app not installed), AppService (state per app in memory, Query/Count, RefreshAsync, DetectInstalledAsync, InstallAsync = install or
-                        update with download + SHA-256, UninstallAsync, LaunchAsync, UpdateAllAsync; one action per app; all checks; every
+                        update with download + SHA-256, UninstallAsync, LaunchAsync, UpdateAllAsync, InstalledFavorites = the favourites that are
+                        installed, in their order – title bar and tray –; one action per app; all checks; every
                         call to the system on a worker thread, the state read by the UI never asks the system – HasDetected after the
                         first detection –; DescribeActivity for the hang report),
                         CloudService (sign-in in the browser / with a password, CheckAsync in the background, HandOffAsync before the setup of a fresh
-                        install: at most 8 s, never throws; ForgetHandoff after removing), SettingsService, AccessPolicy (LockConfiguration,
+                        install: at most 8 s, never throws; ForgetHandoff after removing), SettingsService (Update = what the user chooses,
+                        under LockConfiguration; Remember = window, menu, tiles / list; Favorites / IsFavorite / SetFavorite(id, bool) – a new star
+                        goes to the end, the same value twice changes nothing, an id outside the catalog is refused (BusinessException at
+                        FavoriteApps) and one gone from the catalog left out; a file error is a BusinessException too ("Der Favorit konnte nicht gespeichert werden."); a
+                        personal view choice, NOT under LockConfiguration; Update and Remember build on the stored settings under the store's
+                        lock, so they never drop a star saved meanwhile; Changed
+                        tells every window, page and the tray), AccessPolicy (LockConfiguration,
                         DisableAppChanges, DisableUpdates, DisableCloud), AutostartService
                         (HKCU Run / LaunchAgent), InstallService (Windows self-installing exe), UpdateService + MacAppBundle (own OTA;
                         the restart says "--tray", asked for in the window or with the window open a marker "show-window-after-update"
@@ -102,8 +110,12 @@ src/ThixLauncher        (Avalonia app)
   AppCoordinator        reads the apps at start / every 6 h / after a channel change; automatic app updates; announces new updates once
   UpdateCoordinator     the launcher's own updates (check, full auto update)
   AppActions            the actions of an app for every page and the tray: main button (Aktualisieren / Öffnen / Installieren),
-                        second button, may it be removed, RunAsync (asks the install options before a first install, asks before removing)
-  MainWindow            MatTitleBar (logo, word mark, the installed apps to start), MatNav (Bibliothek, Store, Updates (n) = the
+                        second button, Start (the installed version – also while an update waits; null while busy / not installed / no program
+                        file: the click on a picture, a double click, Space), FavoriteTip ("Zu Favoriten hinzufügen" / "Aus Favoriten entfernen"),
+                        may it be removed, RunAsync (asks the install options before a first install, asks before removing)
+  MainWindow            MatTitleBar (logo, word mark, then after a hairline "Favoriten" with the INSTALLED FAVOURITES to start – in the order
+                        they were starred, AppService.InstalledFavorites; the whole strip gone when there is none; ghost buttons with the logo,
+                        tool tip "<Name> starten", the start on a worker; FavoriteButtons / ShowsFavorites for tests), MatNav (Bibliothek, Store, Updates (n) = the
                         library filtered, Einstellungen; foot: the cloud state → Einstellungen › Cloud, version = About, fold), page host; an app's page goes back to where it was
                         opened (store or library); keyboard (OnPreviewKeyDown)
   Pages/                AppsPage = the LIBRARY, the start page (the installed apps; title with the compact toolbar beside it – search /
@@ -111,38 +123,64 @@ src/ThixLauncher        (Avalonia app)
                         wait (AppService.UpdateAllAsync, one run at a time, IsUpdatingAll/CanUpdateAll; also Ctrl/Cmd+U and the tray) /
                         tiles or list, under the title when narrow – and the state line; on "Updates" a waiting update of ThixLauncher
                         itself (button → Einstellungen › Updates); the apps as poster tiles – the logo big on the band – (default) or card rows, remembered via
-                        SettingsService.Remember; the last tile AddAppsCard "Apps hinzufügen" opens the store; actions of the chosen app
-                        below), StorePage (every app: one big – picture, logo, text, state, main action, "Mehr erfahren", ‹ n / 8 › –, then
-                        all as poster tiles with their cover; a click on a tile opens its page, its play button acts; search hides the big one),
-                        TileStyles.axaml (the tile theme AppTile 264 x 280; the band takes the tile's state – Surface2, Surface3 under the
-                        pointer, AccentSoft chosen – and the chosen tile a second accent line (tile-ring); the hover zoom of logo and cover;
-                        a light cover in the dark theme dimmed (AppPicture class light-in-dark); the progress capsule (track BorderStrong);
-                        the play button: not there at all – IsVisible – until the pointer is over the tile or it is chosen or holds the
-                        focus, then it fades and grows in, pressed it gives way; included by both. Keyboard on the tiles (both pages'
-                        OnListKeyDown): Enter opens the chosen app's page, Space runs its main action (AppCard.RunMainAction) – on
-                        "Apps hinzufügen" both open the store), AppDetailPage (like a store page: header card with the
-                        actions – Deinstallieren after a gap –, the gallery: one picture big with its caption, the others as thumbnails;
+                        SettingsService.Remember; the last tile AddAppsCard "Apps hinzufügen" opens the store; a click on an app's picture
+                        (a row's logo), a double click anywhere on it or Space STARTS it, a click on its texts only chooses it, Info or Enter
+                        opens its page; actions of the chosen app below), StorePage (every app: one big – picture, logo, text, state, main
+                        action, "Mehr erfahren", ‹ n / 8 › –, then all as poster tiles with their cover; a click on a tile or its Info opens
+                        its page, the picture of an installed app starts it, the round install button of one not installed installs it with
+                        one click; search hides the big one),
+                        TileStyles.axaml (the tile theme AppTile 264 x 280 with its own template: under the pointer the card rises 2 px –
+                        Panel#Lift, the hit area stays – over a soft shadow – Panel#Shadow: the overlay token blurred wide and faint, only under the pointer, its panel 40 px
+                        past the tile because a visual draws only inside its bounds; ClipToBounds False on the item –, an opaque base of
+                        Mat.Surface under the frame so a tint never shows the shadow through; the band takes the tile's state – Surface2,
+                        Surface3 under the pointer, AccentSoft chosen – and the chosen tile a second accent line (tile-ring), the focus ring
+                        2 px; the hover zoom of logo and cover; a light cover in the dark theme dimmed (AppPicture class light-in-dark); the
+                        progress capsule (track BorderStrong); the start: Panel.start-area.can-start:pointerover darkens a cover (start-scrim,
+                        fading like the cover) – the logo keeps its colours – and fades and grows in the play mark (Panel.start-mark: a
+                        blurred halo of Mat.Overlay at 0.5 under the round Border.start-dot, a raised chip like Info and the star: Mat.Surface
+                        with the accent glyph and a 1 px Mat.Border hairline, Surface3 under the pointer) in the picture's middle; Info and
+                        the star (Button.tile-chip, round 30 px, raised: the card's colour with a BorderStrong hairline, Surface3 under the
+                        pointer; in the dark theme in the library a light wash of Mat.Border over the band, BorderStrong under the pointer –
+                        AppCard sets the class dark, no surface token is lighter than the band there; on a store cover the card's colour):
+                        not there at all – IsVisible – until the pointer is over the card or it is chosen or holds the focus, the star of a
+                        favourite (class on) always, filled in the accent – in the library (class library on the band or row) at rest the bare
+                        glyph, its chip back under the pointer, chosen or focused; the store's install button (tile-install) the same way, pressed
+                        it gives way; motion 120 – 180 ms; included by both. Keyboard on the tiles (both pages' OnListKeyDown): Enter
+                        opens the chosen app's page, Space its default action (AppCard.RunDefaultAction: start, or install in the store) –
+                        on "Apps hinzufügen" both open the store; Tab / Shift+Tab go from the chosen card through its visible buttons –
+                        Info, the star, the install button or the row's action: AppCard.TabWithin / MoveFocus, the list itself is one Tab
+                        stop; the star raises FavoriteRequested and the page calls SettingsService.SetFavorite, a refusal in its InfoBar), AppDetailPage (like a store page: header card with the
+                        actions – Deinstallieren after a gap – and, top right, the star of an installed app ("Zu Favoriten" / "Favorit" in
+                        the accent's tint), the gallery: one picture big with its caption, the others as thumbnails;
                         tabs Übersicht | Änderungen (StoreService.ChangesAsync, a row opens the commit) | Details), SettingsPage (tabs Allgemein | Apps | Cloud | Updates | Erweitert;
                         Cloud like ThixClip: the code in a card or user name and password; connected: the account, Abmelden, "Neue Apps gleich verbinden"), AboutPage
-  Controls/             ONE code base per control: AppCard (one app as tile or row, same parts; the tile a poster: the band fills it; the
-                        picture part has a fixed height (ArtHeight 206) – the logo big a little above its middle (library), or the cover
-                        at the top, whole in its width like the store's big picture, fading (FadePanel) into the band (store) –; its foot
-                        row holds on one centre line the logo in a ring (store), the round play button at the right and, while busy, the
-                        progress on a capsule (HasProgress); under it the name and the line, so every name stands on one line: the tagline
-                        in up to two lines (cut at a word), while busy what the badge does not say (Ui.BusyLine: "Herunterladen · 42 %",
-                        a step of its own, else the versions – never "ThixNote wird installiert" again); the state as a badge top left
-                        (StateBadge.OnPicture: a solid pill with a dot, "Update auf 0.1.12", "Wird installiert" without "…") only where it
-                        says something (ShowsBadge: no "Installiert" in the library, no "Nicht installiert" in the store – there the play
-                        button's download or play says it; the rows, the big one and the app's page name every state); the play button =
-                        AppActions.Primary ("Öffnen: ThixClip", tool tip "… (Leertaste)" plus the setup's hint for Installieren), gone
-                        while busy or without an action (HasPlayButton); the version is the texts' tool tip, state and version the card's
-                        AutomationProperties.HelpText), AddAppsCard (the same poster with a round plus where the logo stands; the line
-                        short, the whole sentence its tool tip), FadePanel (its children fade out at its foot: an opacity mask),
-                        AppPicture (a picture of the store: loads when shown and on a theme change, the logo stands in; class
-                        light-in-dark when the dark theme has only the light picture),
+  Controls/             ONE code base per control: AppCard (one app as tile or row, same parts, AppCardMode Library | Store; the tile a
+                        poster: the band fills it; the picture part (PictureArea) has a fixed height (ArtHeight 206) – the logo big a little
+                        below its middle (library, LibraryLogoMargin; above it while busy, clear of the progress), or the cover at the top, whole in its width like the store's big picture, fading
+                        (FadePanel) into the band (store) – and STARTS an installed app with a click (AppActions.Start, also while an update
+                        waits; CanStart; while busy the click only chooses; a double click there starts once; tool tip "<Name> starten (Klick
+                        oder Leertaste)", the hand cursor only then; an installed app whose program file is missing: the reason as the tool tip); its top row: the state badge left (StateBadge.OnPicture: a solid pill with a dot, "Update auf
+                        0.1.12", "Wird installiert" without "…", ends in "…" rather than run under the buttons), Info and the star right
+                        (InfoButton → DetailsRequested, FavoriteButton → FavoriteRequested – the page saves it –, ShowFavorite; HasFavoriteButton only for installed
+                        apps, IsFavorite); its foot row on one centre line the logo in a ring (store), the round install button of a store
+                        app not installed yet (HasInstallButton, InstallButton = AppActions.Primary "Installieren: ThixNote", tool tip "…
+                        (Leertaste)" plus the setup's hint) and, while busy, the progress on a capsule (HasProgress); under it the name and
+                        the line, so every name stands on one line: the tagline in up to two lines (cut at a word), while busy what the
+                        badge does not say (Ui.BusyLine: "Herunterladen · 42 %", a step of its own, else the versions – never "ThixNote wird
+                        installiert" again); the badge only where it says something (ShowsBadge: no "Installiert" in the library, no "Nicht
+                        installiert" in the store – there the install button says it; the rows, the big one and the app's page name every
+                        state). The row: the logo (a click starts, the play mark on it under the pointer), the texts with the version, the
+                        action button only where its action is not Open (HasActionButton: Aktualisieren, Installieren, a disabled "Öffnen"
+                        with its reason; no room taken otherwise), then the badge and Info and the star in a slot of fixed width (nothing
+                        moves when they show) at the row's right edge: badges and stars of all rows end on one line. ActionRequested (Open from the picture / double click /
+                        Space, Install, the row's action), DetailsRequested (Info); RunDefaultAction (Space); the version is the texts' tool
+                        tip, state and version (and "Favorit") the card's AutomationProperties.HelpText), AddAppsCard (the same poster with a
+                        round plus where the logo stands; the line short, the whole sentence its tool tip), FadePanel (its children fade out
+                        at its foot: an opacity mask), AppPicture (a picture of the store: loads when shown and on a theme change, the logo
+                        stands in; class light-in-dark when the dark theme has only the light picture),
                         AppLogo, StateBadge, ActionBar, IconLabel, InfoBar, FormErrors
-  Tray/                 TrayIcon (TRAY-01 order; own items: start each installed app, Nach Updates suchen, Alle Apps aktualisieren; amber dot while
-                        updates wait)
+  Tray/                 TrayIcon (TRAY-01 order; own items: start each installed FAVOURITE in its order – StartItems(), none: no such part –,
+                        Nach Updates suchen, Alle Apps aktualisieren; the tool tip counts the installed apps; amber dot while updates wait)
   Setup/                ThixLauncherSetup (MatSetupWindow: install, update, uninstall; the Options switches from installer.json)
   Dialogs/              ConfirmDialog, InstallOptionsDialog (SETUP-08: a switch per offered option, the app's defaults; Installieren /
                         Abbrechen), ProblemReportDialog

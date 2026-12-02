@@ -2,19 +2,66 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="using:ThixLauncher.Controls">
   <!--
-    The tiles of the library and the store (AppCard as a tile, AddAppsCard): posters. The band fills the whole tile and takes the
-    state of the tile – the app's logo big on it (library, "Apps hinzufügen") or its cover picture at the top, fading into it
-    (store) –, the state is a badge top left, the round play button bottom right. Included by every page that shows tiles.
+    The tiles of the library and the store (AppCard as a tile, AddAppsCard) and what the rows share with them: posters. The band
+    fills the whole tile and takes the state of the tile – the app's logo big on it (library, "Apps hinzufügen") or its cover
+    picture at the top, fading into it (store) –, the state is a badge top left, Info and the star top right. The picture part
+    starts the app: under the pointer a round play mark in its middle. Included by every page that shows tiles. Every colour
+    is a token of MatDesktop's theme (light and dark); the motion is short (120 – 180 ms, ease out).
   -->
   <Styles.Resources>
-    <!-- A tile: a card of fixed size side by side with the others; the band of the card is clipped to its corners. -->
+    <!--
+      A tile: a card of fixed size side by side with the others; the band of the card is clipped to its corners. Under the pointer
+      the card rises by 2 px over a soft shadow (the overlay token, blurred) – the hit area stays where it was, so the edge does
+      not flicker.
+    -->
     <ControlTheme x:Key="AppTile" TargetType="ListBoxItem" BasedOn="{StaticResource MatCardRow}">
       <Setter Property="Width" Value="264" />
       <Setter Property="Height" Value="280" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="Margin" Value="0,0,16,16" />
-      <Style Selector="^ /template/ Border#Frame">
-        <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="ClipToBounds" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel Background="Transparent">
+            <!--
+              The shadow: the overlay token as a card a little smaller and lower than the tile, blurred wide and faint. Its panel
+              reaches 40 px past the tile, because a visual is drawn only inside its own bounds – the blur runs out there, not at
+              the tile's edge.
+            -->
+            <Panel Name="Shadow" Margin="-40" Opacity="0" IsHitTestVisible="False">
+              <Panel.Effect>
+                <BlurEffect Radius="30" />
+              </Panel.Effect>
+              <Panel.Transitions>
+                <Transitions>
+                  <DoubleTransition Property="Opacity" Duration="0:0:0.16" Easing="CubicEaseOut" />
+                </Transitions>
+              </Panel.Transitions>
+              <Border Margin="50,46,50,38" CornerRadius="{TemplateBinding CornerRadius}" Background="{DynamicResource Mat.Overlay}" />
+            </Panel>
+            <!-- The card rises as one: an opaque base of the page's surface under the frame, so its tints (the chosen tile's) never show the shadow through -->
+            <Panel Name="Lift" RenderTransform="translateY(0px)">
+              <Panel.Transitions>
+                <Transitions>
+                  <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="CubicEaseOut" />
+                </Transitions>
+              </Panel.Transitions>
+              <Border CornerRadius="{TemplateBinding CornerRadius}" Background="{DynamicResource Mat.Surface}" />
+              <Border Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                      CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}" ClipToBounds="True">
+                <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  Foreground="{TemplateBinding Foreground}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+              </Border>
+            </Panel>
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+      <!-- Only the tile under the pointer: the chosen one has its accent ring and tint. -->
+      <Style Selector="^:pointerover /template/ Panel#Shadow">
+        <Setter Property="Opacity" Value="0.4" />
+      </Style>
+      <Style Selector="^:pointerover /template/ Panel#Lift">
+        <Setter Property="RenderTransform" Value="translateY(-2px)" />
       </Style>
     </ControlTheme>
   </Styles.Resources>
@@ -22,6 +69,11 @@
   <!-- The band follows the state of the tile (pointer, chosen), like the card itself; a cover fades into it. -->
   <Style Selector="Border.app-band">
     <Setter Property="Background" Value="{DynamicResource Mat.Surface2}" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.14" />
+      </Transitions>
+    </Setter>
   </Style>
   <Style Selector="ListBoxItem:pointerover Border.app-band">
     <Setter Property="Background" Value="{DynamicResource Mat.Surface3}" />
@@ -30,7 +82,7 @@
     <Setter Property="Background" Value="{DynamicResource Mat.AccentSoft}" />
   </Style>
 
-  <!-- The chosen tile: a second accent line inside the card's own, so the choice is plain on a cover too. -->
+  <!-- The chosen tile: a second accent line inside the card's own, so the choice is plain on a cover too; the keyboard's focus in the ring's colour. -->
   <Style Selector="Border.tile-ring">
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="BorderBrush" Value="{x:Null}" />
@@ -39,10 +91,11 @@
     <Setter Property="BorderBrush" Value="{DynamicResource Mat.Accent}" />
   </Style>
   <Style Selector="ListBoxItem:focus-visible Border.tile-ring">
+    <Setter Property="BorderThickness" Value="2" />
     <Setter Property="BorderBrush" Value="{DynamicResource Mat.FocusRing}" />
   </Style>
 
-  <!-- The cover darkens a touch under the pointer and comes a little closer, the logo grows a little: the tile opens the app's page. -->
+  <!-- The cover darkens a touch under the pointer and comes a little closer, the logo grows a little. -->
   <Style Selector="Border.cover-shade">
     <Setter Property="Background" Value="{DynamicResource Mat.Text}" />
     <Setter Property="Opacity" Value="0" />
@@ -64,6 +117,7 @@
     <Setter Property="Transitions">
       <Transitions>
         <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.28" Easing="CubicEaseOut" />
+        <DoubleTransition Property="Opacity" Duration="0:0:0.14" Easing="CubicEaseOut" />
       </Transitions>
     </Setter>
   </Style>
@@ -72,6 +126,124 @@
   </Style>
   <Style Selector="ListBoxItem:pointerover :is(Control).tile-logo">
     <Setter Property="RenderTransform" Value="scale(1.05)" />
+  </Style>
+
+  <!--
+    The picture starts the app (AppCard.PictureArea, class can-start while it can): under the pointer a cover darkens (the scrim
+    fades out at its foot like the cover), the logo keeps its colours and grows a little, and the round play mark – a raised chip
+    of the card's colour with the accent glyph and a hairline, like Info and the star, on a soft blurred halo, so it reads on any
+    logo or picture in both themes – fades and grows in, in the middle; under the pointer the chip lightens like theirs.
+  -->
+  <Style Selector="Border.start-dot">
+    <Setter Property="Background" Value="{DynamicResource Mat.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Mat.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Mat.Accent}" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.start-dot:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Mat.Surface3}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Mat.BorderStrong}" />
+  </Style>
+  <Style Selector="Panel.start-mark">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="RenderTransform" Value="scale(0.8)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.14" Easing="CubicEaseOut" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Panel.start-area.can-start:pointerover Panel.start-mark">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="scale(1)" />
+  </Style>
+  <Style Selector="Border.start-scrim">
+    <Setter Property="Background" Value="{DynamicResource Mat.Overlay}" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.16" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Panel.start-area.can-start:pointerover Border.start-scrim">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+
+  <!--
+    Info and the star: small round buttons of the card's colour in the top right corner (in a row beside the badge). Not there –
+    no pointer, no screen reader – until the pointer is over the card, or it is chosen or holds the keyboard focus; then they fade
+    in and Tab reaches them (AppCard.MoveFocus). The star of a favourite stays, filled in the accent – in the library at rest as
+    the bare glyph (no chip on every favourite's tile), on a store cover with its chip so it reads on the picture. The chips are
+    raised: the card's colour in the light theme; in the dark one, in the library, a light wash over the band (AppCard sets the
+    class dark), since there no surface token is lighter than the band under the pointer – on a store cover they stay the
+    card's colour, so they read on the picture.
+  -->
+  <Style Selector="Button.tile-chip">
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Mat.RadiusPill}" />
+    <Setter Property="Background" Value="{DynamicResource Mat.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Mat.BorderStrong}" />
+    <Setter Property="Foreground" Value="{DynamicResource Mat.TextMuted}" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.14" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.tile-chip /template/ Border#Ring">
+    <Setter Property="CornerRadius" Value="{DynamicResource Mat.RadiusPill}" />
+  </Style>
+  <Style Selector="Button.tile-chip:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource Mat.Text}" />
+  </Style>
+  <Style Selector="controls|AppCard.dark :is(Control).library Button.tile-chip">
+    <Setter Property="Background" Value="{DynamicResource Mat.Border}" />
+  </Style>
+  <Style Selector="Button.tile-chip:pointerover /template/ Border#Frame">
+    <Setter Property="Background" Value="{DynamicResource Mat.Surface3}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Mat.BorderStrong}" />
+  </Style>
+  <Style Selector="controls|AppCard.dark :is(Control).library Button.tile-chip:pointerover /template/ Border#Frame">
+    <Setter Property="Background" Value="{DynamicResource Mat.BorderStrong}" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover Button.tile-chip, ListBoxItem:selected Button.tile-chip, ListBoxItem:focus-within Button.tile-chip">
+    <Setter Property="IsVisible" Value="True" />
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Button.tile-chip.on">
+    <Setter Property="IsVisible" Value="True" />
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource Mat.Accent}" />
+  </Style>
+  <Style Selector="Button.tile-chip.on:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource Mat.AccentHover}" />
+  </Style>
+  <Style Selector=":is(Control).library Button.tile-chip.on /template/ Border#Frame">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover :is(Control).library Button.tile-chip.on /template/ Border#Frame, ListBoxItem:selected :is(Control).library Button.tile-chip.on /template/ Border#Frame, ListBoxItem:focus-within :is(Control).library Button.tile-chip.on /template/ Border#Frame">
+    <Setter Property="Background" Value="{DynamicResource Mat.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Mat.BorderStrong}" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover controls|AppCard.dark :is(Control).library Button.tile-chip.on /template/ Border#Frame, ListBoxItem:selected controls|AppCard.dark :is(Control).library Button.tile-chip.on /template/ Border#Frame, ListBoxItem:focus-within controls|AppCard.dark :is(Control).library Button.tile-chip.on /template/ Border#Frame">
+    <Setter Property="Background" Value="{DynamicResource Mat.Border}" />
+  </Style>
+  <Style Selector=":is(Control).library Button.tile-chip.on:pointerover /template/ Border#Frame">
+    <Setter Property="Background" Value="{DynamicResource Mat.Surface3}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Mat.BorderStrong}" />
+  </Style>
+  <Style Selector="controls|AppCard.dark :is(Control).library Button.tile-chip.on:pointerover /template/ Border#Frame">
+    <Setter Property="Background" Value="{DynamicResource Mat.BorderStrong}" />
   </Style>
 
   <!-- The logo on the cover gets a ring in the colour of the card so it stands out from any picture. -->
@@ -97,12 +269,12 @@
   </Style>
 
   <!--
-    The play button: round, the accent (its theme is MatButton.Primary). Not there – no pointer, no screen reader – until the
-    pointer is over the tile, or the tile is chosen or holds the keyboard focus (never only under the pointer); the keyboard
-    runs it with Space on the chosen tile (the pages: AppCard.RunMainAction). It fades in and grows to its size; under the
-    pointer it grows a little more, pressed it gives way.
+    The install button of a store tile whose app is not installed yet: round, the accent (its theme is MatButton.Primary), at the
+    right of the foot row. Not there until the pointer is over the tile, or it is chosen or holds the keyboard focus; the keyboard
+    runs it with Space on the chosen tile (AppCard.RunDefaultAction). It fades in and grows to its size; under the pointer it grows
+    a little more, pressed it gives way.
   -->
-  <Style Selector="Button.tile-play">
+  <Style Selector="Button.tile-install">
     <Setter Property="IsVisible" Value="False" />
     <Setter Property="CornerRadius" Value="{DynamicResource Mat.RadiusPill}" />
     <Setter Property="Opacity" Value="0" />
@@ -110,22 +282,22 @@
     <Setter Property="Transitions">
       <Transitions>
         <DoubleTransition Property="Opacity" Duration="0:0:0.14" Easing="CubicEaseOut" />
-        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="CubicEaseOut" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="CubicEaseOut" />
       </Transitions>
     </Setter>
   </Style>
-  <Style Selector="Button.tile-play /template/ Border#Ring">
+  <Style Selector="Button.tile-install /template/ Border#Ring">
     <Setter Property="CornerRadius" Value="{DynamicResource Mat.RadiusPill}" />
   </Style>
-  <Style Selector="ListBoxItem:pointerover Button.tile-play, ListBoxItem:selected Button.tile-play, ListBoxItem:focus-within Button.tile-play">
+  <Style Selector="ListBoxItem:pointerover Button.tile-install, ListBoxItem:selected Button.tile-install, ListBoxItem:focus-within Button.tile-install">
     <Setter Property="IsVisible" Value="True" />
     <Setter Property="Opacity" Value="1" />
     <Setter Property="RenderTransform" Value="scale(1)" />
   </Style>
-  <Style Selector="ListBoxItem Button.tile-play:pointerover">
+  <Style Selector="ListBoxItem Button.tile-install:pointerover">
     <Setter Property="RenderTransform" Value="scale(1.08)" />
   </Style>
-  <Style Selector="ListBoxItem Button.tile-play:pressed">
+  <Style Selector="ListBoxItem Button.tile-install:pressed">
     <Setter Property="RenderTransform" Value="scale(0.94)" />
   </Style>
 

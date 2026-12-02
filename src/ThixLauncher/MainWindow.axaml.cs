@@ -18,8 +18,9 @@ namespace ThixLauncher;
 
 /// <summary>
 /// The main window: MatDesktop's chrome (MatTitleBar, DESK-03; MatNav, DESK-04, folds to a rail of 68 px) around the pages
-/// (the library = the installed apps, the store = every app, the page of one app, settings, about). The installed apps sit in
-/// the title bar to start them with one click; the foot of the menu shows the state of MatCloud like every Thix app (a click
+/// (the library = the installed apps, the store = every app, the page of one app, settings, about). The favourite apps that are
+/// installed sit in the title bar to start them with one click, in the order they were starred (<see cref="AppService.InstalledFavorites"/>;
+/// no favourite – no strip); the foot of the menu shows the state of MatCloud like every Thix app (a click
 /// opens Einstellungen › Cloud). Keyboard: Ctrl/Cmd+1 library, +2 store, +3 updates, +F search, +R or F5 look
 /// for updates, +, settings, +B fold the menu, Enter the page of the chosen app, Esc back (from an app's page to where it was
 /// opened, from any other page to the library) or hide the window.
@@ -112,7 +113,11 @@ public partial class MainWindow : MatWindow
         AppService.Changed += (_, _) => PostRefresh();
         UpdateCoordinator.Checked += (_, _) => Ui.Post(RefreshChrome);
         CloudService.StatusChanged += (_, _) => Ui.Post(RefreshCloudStatus);
-        SettingsService.Changed += (_, _) => Ui.Post(RefreshCloudStatus);
+        SettingsService.Changed += (_, _) =>
+        {
+            Ui.Post(RefreshCloudStatus);
+            PostRefresh(); // a star set or taken away (the library, an app's page)
+        };
         RefreshChrome();
         RefreshCloudStatus();
     }
@@ -135,8 +140,11 @@ public partial class MainWindow : MatWindow
     /// <summary>The page of one app (built when it is first shown).</summary>
     public AppDetailPage Detail => _detail.Value;
 
-    /// <summary>The buttons of the installed apps in the title bar (tests).</summary>
-    public IReadOnlyList<Button> QuickLaunchButtons => QuickLaunch.Children.OfType<Button>().ToList();
+    /// <summary>The buttons of the installed favourites in the title bar, in their order (tests).</summary>
+    public IReadOnlyList<Button> FavoriteButtons => Favorites.Children.OfType<Button>().ToList();
+
+    /// <summary>The strip of the favourites is shown (there is an installed favourite).</summary>
+    public bool ShowsFavorites => FavoritesStrip.IsVisible;
 
     public bool IsSidebarCollapsed => Sidebar.IsFolded;
 
@@ -321,7 +329,7 @@ public partial class MainWindow : MatWindow
         });
     }
 
-    /// <summary>The installed apps in the title bar, the number of updates in the menu, a waiting update of ThixLauncher at its foot.</summary>
+    /// <summary>The installed favourites in the title bar, the number of updates in the menu, a waiting update of ThixLauncher at its foot.</summary>
     private void RefreshChrome()
     {
         var all = AppService.All();
@@ -329,35 +337,35 @@ public partial class MainWindow : MatWindow
         _navUpdates.Label = updates > 0 ? $"Updates ({updates})" : "Updates";
         Sidebar.UpdateVersion = UpdateService.LastResult is { IsUpdateAvailable: true, Manifest: { } manifest } ? manifest.Version : null;
 
-        var installed = all.Where(status => status.IsInstalled).ToList();
-        var current = QuickLaunch.Children.OfType<Button>().Select(button => button.Tag as string).ToList();
-        if (!current.SequenceEqual(installed.Select(status => status.App.Id)))
+        var favorites = AppService.InstalledFavorites();
+        var current = Favorites.Children.OfType<Button>().Select(button => button.Tag as string).ToList();
+        if (!current.SequenceEqual(favorites.Select(status => status.App.Id)))
         {
-            QuickLaunch.Children.Clear();
-            foreach (var status in installed)
+            Favorites.Children.Clear();
+            foreach (var status in favorites)
             {
-                QuickLaunch.Children.Add(QuickLaunchButton(status.App));
+                Favorites.Children.Add(FavoriteButton(status.App));
             }
         }
 
-        foreach (var button in QuickLaunch.Children.OfType<Button>())
+        foreach (var button in Favorites.Children.OfType<Button>())
         {
-            var status = installed.First(each => each.App.Id == (string)button.Tag!);
+            var status = favorites.First(each => each.App.Id == (string)button.Tag!);
             button.IsEnabled = status.CanLaunch;
         }
 
-        QuickLaunchLabel.IsVisible = installed.Count > 0;
+        FavoritesStrip.IsVisible = favorites.Count > 0;
     }
 
-    private Button QuickLaunchButton(ThixApp app)
+    private Button FavoriteButton(ThixApp app)
     {
         var button = new Button
         {
             Tag = app.Id,
             Theme = Ui.Theme("MatButton.Ghost"),
-            Padding = new Thickness(4),
-            Content = new AppLogo { AppId = app.Id, FallbackIcon = app.Icon, Size = 30 },
+            Content = new AppLogo { AppId = app.Id, FallbackIcon = app.Icon, Size = 28 },
         };
+        button.Classes.Add("favorite-app");
         ToolTip.SetTip(button, $"{app.Name} starten");
         AutomationProperties.SetName(button, $"{app.Name} starten");
         button.Click += async (_, _) =>

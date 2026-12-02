@@ -15,7 +15,8 @@ namespace ThixLauncher.Core.Business;
 ///   Windows: HKLM\SOFTWARE\Policies\ThixLauncher (DWORD)
 ///   macOS:   a configuration profile for the domain info.schmoldt.thixlauncher (/Library/Managed Preferences)
 /// Policies:
-///   LockConfiguration   the settings are read-only (starting apps stays possible)
+///   LockConfiguration   the settings are read-only (starting apps stays possible; the favourite apps are a personal view
+///                       choice like the window size and stay free – SettingsService.SetFavorite does not ask this lock)
 ///   DisableAppChanges   no app is installed, updated or removed through the launcher (it only shows and starts them)
 ///   DisableUpdates      ThixLauncher neither looks for nor installs new versions of itself
 ///   DisableCloud        ThixLauncher does not sign in at MatCloud and hands no sign-in to the apps it installs
