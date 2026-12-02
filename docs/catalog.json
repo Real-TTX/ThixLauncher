@@ -380,6 +380,40 @@
       ]
     },
     {
+      "id": "thixphoto",
+      "shortName": "photo",
+      "name": "ThixPhoto",
+      "tagline": "Fotos verwalten und entwickeln",
+      "description": "Eine Alternative zu Lightroom ohne Katalog, den nur ein Computer lesen kann: Die Fotos liegen in lesbaren Album-Ordnern, Sterne, Favoriten, Farben, Stichwörter und Entwicklungen stehen in XMP-Dateien daneben. Die Bibliothek darf auf der NAS liegen – mehrere Computer sehen sie zugleich – oder in MatPhoto. Entwickeln mit Histogramm und Vorgaben, RAW, Import von der Speicherkarte, Export; mit der MatCloud sind Bibliotheken und Vorgaben auf allen Computern gleich.",
+      "repository": "Real-TTX/ThixPhoto",
+      "manifest": "https://github.com/Real-TTX/ThixPhoto/releases/download/release-channel/thixphoto-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixphoto.png",
+      "project": "https://github.com/Real-TTX/ThixPhoto",
+      "cloud": true,
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-photos-light.png",
+          "caption": "Alle Fotos mit Sternen, Favoriten und Farben",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-photos-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-develop-light.png",
+          "caption": "Entwickeln mit Histogramm und Vorgaben",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-develop-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-albums-light.png",
+          "caption": "Alben als lesbare Ordner",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-albums-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-library-connection-light.png",
+          "caption": "Eine Bibliothek auf der NAS",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-library-connection-dark.png"
+        }
+      ]
+    },
+    {
       "id": "thixscribe",
       "shortName": "scribe",
       "name": "ThixScribe",
