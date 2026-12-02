@@ -68,18 +68,10 @@ internal sealed class TestData : IDisposable
     {
         CatalogService.ResetForTests();
         AppService.ResetForTests();
-        StoreApi.HandlerForTests = null;
-        ReleaseSignature.KeysForTests = null;
-        ReleaseFeed.HandlerForTests = null;
-        CloudService.HandlerForTests = null;
         CloudService.ResetForTests();
-        TokenStore.UseMemoryForTests(false);
-        CloudHandoff.Folder = CloudHandoff.DefaultFolder();
-        AppSystem.UseForTests(null);
-        AccessPolicy.UsePolicyReaderForTests(null);
-        AutostartService.UseInMemoryEntry(null);
         SettingsStore.Reset();
-        AppPaths.UseDirectoryForTests(null);
+        // back to the run, never to the real computer: work this test left running still lands somewhere harmless
+        TestRun.Isolate();
         try
         {
             Directory.Delete(Folder, recursive: true);

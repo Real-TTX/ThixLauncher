@@ -22,16 +22,23 @@ public sealed class LiveFeedTests
         }
 
         ReleaseFeed.HandlerForTests = null;
-        foreach (var app in AppCatalog.Apps)
+        try
         {
-            foreach (var platform in new[] { "win-x64", "osx-arm64", "osx-x64" })
+            foreach (var app in AppCatalog.Apps)
             {
-                var release = await ReleaseFeed.LatestAsync(app, AppVersion.Release, platform, CancellationToken.None);
-                Assert.True(release is not null, $"{app.Name} has no release build for {platform}");
-                Assert.Equal(AppVersion.Release, release.Version.Channel);
-                Assert.True(release.Sha256 is { Length: 64 }, $"{app.Name} {platform}: no checksum");
-                Assert.StartsWith("https://github.com/" + app.Repository + "/releases/download/", release.DownloadUrl);
+                foreach (var platform in new[] { "win-x64", "osx-arm64", "osx-x64" })
+                {
+                    var release = await ReleaseFeed.LatestAsync(app, AppVersion.Release, platform, CancellationToken.None);
+                    Assert.True(release is not null, $"{app.Name} has no release build for {platform}");
+                    Assert.Equal(AppVersion.Release, release.Version.Channel);
+                    Assert.True(release.Sha256 is { Length: 64 }, $"{app.Name} {platform}: no checksum");
+                    Assert.StartsWith("https://github.com/" + app.Repository + "/releases/download/", release.DownloadUrl);
+                }
             }
+        }
+        finally
+        {
+            TestRun.Isolate();
         }
     }
 
@@ -61,7 +68,7 @@ public sealed class LiveFeedTests
         }
         finally
         {
-            AppPaths.UseDirectoryForTests(null);
+            TestRun.Isolate();
             Directory.Delete(folder, recursive: true);
         }
     }
