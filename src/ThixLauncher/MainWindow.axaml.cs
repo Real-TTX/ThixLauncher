@@ -43,6 +43,7 @@ public partial class MainWindow : MatWindow
     private readonly Button _cloudStatus;
     private bool _refreshPosted;
     private bool _detailFromStore;
+    private List<ThixApp> _favoriteApps = [];
 
     public MainWindow()
     {
@@ -337,10 +338,11 @@ public partial class MainWindow : MatWindow
         _navUpdates.Label = updates > 0 ? $"Updates ({updates})" : "Updates";
         Sidebar.UpdateVersion = UpdateService.LastResult is { IsUpdateAvailable: true, Manifest: { } manifest } ? manifest.Version : null;
 
+        // rebuilt when the favourites or one of their apps changed (a personal app with a new name or logo: a bound logo is not set again)
         var favorites = AppService.InstalledFavorites();
-        var current = Favorites.Children.OfType<Button>().Select(button => button.Tag as string).ToList();
-        if (!current.SequenceEqual(favorites.Select(status => status.App.Id)))
+        if (!_favoriteApps.SequenceEqual(favorites.Select(status => status.App), ReferenceEqualityComparer.Instance))
         {
+            _favoriteApps = favorites.Select(status => status.App).ToList();
             Favorites.Children.Clear();
             foreach (var status in favorites)
             {

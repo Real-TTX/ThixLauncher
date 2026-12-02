@@ -58,14 +58,16 @@ public sealed class SettingsAndUpdateTests
         Assert.Equal(nameof(AppSettings.FavoriteApps), refused.Field);
         Assert.Empty(SettingsService.Get().FavoriteApps);
 
-        // settings.json of an older catalog: the app that is gone is skipped, the others keep their order
+        // settings.json of an older catalog: the app that is gone is skipped, the others keep their order; its id stays in the file
+        // (it may be a personal app whose catalog is not read yet), what is no app id at all goes
         Directory.CreateDirectory(AppPaths.DataDirectory);
-        File.WriteAllText(AppPaths.SettingsFile, """{ "FavoriteApps": [ "thixfred", "thixgone", "thixclip", "thixfred" ] }""");
+        File.WriteAllText(AppPaths.SettingsFile, """{ "FavoriteApps": [ "thixfred", "thixgone", "thixclip", "thixfred", "Thix Gone!" ] }""");
         SettingsStore.Reset();
         Assert.Equal(["thixfred", "thixclip"], SettingsService.Favorites());
         Assert.False(SettingsService.IsFavorite("thixgone"));
         SettingsService.SetFavorite("thixnote", true);
-        Assert.Equal(["thixfred", "thixclip", "thixnote"], SettingsService.Get().FavoriteApps);
+        Assert.Equal(["thixfred", "thixclip", "thixnote"], SettingsService.Favorites());
+        Assert.Equal(["thixfred", "thixgone", "thixclip", "thixnote"], SettingsService.Get().FavoriteApps);
     }
 
     [Fact]

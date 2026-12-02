@@ -31,14 +31,20 @@ internal sealed class WindowsAppSystem : IAppSystem
 
     public InstalledApp? Detect(ThixApp app)
     {
-        if (app.WindowsMsiUpgradeCode is { } family)
+        if (app.IsPersonal && app.WindowsUninstallKey.Length == 0)
         {
-            return WindowsInstaller.Detect(app, family);
+            return null;
         }
 
-        foreach (var hive in new[] { Registry.CurrentUser, Registry.LocalMachine })
+        if (InstallInfo.UsesWindowsInstaller(app))
         {
-            using var key = hive.OpenSubKey($@"{UninstallRoot}\{app.WindowsUninstallKey}");
+            return WindowsInstaller.Detect(app, app.WindowsMsiUpgradeCode!.Value);
+        }
+
+        // A personal app is found only under HKCU (where its per-user setup writes it): never a machine-wide entry, never Windows Installer.
+        foreach (var hive in InstallInfo.UninstallHives(app))
+        {
+            using var key = (hive == UninstallHive.CurrentUser ? Registry.CurrentUser : Registry.LocalMachine).OpenSubKey($@"{UninstallRoot}\{app.WindowsUninstallKey}");
             if (key is null)
             {
                 continue;

@@ -48,7 +48,11 @@ public static class SettingsService
             };
         });
 
-    /// <summary>The favourite apps in their order (ids of the catalog only: an app no longer in the catalog is left out).</summary>
+    /// <summary>
+    /// The favourite apps in their order: the ids the launcher knows now (<see cref="AppService.Find"/>: a built-in app or a personal one of
+    /// the account's catalog). An id it does not know is left out here but stays in settings.json (<see cref="Kept"/>): a personal app's
+    /// star survives a start before the catalog was read, a sign-out and a passing revocation.
+    /// </summary>
     public static IReadOnlyList<string> Favorites() => Known(Get().FavoriteApps);
 
     /// <summary>True when the app is a favourite (installed or not).</summary>
@@ -57,11 +61,12 @@ public static class SettingsService
     /// <summary>
     /// Stars an app (it goes to the end of the favourites) or takes the star away; a second call with the same value changes
     /// nothing. The favourites are a personal view choice like the window size or the tiles: the configuration lock
-    /// (<see cref="AccessPolicy.IsConfigurationLocked"/>) does not hold them. An app that is not in the catalog is refused.
+    /// (<see cref="AccessPolicy.IsConfigurationLocked"/>) does not hold them. An app the launcher does not know (neither built in nor
+    /// a personal app of the account) is refused.
     /// </summary>
     public static AppSettings SetFavorite(string appId, bool isFavorite)
     {
-        var app = AppCatalog.Find(appId)
+        var app = AppService.Find(appId)
                   ?? throw new BusinessException("Diese App gibt es im Katalog nicht.", nameof(AppSettings.FavoriteApps));
         if (IsFavorite(app.Id) == isFavorite)
         {
@@ -72,7 +77,7 @@ public static class SettingsService
         {
             return Save(settings =>
             {
-                var favorites = Known(settings.FavoriteApps).Where(id => !string.Equals(id, app.Id, StringComparison.OrdinalIgnoreCase)).ToList();
+                var favorites = Kept(settings.FavoriteApps).Where(id => !string.Equals(id, app.Id, StringComparison.OrdinalIgnoreCase)).ToList();
                 if (isFavorite)
                 {
                     favorites.Add(app.Id);
@@ -100,9 +105,17 @@ public static class SettingsService
         return saved;
     }
 
-    /// <summary>The ids of the catalog among <paramref name="ids"/>, each once, in their order (spelled as the catalog spells them).</summary>
+    /// <summary>The ids the launcher knows among <paramref name="ids"/>, each once, in their order (spelled as the app spells its id).</summary>
     private static List<string> Known(IEnumerable<string>? ids) =>
-        (ids ?? []).Select(AppCatalog.Find).OfType<ThixApp>().Select(app => app.Id).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        (ids ?? []).Select(AppService.Find).OfType<ThixApp>().Select(app => app.Id).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+    /// <summary>
+    /// What settings.json keeps of <paramref name="ids"/>, each once, in their order: every id the launcher knows, and every other id of the
+    /// form of an app id (a personal app whose catalog is not read now) – anything else (empty, too long, odd characters) goes.
+    /// </summary>
+    private static List<string> Kept(IEnumerable<string>? ids) =>
+        (ids ?? []).Select(id => AppService.Find(id)?.Id ?? (id is { Length: >= 2 and <= 32 } && id.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9')) ? id : null))
+            .OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     private static void Validate(AppSettings settings)
     {

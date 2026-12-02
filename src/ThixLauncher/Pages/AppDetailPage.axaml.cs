@@ -21,22 +21,33 @@ public partial class AppDetailPage : UserControl
     private bool _refreshPosted;
     private int _changesLoad;
     private string? _changesOf;
+    private ThixApp? _app;
 
     public AppDetailPage()
     {
         InitializeComponent();
         BigPicture.Stretch = Stretch.Uniform;
         AppService.Changed += (_, _) => PostRefresh();
+        AppService.AppsChanged += (_, _) => PostRefresh();
         SettingsService.Changed += (_, _) => PostRefresh();
     }
 
-    /// <summary>"Zurück" (Esc): back to where the page was opened (the store or the library).</summary>
+    /// <summary>"Zurück" (Esc): back to where the page was opened (the store or the library) – also when its app is no longer shown.</summary>
     public event EventHandler? BackRequested;
 
     /// <summary>The app shown (null: none yet).</summary>
     public string? AppId { get; private set; }
 
-    public AppStatus? Status => AppId is null ? null : AppService.Get(AppId);
+    public AppStatus? Status => AppId is null || AppService.Find(AppId) is null ? null : AppService.Get(AppId);
+
+    /// <summary>The chip "Persönlich" beside the name shows (tests).</summary>
+    public bool ShowsPersonalChip => PersonalChip.IsVisible;
+
+    /// <summary>The tab "Änderungen" is offered (not for a personal app; tests).</summary>
+    public bool ShowsChangesTab => ChangesTab.IsVisible;
+
+    /// <summary>The note about the access of a personal app (null: none; tests).</summary>
+    public string? AccessText => AccessMessage.IsVisible ? AccessMessage.Text : null;
 
     /// <summary>The words of the link back ("Store", "Bibliothek").</summary>
     public string BackText
@@ -58,9 +69,30 @@ public partial class AppDetailPage : UserControl
         PageMessage.Hide();
         Tabs.SelectedItem = OverviewTab;
         Scroller.Offset = default;
-        ShowGallery(AppService.Get(appId).App);
+        Build(AppService.Get(appId).App);
         Refresh();
-        _ = LoadChangesAsync(AppService.Get(appId).App);
+    }
+
+    /// <summary>The parts that follow the app's value: the logo, the gallery, the tabs and links a personal app does not have, its changes.</summary>
+    private void Build(ThixApp app)
+    {
+        _app = app;
+        Logo.AppId = null; // a bound logo is set anew (a personal app with a new logo)
+        Logo.AppId = app.Id;
+        Logo.FallbackIcon = app.Icon;
+        PersonalChip.IsVisible = app.IsPersonal;
+        ChangesTab.IsVisible = !app.IsPersonal;
+        ProjectButton.IsVisible = !app.IsPersonal;
+        if (app.IsPersonal && Tabs.SelectedItem == ChangesTab)
+        {
+            Tabs.SelectedItem = OverviewTab;
+        }
+
+        ShowGallery(app);
+        if (!app.IsPersonal)
+        {
+            _ = LoadChangesAsync(app);
+        }
     }
 
     /// <summary>Shows the picture at <paramref name="index"/> big and marks its small one.</summary>
@@ -177,14 +209,29 @@ public partial class AppDetailPage : UserControl
 
     public void Refresh()
     {
+        if (AppId is { } appId && !AppService.Apps.Any(app => string.Equals(app.Id, appId, StringComparison.OrdinalIgnoreCase)))
+        {
+            // the app went (a personal app taken away and not installed, a sign-out): back to where the page was opened
+            if (VisualRoot is not null)
+            {
+                BackRequested?.Invoke(this, EventArgs.Empty);
+            }
+
+            return;
+        }
+
         if (Status is not { } status)
         {
             return;
         }
 
         var app = status.App;
-        Logo.AppId = app.Id;
-        Logo.FallbackIcon = app.Icon;
+        if (!ReferenceEquals(app, _app))
+        {
+            // the same app with a new value (name, logo …): built anew
+            Build(app);
+        }
+
         NameText.Text = app.Name;
         TaglineText.Text = app.Tagline;
         DescriptionText.Text = app.Description;
@@ -195,7 +242,12 @@ public partial class AppDetailPage : UserControl
         Progress.Value = status.Progress?.Fraction ?? 0;
 
         InstalledText.Text = status.Installed is { } installed ? installed.VersionText ?? "ja (Version unbekannt)" : "Nein";
-        AvailableText.Text = status.Latest?.Version.Text ?? status.FeedError ?? "Für dieses System gibt es noch keinen Build.";
+        AvailableText.Text = status.Access switch
+        {
+            AppAccess.NoLongerGranted => "Keine Updates – nicht mehr freigegeben",
+            AppAccess.Unverified => "Keine Updates, solange sich die Freigabe nicht prüfen lässt",
+            _ => status.Latest?.Version.Text ?? status.FeedError ?? "Für dieses System gibt es noch keinen Build.",
+        };
         ChannelText.Text = $"{AppService.ChannelName} (für alle Apps, Einstellungen › Apps)";
         PublishedText.Text = status.Latest?.PublishedAt is { } published ? Ui.FormatDate(published) : "–";
         SetupText.Text = app.InstallsQuietly
@@ -207,9 +259,10 @@ public partial class AppDetailPage : UserControl
             ? latest.Size is { } size ? $"{latest.PackageFile} ({Ui.FormatBytes(size)})" : latest.PackageFile
             : "–";
         ChecksumText.Text = status.Latest?.Sha256?.ToLowerInvariant() ?? "–";
-        SourceText.Text = status.Latest?.ReleasePage ?? app.ProjectUrl;
+        SourceText.Text = app.IsPersonal ? "Persönliche App über thixapps.de" : status.Latest?.ReleasePage ?? app.ProjectUrl;
         FeedErrorLabel.IsVisible = FeedErrorText.IsVisible = status.FeedError is not null;
         FeedErrorText.Text = status.FeedError;
+        ShowAccess(status);
 
         var primary = AppActions.Primary(status);
         PrimaryLabel.Icon = primary.Icon;
@@ -222,6 +275,29 @@ public partial class AppDetailPage : UserControl
         UninstallButton.IsVisible = status.IsInstalled;
         UninstallButton.IsEnabled = AppActions.CanUninstall(status);
         ToolTip.SetTip(UninstallButton, AccessPolicy.AreAppChangesDisabled ? "Von deiner Organisation festgelegt" : $"{app.Name} entfernen – deine Daten bleiben");
+    }
+
+    /// <summary>The note about the access of a personal app: no longer granted, or not to be checked now (signed out, the store not reached).</summary>
+    private void ShowAccess(AppStatus status)
+    {
+        var name = status.App.Name;
+        switch (status.Access)
+        {
+            case AppAccess.NoLongerGranted:
+                AccessMessage.Show($"{name} ist für dein Konto nicht mehr freigegeben. Die App bleibt installiert und lässt sich öffnen und entfernen, bekommt aber keine Updates mehr.",
+                    InfoSeverity.Warning);
+                break;
+            case AppAccess.Unverified when !CloudService.IsConnected || AccessPolicy.IsCloudDisabled:
+                AccessMessage.Show($"Updates für {name} gibt es nach der Anmeldung bei der MatCloud.", InfoSeverity.Info);
+                break;
+            case AppAccess.Unverified:
+                AccessMessage.Show($"Ob {name} für dein Konto freigegeben ist, lässt sich gerade nicht prüfen. Updates gibt es, sobald der Store wieder erreichbar ist.",
+                    InfoSeverity.Info);
+                break;
+            default:
+                AccessMessage.Hide();
+                break;
+        }
     }
 
     /// <summary>The star of an installed app: "Zu Favoriten", or "Favorit" filled in the accent's tint; a click turns it.</summary>

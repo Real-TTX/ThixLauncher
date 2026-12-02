@@ -74,13 +74,20 @@ public sealed class AppPicture : Border
     /// <summary>Shows <paramref name="picture"/> of <paramref name="app"/> (loads it when the control is shown).</summary>
     public void Show(ThixApp? app, AppScreenshot? picture)
     {
-        if (_app == app && _picture == picture)
+        if (ReferenceEquals(_app, app) && _picture == picture)
         {
             return;
         }
 
+        // the same app with a new value (a personal app with a new logo): its logo is set anew
+        var sameId = _app is not null && app is not null && _app.Id == app.Id && !ReferenceEquals(_app, app);
         _app = app;
         _picture = picture;
+        if (sameId)
+        {
+            _logo.AppId = null;
+        }
+
         _logo.AppId = app?.Id;
         _logo.FallbackIcon = app?.Icon;
         Load();

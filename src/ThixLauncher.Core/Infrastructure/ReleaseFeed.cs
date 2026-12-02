@@ -7,8 +7,34 @@ using ThixLauncher.Core.Models;
 
 namespace ThixLauncher.Core.Infrastructure;
 
-/// <summary>A feed could not be read (network, GitHub, an unexpected answer). The message is German and meant for the user.</summary>
-public sealed class FeedException(string message, Exception? inner = null) : Exception(message, inner);
+/// <summary>A feed could not be read (network, GitHub, the store, an unexpected answer). The message is German and meant for the user.</summary>
+public class FeedException(string message, Exception? inner = null) : Exception(message, inner);
+
+/// <summary>
+/// The store on thixapps.de answered with an error, or not at all (<see cref="Status"/> 0): its HTTP status and – only when the body was
+/// JSON with a string "error" – its code ("app_not_available", "ticket_expired" …). A body without that counts by its status alone.
+/// </summary>
+public sealed class StoreAnswerException(string message, int status, string? code, Exception? inner = null) : FeedException(message, inner)
+{
+    public int Status { get; } = status;
+
+    public string? Code { get; } = code;
+
+    /// <summary>The store wanted to send the launcher elsewhere (3xx): its ticket is not used again.</summary>
+    public bool IsRedirect => Status is >= 300 and < 400;
+
+    /// <summary>The store did not take the ticket (401 ticket_invalid / ticket_expired): one more try with a new one.</summary>
+    public bool IsTicketRefused => Status == 401 && Code is "ticket_invalid" or "ticket_expired";
+}
+
+/// <summary>A download answered with another status than 200 (<see cref="IsExpiredUrl"/>: the signed address of a personal app ran out).</summary>
+public sealed class DownloadException(string message, int statusCode, Exception? inner = null) : FeedException(message, inner)
+{
+    public int StatusCode { get; } = statusCode;
+
+    /// <summary>403 or 404: a signed address of GitHub that is no longer valid – a fresh one from the store helps.</summary>
+    public bool IsExpiredUrl => StatusCode is 403 or 404;
+}
 
 /// <summary>
 /// Reads where the apps publish their builds and downloads packages – GitHub releases, public, without a token:
@@ -41,8 +67,24 @@ internal static class ReleaseFeed
     internal static HttpClient Http => _testClient ?? SharedClient.Value;
 
     /// <summary>The newest build of <paramref name="app"/> in <paramref name="channel"/> for <paramref name="platformKey"/>; null when the channel has none for it.</summary>
-    public static async Task<AppRelease?> LatestAsync(ThixApp app, string channel, string platformKey, CancellationToken cancellationToken)
+    public static Task<AppRelease?> LatestAsync(ThixApp app, string channel, string platformKey, CancellationToken cancellationToken) =>
+        LatestAsync(app, channel, platformKey, cancellationToken, storeTicket: null);
+
+    /// <summary>
+    /// The newest build, for a personal app (<see cref="FeedKind.Store"/>) from the store with the ticket the business layer got from
+    /// MatCloud (<paramref name="storeTicket"/>; without one: a <see cref="FeedException"/>). <paramref name="forDownload"/> asks the store for
+    /// the short-lived download address too (only right before a download). Every answer of the store is checked: the file name against the
+    /// app's pattern, the address, the checksum and the release signature (<see cref="ReleaseSignature"/>) – a build without a valid signature
+    /// is never offered. A store that answers with an error throws <see cref="StoreAnswerException"/> (no_build: null).
+    /// </summary>
+    public static async Task<AppRelease?> LatestAsync(ThixApp app, string channel, string platformKey, CancellationToken cancellationToken,
+        MatCloud.Contract.Store.StoreTicket? storeTicket, bool forDownload = false)
     {
+        if (app.IsPersonal)
+        {
+            return await FromStoreAsync(app, channel, platformKey, storeTicket, forDownload, cancellationToken);
+        }
+
         // A feed is a small answer: it does not get the long timeout of a download.
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(FeedTimeout);
@@ -98,7 +140,11 @@ internal static class ReleaseFeed
         {
             using (var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken))
             {
-                response.EnsureSuccessStatusCode();
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new DownloadException($"Der Download ist fehlgeschlagen (GitHub antwortet {(int)response.StatusCode}).", (int)response.StatusCode);
+                }
+
                 var total = response.Content.Headers.ContentLength ?? 0;
                 await using var source = await response.Content.ReadAsStreamAsync(cancellationToken);
                 await using var target = File.Create(targetFile);
@@ -225,6 +271,89 @@ internal static class ReleaseFeed
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// A personal app from the store: the answer of "/release" checked against the app (docs/PERSONAL-APPS.md §6, §7.6) – the version of
+    /// the channel, the file name against the app's pattern (ordinal, without IgnoreCase) and as a safe name, the release signature of the
+    /// CI and, for a download, the address. The errors of the store come back with the words for the app.
+    /// </summary>
+    private static async Task<AppRelease?> FromStoreAsync(ThixApp app, string channel, string platformKey, MatCloud.Contract.Store.StoreTicket? ticket,
+        bool forDownload, CancellationToken cancellationToken)
+    {
+        if (ticket is null)
+        {
+            throw new FeedException("Für persönliche Apps bitte bei der MatCloud anmelden.");
+        }
+
+        if (!app.PackagePatterns.TryGetValue(platformKey, out var pattern))
+        {
+            return null;
+        }
+
+        StoreRelease? release;
+        try
+        {
+            release = await StoreApi.ReleaseAsync(app.Id, channel, platformKey, ticket.Ticket, forDownload, cancellationToken);
+        }
+        catch (StoreAnswerException exception)
+        {
+            var message = exception switch
+            {
+                { Status: 404, Code: "app_not_available" } => $"{app.Name} ist für dein Konto nicht mehr freigegeben.",
+                { Status: 503, Code: "store_not_configured" } => "Persönliche Apps sind im Store noch nicht eingerichtet.",
+                { Code: "url_not_allowed" } => StoreApi.NotMatching(app.Name),
+                { Status: 400, Code: "bad_platform" } => StoreApi.NoPlatformMessage,
+                _ => StoreApi.Unreachable(app.Name),
+            };
+            throw new StoreAnswerException(message, exception.Status, exception.Code, exception);
+        }
+
+        if (release is null)
+        {
+            return null;
+        }
+
+        var version = AppVersion.Parse(release.Version);
+        if (version is null || version.Channel != channel)
+        {
+            throw new StoreAnswerException(StoreApi.Unreachable(app.Name), 200, null);
+        }
+
+        if (!IsSafeFileName(release.FileName) || !MatchesPersonalPattern(pattern, release.FileName))
+        {
+            throw new FeedException(StoreApi.NotMatching(app.Name));
+        }
+
+        if (!ReleaseSignature.Verify(app.Id, channel, release.Version, platformKey, release.FileName, release.Sha256, release.Signature, release.SignatureKey))
+        {
+            Log.Warning($"The release {release.Version} of {app.Id} ({release.FileName}) is not signed by a trusted release key ({release.SignatureKey})");
+            throw new FeedException($"Das Paket von {app.Name} ist nicht richtig signiert und wird nicht installiert.");
+        }
+
+        // The build number is the one of the signed version text: "buildNumber" of the answer is not signed, and an update never goes back.
+        return new AppRelease(app.Id, version, release.FileName, release.Url ?? "", release.Sha256, release.Size, release.PublishedAt, "", release.Installer);
+    }
+
+    /// <summary>
+    /// The file name against the package pattern of a personal app (from the store, not compiled in: ordinal, 1 s at most). A pattern that
+    /// does not compile or runs out of time does not match – it never ends the refresh of the other apps.
+    /// </summary>
+    internal static bool MatchesPersonalPattern(string pattern, string fileName)
+    {
+        try
+        {
+            return new Regex(pattern, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)).IsMatch(fileName);
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            Log.Warning($"The package pattern {pattern} took too long for {fileName}: no match");
+            return false;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
     }
 
     private static HttpClient CreateClient(HttpMessageHandler handler)

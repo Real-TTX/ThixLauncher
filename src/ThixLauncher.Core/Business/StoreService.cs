@@ -56,7 +56,7 @@ public static partial class StoreService
     public static string ChangesBranch => AppService.Channel == AppVersion.Nightly ? "dev" : "main";
 
     /// <summary>The page with every change of <paramref name="app"/> in the current channel.</summary>
-    public static string ChangesPage(ThixApp app) => $"https://github.com/{app.Repository}/commits/{ChangesBranch}";
+    public static string ChangesPage(ThixApp app) => app.IsPersonal ? "" : $"https://github.com/{app.Repository}/commits/{ChangesBranch}";
 
     /// <summary>The app whose picture the store shows big: the first one not installed yet (catalog order), else the first.</summary>
     public static AppStatus? Featured(IReadOnlyList<AppStatus> statuses) =>
@@ -69,7 +69,13 @@ public static partial class StoreService
     /// </summary>
     public static Task<string?> PictureAsync(ThixApp app, AppScreenshot picture, bool dark)
     {
-        var key = $"{app.Id}|{picture.File}|{dark}";
+        if (app.IsPersonal)
+        {
+            // a personal app has no pictures (its repository is private): its logo stands in, GitHub is never asked
+            return Task.FromResult<string?>(null);
+        }
+
+        var key =$"{app.Id}|{picture.File}|{dark}";
         var task = Loading.GetOrAdd(key, _ => LoadPictureAsync(app, picture.File, dark));
         if (task.IsCompleted)
         {
@@ -89,7 +95,13 @@ public static partial class StoreService
     /// </summary>
     public static async Task<IReadOnlyList<AppChange>> ChangesAsync(ThixApp app, CancellationToken cancellationToken = default)
     {
-        var url = $"https://github.com/{app.Repository}/commits/{ChangesBranch}.atom";
+        if (app.IsPersonal)
+        {
+            // the changes of a personal app are not shown: its repository is private and GitHub is never asked
+            return [];
+        }
+
+        var url =$"https://github.com/{app.Repository}/commits/{ChangesBranch}.atom";
         if (ChangesCache.TryGetValue(url, out var cached) && AppClock.UtcNow - cached.At < ChangesMaxAge)
         {
             return cached.Changes;

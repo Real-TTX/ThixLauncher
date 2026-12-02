@@ -52,14 +52,34 @@ public enum AppState
 /// <summary>A step of an installation for the UI: what happens and how far the download is (0 … 1, null while unknown).</summary>
 public sealed record AppProgress(string Step, double? Fraction = null);
 
-/// <summary>An app with what the launcher knows about it: the installation, the newest build, the state.</summary>
+/// <summary>Why the launcher shows an app: every built-in app is public; a personal one comes from the store for the signed-in account.</summary>
+public enum AppAccess
+{
+    /// <summary>A built-in app of <see cref="Business.AppCatalog"/>.</summary>
+    Public,
+
+    /// <summary>A personal app in the catalog of the signed-in account (fresh or from the cache of that account).</summary>
+    Granted,
+
+    /// <summary>Installed, but the store's latest catalog of the signed-in account does not have it (or the store said app_not_available): no updates.</summary>
+    NoLongerGranted,
+
+    /// <summary>Installed, but nobody can tell right now (signed out, another account, cloud or store not reached): no updates.</summary>
+    Unverified,
+}
+
+/// <summary>
+/// An app with what the launcher knows about it: the installation, the newest build, the state, and – for a personal app – whether the
+/// signed-in account may have it (<see cref="AppAccess"/>).
+/// </summary>
 public sealed record AppStatus(
     ThixApp App,
     InstalledApp? Installed,
     AppRelease? Latest,
     AppState State,
     string? FeedError = null,
-    AppProgress? Progress = null)
+    AppProgress? Progress = null,
+    AppAccess Access = AppAccess.Public)
 {
     public bool IsInstalled => Installed is not null;
 

@@ -54,6 +54,7 @@ public partial class SettingsPage : UserControl
 
         SettingsService.Changed += (_, _) => Ui.Post(Load);
         CloudService.StatusChanged += (_, _) => Ui.Post(LoadCloud);
+        CatalogService.Changed += (_, _) => Ui.Post(LoadPersonalApps);
         UpdateCoordinator.Checked += (_, result) => ShowUpdateResult(result);
         Load();
         if (UpdateService.LastResult is { } last)
@@ -209,6 +210,7 @@ public partial class SettingsPage : UserControl
         CloudLogin.IsVisible = !cloud.IsConnected;
         CloudConnected.IsVisible = cloud.IsConnected;
         CloudLogin.IsEnabled = !AccessPolicy.IsCloudDisabled;
+        LoadPersonalApps();
         if (AccessPolicy.IsCloudDisabled)
         {
             CloudMessage.Show("Von deiner Organisation festgelegt: die MatCloud ist ausgeschaltet (Richtlinie DisableCloud).", InfoSeverity.Warning);
@@ -244,6 +246,27 @@ public partial class SettingsPage : UserControl
         CloudStateText.Text = status.State == CloudState.Offline
             ? $"{status.Message} Apps werden trotzdem installiert und melden sich später selbst an."
             : status.Message;
+    }
+
+    /// <summary>The card "Persönliche Apps": where the personal apps of the account stand (<see cref="CatalogService.Status"/>) and "Jetzt abrufen".</summary>
+    private void LoadPersonalApps()
+    {
+        var status = CatalogService.Status;
+        PersonalAppsText.Text = status.Message;
+        PersonalAppsFetchedText.IsVisible = status is { State: PersonalCatalogState.Unavailable, FetchedAt: not null };
+        PersonalAppsFetchedText.Text = status.FetchedAt is { } fetched ? $"Zuletzt abgerufen: {Ui.FormatDateTime(fetched)}" : "";
+        FetchPersonalAppsButton.IsVisible = status.State != PersonalCatalogState.Off;
+        FetchPersonalAppsButton.IsEnabled = status.State != PersonalCatalogState.Loading;
+    }
+
+    /// <summary>The text of the card "Persönliche Apps" (tests).</summary>
+    public string PersonalAppsStatusText => PersonalAppsFetchedText.IsVisible ? $"{PersonalAppsText.Text} {PersonalAppsFetchedText.Text}" : PersonalAppsText.Text ?? "";
+
+    private async void OnFetchPersonalAppsClick(object? sender, RoutedEventArgs e)
+    {
+        FetchPersonalAppsButton.IsEnabled = false;
+        await AppCoordinator.RefreshPersonalAppsAsync();
+        LoadPersonalApps();
     }
 
     /// <summary>The first way: MatCloud shows a code, the browser opens, the person confirms it there; ThixLauncher waits (Abbrechen ends it).</summary>
