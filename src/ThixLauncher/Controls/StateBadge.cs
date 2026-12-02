@@ -16,8 +16,8 @@ namespace ThixLauncher.Controls;
 /// </summary>
 public sealed class StateBadge : Border
 {
-    private readonly TextBlock _text = new() { FontSize = MatTokens.Type.FsXs, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
-    private readonly Ellipse _dot = new() { Width = 7, Height = 7, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
+    private readonly TextBlock _text = new() { FontSize = MatTokens.Type.FsXs, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly Ellipse _dot = new() { Width = 7, Height = 7, VerticalAlignment = VerticalAlignment.Center, IsVisible = false, Margin = new Thickness(0, 0, 6, 0) };
     private AppStatus? _status;
     private bool _onPicture;
 
@@ -27,7 +27,9 @@ public sealed class StateBadge : Border
         CornerRadius = new CornerRadius(MatTokens.Size.RadiusPill);
         VerticalAlignment = VerticalAlignment.Center;
         HorizontalAlignment = HorizontalAlignment.Left;
-        Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { _dot, _text } };
+        // A dock panel, not a stack: where the badge must give way (beside the buttons of a tile) its words end in "…".
+        DockPanel.SetDock(_dot, Dock.Left);
+        Child = new DockPanel { Children = { _dot, _text } };
     }
 
     /// <summary>The words shown (tests).</summary>

@@ -58,6 +58,13 @@ public sealed record AppSettings
     /// <summary>The apps as tiles or as a list.</summary>
     public AppsView AppsView { get; init; } = AppsView.Tiles;
 
+    /// <summary>
+    /// The favourite apps (their ids, in the order they were starred): the title bar and the tray offer the installed ones to
+    /// start. A removed app keeps its place and comes back when it is installed again. Only
+    /// <see cref="Business.SettingsService.SetFavorite"/> writes it.
+    /// </summary>
+    public IReadOnlyList<string> FavoriteApps { get; init; } = [];
+
     /// <summary>The connection to MatCloud. Only <see cref="Business.CloudService"/> writes it.</summary>
     public CloudSettings Cloud { get; init; } = new();
 

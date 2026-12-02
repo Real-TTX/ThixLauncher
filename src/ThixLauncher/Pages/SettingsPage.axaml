@@ -148,6 +148,19 @@
                   <ToggleSwitch x:Name="ConnectAppsSwitch" OnContent="" OffContent="" AutomationProperties.Name="Neue Apps gleich verbinden" />
                 </mat:MatSettingRow>
               </StackPanel>
+
+              <!-- Personal apps: the apps the store on thixapps.de grants to the signed-in account (shown only in the launcher) -->
+              <Border x:Name="PersonalAppsCard" Theme="{StaticResource MatCard}" MaxWidth="560" HorizontalAlignment="Left" Margin="0,18,0,0">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Persönliche Apps" FontWeight="SemiBold" />
+                  <TextBlock x:Name="PersonalAppsText" TextWrapping="Wrap" />
+                  <TextBlock x:Name="PersonalAppsFetchedText" Theme="{StaticResource MatText.Muted}" TextWrapping="Wrap" IsVisible="False" />
+                  <Button x:Name="FetchPersonalAppsButton" HorizontalAlignment="Left" Margin="0,4,0,0" Click="OnFetchPersonalAppsClick"
+                          AutomationProperties.Name="Jetzt abrufen" ToolTip.Tip="Die persönlichen Apps deines Kontos jetzt vom Store abrufen">
+                    <controls:IconLabel Icon="refresh" Text="Jetzt abrufen" />
+                  </Button>
+                </StackPanel>
+              </Border>
             </StackPanel>
           </TabItem>
 

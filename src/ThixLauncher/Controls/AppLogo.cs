@@ -51,22 +51,57 @@ public sealed class AppLogo : Decorator
         set => SetValue(SizeProperty, value);
     }
 
+    /// <summary>The logo is a picture (not the tile with the icon) – tests.</summary>
+    public bool ShowsPicture => Child is Image;
+
     private void Refresh()
     {
         Width = Height = Size;
         if ((AppId is null ? null : Ui.AppLogo(AppId)) is { } logo)
         {
-            var image = new Image { Source = logo, Width = Size, Height = Size };
-            RenderOptions.SetBitmapInterpolationMode(image, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
-            Child = image;
+            ShowPicture(logo);
             return;
         }
 
+        // An icon the sprite does not know (a personal app may name any) is the tile with "apps".
+        var icon = FallbackIcon is { Length: > 0 } name && MatIcon.Find(name) is not null ? name : "apps";
         Child = new Border
         {
             CornerRadius = new CornerRadius(Size * 0.23),
-            Child = new MatIcon { Icon = FallbackIcon ?? "apps", Size = Size * 0.5, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+            Child = new MatIcon { Icon = icon, Size = Size * 0.5, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
                 .Use(MatIcon.ForegroundProperty, "Mat.AccentText"),
         }.Use(Border.BackgroundProperty, "Mat.AccentSoft");
+
+        // A personal app: its logo from the store is decoded in the background; until then the icon stands.
+        if (AppId is { } appId && Ui.PersonalLogoAsync(appId) is { } loading)
+        {
+            if (loading.IsCompletedSuccessfully)
+            {
+                if (loading.Result is { } ready)
+                {
+                    ShowPicture(ready);
+                }
+
+                return;
+            }
+
+            _ = ShowWhenLoadedAsync(appId, loading);
+        }
+    }
+
+    private async Task ShowWhenLoadedAsync(string appId, Task<Avalonia.Media.Imaging.Bitmap?> loading)
+    {
+        var bitmap = await loading;
+        if (bitmap is not null && AppId == appId)
+        {
+            ShowPicture(bitmap);
+        }
+    }
+
+    private void ShowPicture(Avalonia.Media.Imaging.Bitmap logo)
+    {
+        var image = new Image { Source = logo, Width = Size, Height = Size };
+        RenderOptions.SetBitmapInterpolationMode(image, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
+        Child = image;
     }
 }

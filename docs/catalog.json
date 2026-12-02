@@ -189,6 +189,45 @@
       ]
     },
     {
+      "id": "thixflash",
+      "shortName": "flash",
+      "name": "ThixFlash",
+      "tagline": "USB-Sticks und SD-Karten erstellen",
+      "description": "So einfach wie Rufus: ein Image auf USB-Stick, SD-Karte oder externes Laufwerk – Windows- und Linux-Installer, Raspberry Pi OS mit Einrichtung (Benutzer, WLAN, SSH), jedes .img, auch gepackt. Windows-Sticks mit den Optionen von Rufus (ohne TPM-Prüfung, lokales Konto …) und Windows To Go, eigene Dateien mit auf den Stick, Sticks sichern und wiederherstellen, prüfen und formatieren; mit der MatCloud sind die Profile auf allen Computern gleich.",
+      "repository": "Real-TTX/ThixFlash",
+      "manifest": "https://github.com/Real-TTX/ThixFlash/releases/download/release-channel/thixflash-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixflash.png",
+      "project": "https://github.com/Real-TTX/ThixFlash",
+      "cloud": true,
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-write-windows-light.png",
+          "caption": "Stick erstellen: Image, Laufwerk, Optionen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-write-windows-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-write-windows-options-light.png",
+          "caption": "Windows-Optionen wie bei Rufus",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-write-windows-options-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-write-pi-light.png",
+          "caption": "Raspberry Pi einrichten: Benutzer, WLAN, SSH",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-write-pi-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-profiles-light.png",
+          "caption": "Profile für Sticks, die du immer wieder machst",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-profiles-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-backups-light.png",
+          "caption": "Sticks und Karten sichern und wiederherstellen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-backups-dark.png"
+        }
+      ]
+    },
+    {
       "id": "thixfred",
       "shortName": "fred",
       "name": "ThixFred",
@@ -376,6 +415,40 @@
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixPdf/main/docs/images/thixpdf-main-pages-light.png",
           "caption": "Seiten ordnen",
           "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPdf/main/docs/images/thixpdf-main-pages-dark.png"
+        }
+      ]
+    },
+    {
+      "id": "thixphoto",
+      "shortName": "photo",
+      "name": "ThixPhoto",
+      "tagline": "Fotos verwalten und entwickeln",
+      "description": "Eine Alternative zu Lightroom ohne Katalog, den nur ein Computer lesen kann: Die Fotos liegen in lesbaren Album-Ordnern, Sterne, Favoriten, Farben, Stichwörter und Entwicklungen stehen in XMP-Dateien daneben. Die Bibliothek darf auf der NAS liegen – mehrere Computer sehen sie zugleich – oder in MatPhoto. Entwickeln mit Histogramm und Vorgaben, RAW, Import von der Speicherkarte, Export; mit der MatCloud sind Bibliotheken und Vorgaben auf allen Computern gleich.",
+      "repository": "Real-TTX/ThixPhoto",
+      "manifest": "https://github.com/Real-TTX/ThixPhoto/releases/download/release-channel/thixphoto-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixphoto.png",
+      "project": "https://github.com/Real-TTX/ThixPhoto",
+      "cloud": true,
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-photos-light.png",
+          "caption": "Alle Fotos mit Sternen, Favoriten und Farben",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-photos-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-develop-light.png",
+          "caption": "Entwickeln mit Histogramm und Vorgaben",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-develop-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-albums-light.png",
+          "caption": "Alben als lesbare Ordner",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-albums-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-library-connection-light.png",
+          "caption": "Eine Bibliothek auf der NAS",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-library-connection-dark.png"
         }
       ]
     },

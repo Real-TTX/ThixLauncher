@@ -9,7 +9,8 @@ namespace ThixLauncher.Tests;
 
 /// <summary>
 /// Every test gets its own data folder, GitHub in memory (<see cref="SampleGitHub"/>), a computer in memory
-/// (<see cref="SampleAppSystem"/>), MatCloud in memory (<see cref="SampleCloud"/>, the token in memory, the hand-overs in its own folder), no
+/// (<see cref="SampleAppSystem"/>), MatCloud in memory (<see cref="SampleCloud"/>, the token in memory, the hand-overs in its own folder), the
+/// store of thixapps.de in memory (<see cref="SampleStore"/>, its release key trusted), no
 /// machine policies and an autostart entry in memory. Nothing a test does touches the network, the real apps, the registry, the Keychain or the
 /// LaunchAgents.
 /// </summary>
@@ -38,6 +39,10 @@ internal sealed class TestData : IDisposable
         CloudService.ResetForTests();
         TokenStore.UseMemoryForTests(true);
         CloudHandoff.Folder = Path.Combine(Folder, "handoff");
+        Store = new SampleStore(Cloud);
+        StoreApi.HandlerForTests = Store;
+        ReleaseSignature.KeysForTests = SampleStore.ReleaseKeys;
+        CatalogService.ResetForTests();
         AppService.ResetForTests();
     }
 
@@ -49,6 +54,9 @@ internal sealed class TestData : IDisposable
 
     public SampleCloud Cloud { get; }
 
+    /// <summary>The store of thixapps.de in memory (personal apps), trusting the issuer of <see cref="Cloud"/>.</summary>
+    public SampleStore Store { get; }
+
     /// <summary>The machine policies that are set (e.g. "DisableAppChanges").</summary>
     public HashSet<string> Policies { get; } = [];
 
@@ -58,7 +66,10 @@ internal sealed class TestData : IDisposable
 
     public void Dispose()
     {
+        CatalogService.ResetForTests();
         AppService.ResetForTests();
+        StoreApi.HandlerForTests = null;
+        ReleaseSignature.KeysForTests = null;
         ReleaseFeed.HandlerForTests = null;
         CloudService.HandlerForTests = null;
         CloudService.ResetForTests();

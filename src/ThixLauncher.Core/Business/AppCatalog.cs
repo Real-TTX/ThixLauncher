@@ -167,6 +167,36 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "thixflash",
+            ShortName = "flash",
+            CloudApp = CloudApps.Flash,
+            Name = "ThixFlash",
+            Tagline = "USB-Sticks und SD-Karten erstellen",
+            Description = "So einfach wie Rufus: ein Image auf USB-Stick, SD-Karte oder externes Laufwerk – Windows- und Linux-Installer, Raspberry Pi OS " +
+                          "mit Einrichtung (Benutzer, WLAN, SSH), jedes .img, auch gepackt. Windows-Sticks mit den Optionen von Rufus (ohne TPM-Prüfung, " +
+                          "lokales Konto …) und Windows To Go, eigene Dateien mit auf den Stick, Sticks sichern und wiederherstellen, prüfen und formatieren; " +
+                          "mit der MatCloud sind die Profile auf allen Computern gleich.",
+            Icon = "hard-drive",
+            Repository = "Real-TTX/ThixFlash",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "thixflash-update.json",
+            WindowsExecutable = "ThixFlash.exe",
+            WindowsUninstallKey = "ThixFlash",
+            // ThixFlashSetup.exe --update installs or updates without a window and starts ThixFlash in the tray.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "ThixFlash.app",
+            MacBundleId = "info.schmoldt.thixflash",
+            Screenshots =
+            [
+                new AppScreenshot("main-write-windows-light.png", "Stick erstellen: Image, Laufwerk, Optionen"),
+                new AppScreenshot("main-write-windows-options-light.png", "Windows-Optionen wie bei Rufus"),
+                new AppScreenshot("main-write-pi-light.png", "Raspberry Pi einrichten: Benutzer, WLAN, SSH"),
+                new AppScreenshot("main-profiles-light.png", "Profile für Sticks, die du immer wieder machst"),
+                new AppScreenshot("main-backups-light.png", "Sticks und Karten sichern und wiederherstellen"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixfred",
             ShortName = "fred",
             CloudApp = CloudApps.Fred,
@@ -319,6 +349,35 @@ public static class AppCatalog
                 new AppScreenshot("thixpdf-main-form-light.png", "Formulare ausfüllen"),
                 new AppScreenshot("thixpdf-main-sign-light.png", "Unterschreiben"),
                 new AppScreenshot("thixpdf-main-pages-light.png", "Seiten ordnen"),
+            ],
+        },
+        new ThixApp
+        {
+            Id = "thixphoto",
+            ShortName = "photo",
+            CloudApp = CloudApps.Photo,
+            Name = "ThixPhoto",
+            Tagline = "Fotos verwalten und entwickeln",
+            Description = "Eine Alternative zu Lightroom ohne Katalog, den nur ein Computer lesen kann: Die Fotos liegen in lesbaren Album-Ordnern, " +
+                          "Sterne, Favoriten, Farben, Stichwörter und Entwicklungen stehen in XMP-Dateien daneben. Die Bibliothek darf auf der NAS liegen – " +
+                          "mehrere Computer sehen sie zugleich – oder in MatPhoto. Entwickeln mit Histogramm und Vorgaben, RAW, Import von der Speicherkarte, " +
+                          "Export; mit der MatCloud sind Bibliotheken und Vorgaben auf allen Computern gleich.",
+            Icon = "image",
+            Repository = "Real-TTX/ThixPhoto",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "thixphoto-update.json",
+            WindowsExecutable = "ThixPhoto.exe",
+            WindowsUninstallKey = "ThixPhoto",
+            // ThixPhotoSetup.exe --update installs or updates without a window and starts ThixPhoto in the tray.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "ThixPhoto.app",
+            MacBundleId = "info.schmoldt.thixphoto",
+            Screenshots =
+            [
+                new AppScreenshot("main-photos-light.png", "Alle Fotos mit Sternen, Favoriten und Farben"),
+                new AppScreenshot("main-develop-light.png", "Entwickeln mit Histogramm und Vorgaben"),
+                new AppScreenshot("main-albums-light.png", "Alben als lesbare Ordner"),
+                new AppScreenshot("main-library-connection-light.png", "Eine Bibliothek auf der NAS"),
             ],
         },
         new ThixApp

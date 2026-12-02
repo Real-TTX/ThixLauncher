@@ -10,7 +10,8 @@ namespace ThixLauncher.Tray;
 /// <summary>
 /// The icon in the notification area (Windows) or the menu bar (macOS), with MatDesktop's tray (TRAY-01 … TRAY-04): the
 /// menu in the order of every Mat tray – "ThixLauncher 1.0.0", the state in words, "ThixLauncher öffnen", ThixLauncher's own
-/// items (the installed apps to start, "Nach Updates suchen", "Alle Apps aktualisieren" while updates wait),
+/// items (the installed favourites to start, in the order they were starred – none, no such part –, "Nach Updates suchen",
+/// "Alle Apps aktualisieren" while updates wait),
 /// "Einstellungen …", "Log-Ordner öffnen", "Update installieren …" while one of ThixLauncher waits, "Beenden". The state
 /// is the dot of the icon: running green, updates of apps amber. Windows: a left click opens the window, the right button
 /// the menu; macOS: every click opens the menu.
@@ -54,6 +55,10 @@ internal sealed class TrayIcon : IDisposable
     /// <summary>The mark the tray icons are drawn from: the logo on Windows, the template image (black on transparent) on macOS.</summary>
     public static Bitmap Mark(bool? template = null) =>
         new(AssetLoader.Open(new Uri((template ?? OperatingSystem.IsMacOS()) ? "avares://ThixLauncher/Assets/tray-macos.png" : "avares://ThixLauncher/Assets/logo-64.png")));
+
+    /// <summary>The start items of the menu: the installed favourites in their order ("ThixClip starten"; off while it cannot start).</summary>
+    public static IReadOnlyList<TrayStartItem> StartItems() =>
+        AppService.InstalledFavorites().Select(status => new TrayStartItem(status.App.Id, $"{status.App.Name} starten", status.CanLaunch)).ToList();
 
     public void SetUpdateAvailable(bool available)
     {
@@ -107,13 +112,13 @@ internal sealed class TrayIcon : IDisposable
             : null;
         _menu.ClearOwn();
 
-        var launchable = all.Where(status => status.IsInstalled).ToList();
-        if (launchable.Count > 0)
+        var favorites = StartItems();
+        if (favorites.Count > 0)
         {
-            foreach (var status in launchable)
+            foreach (var item in favorites)
             {
-                var id = status.App.Id;
-                _menu.AddOwn($"{status.App.Name} starten", () => Launch(id), status.CanLaunch);
+                var id = item.AppId;
+                _menu.AddOwn(item.Text, () => Launch(id), item.IsEnabled);
             }
 
             _menu.AddOwnSeparator();
@@ -139,3 +144,6 @@ internal sealed class TrayIcon : IDisposable
         }
     }
 }
+
+/// <summary>An app to start from the tray menu: its id, the words of the item, whether it can start now.</summary>
+internal sealed record TrayStartItem(string AppId, string Text, bool IsEnabled);

@@ -74,6 +74,63 @@ public sealed class UiThreadTests
         Assert.Empty(watched.CallsOnUiThread);
     }
 
+    [AvaloniaFact]
+    public async Task The_personal_apps_are_fetched_kept_read_and_their_logos_decoded_on_a_worker()
+    {
+        using var data = new TestData();
+        var calls = new ConcurrentQueue<string>();
+        var onUiThread = new ConcurrentQueue<string>();
+        void Note(string call)
+        {
+            calls.Enqueue(call);
+            if (Dispatcher.UIThread.CheckAccess())
+            {
+                onUiThread.Enqueue(call);
+            }
+        }
+
+        Core.Infrastructure.StoreApi.HandlerForTests = new NotingHandler(data.Store, () => Note("store"));
+        CatalogService.DiskAccessForTests = Note;
+        Ui.LogoDecodeForTests = () => Note("decode");
+        try
+        {
+            Assert.True(Dispatcher.UIThread.CheckAccess());
+            await CloudService.ConnectAsync(Core.Infrastructure.SampleCloud.Address, Core.Infrastructure.SampleCloud.UserName, Core.Infrastructure.SampleCloud.Password, "ANNA-PC");
+            await CatalogService.RefreshAsync(manual: true);
+            CatalogService.ResetForTests();
+            await CatalogService.LoadCacheAsync();
+            await AppService.RefreshAsync();
+
+            var window = new MainWindow();
+            window.ShowWindow();
+            window.ShowStore();
+            await WaitUntil(window, () => window.Store.Cards.Any(card => card.App.Id == "thixlab" && card.Logo.ShowsPicture));
+            window.Close();
+
+            Assert.Contains("store", calls);
+            Assert.Contains("write", calls);
+            Assert.Contains("read", calls);
+            Assert.Contains("logos", calls);
+            Assert.Contains("decode", calls);
+            Assert.Empty(onUiThread);
+        }
+        finally
+        {
+            CatalogService.DiskAccessForTests = null;
+            Ui.LogoDecodeForTests = null;
+        }
+    }
+
+    /// <summary>Tells every request and hands it on (the store in memory).</summary>
+    private sealed class NotingHandler(HttpMessageHandler inner, Action note) : DelegatingHandler(inner)
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            note();
+            return base.SendAsync(request, cancellationToken);
+        }
+    }
+
     [Fact]
     public async Task A_detection_that_began_before_an_installation_does_not_overwrite_what_the_installation_found()
     {

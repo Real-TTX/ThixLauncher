@@ -40,17 +40,44 @@ internal sealed class SampleAppSystem : IAppSystem
         Installed[app.Id] = new InstalledApp(version, location, executable, $"\"{executable}\" --uninstall", $"\"{executable}\" --uninstall --quiet");
     }
 
+    /// <summary>Apps whose installation is machine-wide (Windows: HKLM): a personal app is never found there.</summary>
+    public HashSet<string> MachineWide { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The CFBundleIdentifier of an installed bundle (macOS), when it is not the app's own: a personal app is not found then.</summary>
+    public Dictionary<string, string> BundleIdentifiers { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     public InstalledApp? Detect(ThixApp app)
     {
         lock (Installed)
         {
+            // the rules of the real systems (InstallInfo): a personal app only under HKCU and only with its own bundle identifier
+            var hive = MachineWide.Contains(app.Id) ? UninstallHive.LocalMachine : UninstallHive.CurrentUser;
+            if (!InstallInfo.UninstallHives(app).Contains(hive) || !InstallInfo.IsOwnBundle(app, BundleInfoOf(app)))
+            {
+                return null;
+            }
+
             return Installed.GetValueOrDefault(app.Id);
         }
     }
 
+    /// <summary>The Info.plist of the bundle that is there for <paramref name="app"/>: its own identifier unless <see cref="BundleIdentifiers"/> says otherwise.</summary>
+    private Dictionary<string, string> BundleInfoOf(ThixApp app) =>
+        BundleIdentifiers.TryGetValue(app.Id, out var identifier) ? new() { ["CFBundleIdentifier"] = identifier } : OwnBundleInfo(app);
+
+    private static Dictionary<string, string> OwnBundleInfo(ThixApp app) =>
+        app.MacBundleId is { } bundleId ? new() { ["CFBundleIdentifier"] = bundleId } : [];
+
     public async Task InstallAsync(ThixApp app, string packageFile, InstalledApp? installed, AppSetupCommand setup, IProgress<string> progress, CancellationToken cancellationToken)
     {
         progress.Report(installed is null ? $"{app.Name} wird installiert" : $"{app.Name} wird aktualisiert");
+
+        // like macOS: a first install never replaces a bundle of the same name that is another app (the sample package is the app's own)
+        lock (Installed)
+        {
+            InstallInfo.CheckBundles(app, OwnBundleInfo(app), installed is null && BundleIdentifiers.ContainsKey(app.Id) ? BundleInfoOf(app) : null);
+        }
+
         lock (Setups)
         {
             Setups.Add((app.Id, setup));
