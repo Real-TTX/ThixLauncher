@@ -16,6 +16,12 @@ namespace ThixLauncher.Tests;
 /// </summary>
 internal sealed class TestData : IDisposable
 {
+    static TestData()
+    {
+        // the test host is no ThixLauncher: the writer of a hang dump is the ThixLauncher.exe next to the tests
+        ProblemReports.DumpWriterForTests = DumpWriter;
+    }
+
     public TestData()
     {
         Folder = Path.Combine(Path.GetTempPath(), "thixlauncher-tests", Guid.NewGuid().ToString("N"));
@@ -53,6 +59,10 @@ internal sealed class TestData : IDisposable
 
     /// <summary>The machine policies that are set (e.g. "DisableAppChanges").</summary>
     public HashSet<string> Policies { get; } = [];
+
+    /// <summary>ThixLauncher.exe (built next to the tests) as the writer of the dump of process <paramref name="processId"/>.</summary>
+    public static System.Diagnostics.ProcessStartInfo DumpWriter(int processId, string path) =>
+        new(Path.Combine(AppContext.BaseDirectory, "ThixLauncher.exe"), [ProblemReports.DumpArgument, processId.ToString(), path]);
 
     public void Dispose()
     {

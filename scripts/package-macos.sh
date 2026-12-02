@@ -87,7 +87,18 @@ dmg_root="$work/dmg"
 mkdir -p "$dmg_root"
 cp -R "$app" "$dmg_root/"
 ln -s /Applications "$dmg_root/Programme"
-hdiutil create -volname "ThixLauncher" -srcfolder "$dmg_root" -ov -format UDZO "$out/ThixLauncher-macOS-${arch}.dmg" >/dev/null
+# hdiutil fails now and then with "Resource busy" on a busy Mac (seen on GitHub's runners): try again a few times
+for attempt in 1 2 3 4 5; do
+  if hdiutil create -volname "ThixLauncher" -srcfolder "$dmg_root" -ov -format UDZO "$out/ThixLauncher-macOS-${arch}.dmg" >/dev/null; then
+    break
+  fi
+  if [ "$attempt" -eq 5 ]; then
+    echo "hdiutil could not create the dmg" >&2
+    exit 1
+  fi
+  echo "hdiutil failed (attempt $attempt), trying again" >&2
+  sleep $((attempt * 5))
+done
 
 rm -rf "$work"
 ls -l "$out"

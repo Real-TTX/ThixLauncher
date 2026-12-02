@@ -49,7 +49,7 @@ apps is read from the system and GitHub; settings are `settings.json`.
   COM (`Platform/Windows/ShellLink` uses `[GeneratedComInterface]`). `ThixLauncher.exe --self-test <report>` checks the
   published program (JSON, installer.json and the install options, feeds, download + SHA-256, install/start/remove in memory, the sign-in at MatCloud and the hand-over with the
   token under DPAPI, the store's catalog, release and cache JSON, the release signature (ECDSA), a ticket of MatCloud and a personal app
-  installed and removed in memory, COM, every window); CI runs it.
+  installed and removed in memory, COM, every window, a hang report whose dump another ThixLauncher process writes); CI runs it.
 - `scripts/package-macos.sh` builds `ThixLauncher.app` (Info.plist, icns, ad-hoc signature), the update zip and the dmg.
 - **Release signature of the personal apps:** `node tools/release-signing.js new` makes the key pair (the PEM for the GitHub secret
   `THIX_RELEASE_SIGNING_KEY` of the private repositories, the C# line for `ReleaseSignature.Keys`; nothing is written), `sign --app …
@@ -153,7 +153,9 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
                         id at every sign-in), TokenStore (DPAPI / Keychain),
                         SettingsStore, AppPaths, AppInfo, AppClock, Log (+ Recent: the newest lines in memory), ProblemReports (crash and hang
                         reports; a hang dump is read from a snapshot of the process – PssCaptureSnapshot, the launcher stands still for
-                        milliseconds –, at most one per run, the newest KeptDumps = 3 stay)
+                        milliseconds – by ANOTHER process: ThixLauncher itself with "--write-dump <pid> <file.dmp>" (WriteDumpOf), stopped
+                        after DumpDeadline = 2 min: the DAC that MiniDumpWriteDump runs can loop forever on a snapshot, never in the launcher; at most one per run,
+                        the newest KeptDumps = 3 stay; tests use the ThixLauncher.exe next to them – TestData.DumpWriter)
   Platform/             IAppSystem + AppSystem (the current one; UseForTests), WindowsAppSystem (uninstall entry, MSI products by their upgrade code, the app's setup with
                         the AppSetupCommand – quiet: stderr is read, exit code 2 = the setup refused the options –, its uninstaller),
                         MacAppSystem (bundle in /Applications or ~/Applications, ditto / hdiutil, quit, swap, then "--configure …"),
@@ -165,7 +167,7 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
                         with its own CFBundleIdentifier; a first install on macOS never replaces a bundle of the same name that is another
                         app, and the package must hold the app's own bundle
 src/ThixLauncher        (Avalonia app)
-  Program / App         start-up: ProblemReports, self test, snapshot, setup mode (InstallerOptions.Parse: Windows --update, --quiet, --uninstall;
+  Program / App         start-up: the writer of a hang dump (--write-dump, before anything else), ProblemReports, self test, snapshot, setup mode (InstallerOptions.Parse: Windows --update, --quiet, --uninstall;
                         both --configure; wrong options = exit code 2), single
                         instance (MatSingleInstance), tray, AppCoordinator, UpdateCoordinator; ShowMainWindow, Notify, ExitApplication
   AppCoordinator        at start the cache of the personal apps, then the detection; reads the apps at start / every 6 h / after a channel
