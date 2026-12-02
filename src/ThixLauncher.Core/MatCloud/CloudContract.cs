@@ -1,4 +1,4 @@
-// MatCloud.Contract 1.16.0 – a copy from MatCloud, do not edit here
+// MatCloud.Contract 1.17.0 – a copy from MatCloud, do not edit here
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -127,6 +127,9 @@ public static class CloudApps
     /// <summary>ThixFlash (USB sticks and SD cards: write images, bootable Windows and Linux sticks, Raspberry Pi, back up and restore): its profiles (without passwords) in the general sync.</summary>
     public const string Flash = "flash";
 
+    /// <summary>ThixCleaner (cleaner and maintenance tool for Windows and macOS, an alternative to CCleaner): its profiles, exclusions, cookie keep list and the run summaries of every device in the general sync; never a path.</summary>
+    public const string Clean = "clean";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -150,6 +153,7 @@ public static class CloudApps
         new(Komma, "KommasKorrektus", "Lektorat: Projekte, Dokumente, Versionen, Anmerkungen und Stilblätter auf allen Geräten"),
         new(Photo, "ThixPhoto", "Fotos verwalten und entwickeln: Bibliotheken, Entwicklungs- und Exportvorgaben auf allen Geräten"),
         new(Flash, "ThixFlash", "USB-Sticks und SD-Karten erstellen: Profile mit Optionen und eigenen Dateien auf allen Geräten"),
+        new(Clean, "ThixCleaner", "Computer reinigen und pflegen: Reinigungsprofile, Ausnahmen, behaltene Cookies und die Reinigungen aller Geräte"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));
