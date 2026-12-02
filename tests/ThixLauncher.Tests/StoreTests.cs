@@ -137,7 +137,7 @@ public sealed class StoreTests
         using var data = new TestData();
         data.System.Add(AppCatalog.Find("thixcalc")!, "0.1.1-20261119");
         await AppService.RefreshAsync();
-        Assert.Equal("thixcalendar", StoreService.Featured(AppService.All())?.App.Id);
+        Assert.Equal("kommaskorrektus", StoreService.Featured(AppService.All())?.App.Id);
 
         foreach (var app in AppCatalog.Apps)
         {
@@ -145,7 +145,7 @@ public sealed class StoreTests
         }
 
         await AppService.DetectInstalledAsync();
-        Assert.Equal("thixcalc", StoreService.Featured(AppService.All())?.App.Id);
+        Assert.Equal("kommaskorrektus", StoreService.Featured(AppService.All())?.App.Id);
     }
 
     [Fact]

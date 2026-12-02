@@ -52,14 +52,15 @@ public sealed class UiTests
         window.ShowStore();
         Settle(window);
         var rows = window.Store.Cards;
-        Assert.Equal(["ThixCalc", "ThixCalendar", "ThixClip", "ThixContacts", "ThixDock", "ThixFlash", "ThixFred", "ThixGate", "ThixMail", "ThixNote", "ThixPdf", "ThixPhoto", "ThixScribe", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], rows.Select(row => row.App.Name));
-        var clip = rows[2];
+        Assert.Equal(["KommasKorrektus", "ThixCalc", "ThixCalendar", "ThixClip", "ThixContacts", "ThixDock", "ThixFlash", "ThixFred", "ThixGate", "ThixMail", "ThixNote", "ThixPdf", "ThixPhoto", "ThixScribe", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], rows.Select(row => row.App.Name));
+        var clip = rows[3];
         Assert.Equal("Aktualisieren", clip.ActionText);
         Assert.Equal("Update auf 0.1.12", clip.Badge.Text); // a tile names the waiting version on its badge
         Assert.Contains("Installiert: 0.1.9-20261110 · Neu: 0.1.12-20261115", clip.VersionText);
-        Assert.Equal("Installieren", rows[0].ActionText);
-        Assert.False(rows[0].ShowsBadge); // a store tile leaves "Nicht installiert" out; a screen reader hears it
-        Assert.StartsWith("Nicht installiert · Version 0.1.", Avalonia.Automation.AutomationProperties.GetHelpText(rows[0]));
+        var calc = rows[1];
+        Assert.Equal("Installieren", calc.ActionText);
+        Assert.False(calc.ShowsBadge); // a store tile leaves "Nicht installiert" out; a screen reader hears it
+        Assert.StartsWith("Nicht installiert · Version 0.1.", Avalonia.Automation.AutomationProperties.GetHelpText(calc));
 
         // installed is not yet a favourite: the title bar has no strip; starred, the app sits there and starts with one click
         Assert.False(window.ShowsFavorites);
@@ -73,7 +74,7 @@ public sealed class UiTests
         await WaitUntil(window, () => data.System.Launched.Count == 1); // the start runs on a worker thread
         Assert.Equal(["thixclip"], data.System.Launched);
 
-        Assert.StartsWith("19 Thix-Apps · 18 noch nicht installiert", window.Store.SubtitleText.Text);
+        Assert.StartsWith("20 Thix-Apps · 19 noch nicht installiert", window.Store.SubtitleText.Text);
         window.Close();
     }
 
@@ -274,11 +275,11 @@ public sealed class UiTests
         Settle(window);
 
         // the first app not installed is big; ‹ › go round the catalog
-        Assert.Equal("thixcalendar", window.Store.HeroAppId);
+        Assert.Equal("kommaskorrektus", window.Store.HeroAppId);
         window.Store.MoveHero(1);
-        Assert.Equal("thixclip", window.Store.HeroAppId);
+        Assert.Equal("thixcalc", window.Store.HeroAppId);
         window.Store.MoveHero(-3);
-        Assert.Equal("thixwrite", window.Store.HeroAppId);
+        Assert.Equal("thixtunnel", window.Store.HeroAppId);
 
         // every tile gets its cover from the app's repository
         var clip = window.Store.Cards.Single(card => card.App.Id == "thixclip");
