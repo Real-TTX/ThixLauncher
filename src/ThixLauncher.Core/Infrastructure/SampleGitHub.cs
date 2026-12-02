@@ -95,7 +95,7 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
     };
 
     /// <summary>
-    /// The sample state of the snapshots: KommasKorrektus 1.0.31, ThixCalc 0.1.1, ThixClip 0.1.12 in release (installed: 0.1.9), ThixContacts 0.1.1, ThixDock 0.1.7, ThixFlash 0.1.4, ThixFred 0.1.1, ThixGate 0.3.5, ThixMail 0.1.1, ThixNote 1.1.1, ThixPdf 0.1.1, ThixPhoto 0.1.1, ThixScribe 0.1.3, ThixShot 0.2.7, ThixShow 0.1.1, ThixSpace 0.1.1, ThixSync 0.1.1, ThixTunnel 0.2.8, ThixWrite 0.1.1, nightlies of all;
+    /// The sample state of the snapshots: KommasKorrektus 1.0.31, ThixCalc 0.1.1, ThixClip 0.1.12 in release (installed: 0.1.9), ThixContacts 0.1.1, ThixDock 0.1.7, ThixFlash 0.1.6, ThixFred 0.1.1, ThixGate 0.3.5, ThixMail 0.1.1, ThixNote 1.1.1, ThixPdf 0.1.1, ThixPhoto 0.1.1, ThixScribe 0.1.3, ThixShot 0.2.7, ThixShow 0.1.1, ThixSpace 0.1.1, ThixSync 0.1.1, ThixTunnel 0.2.8, ThixWrite 0.1.1, nightlies of all;
     /// ThixNote with install options (<see cref="SampleNoteInstaller"/>), the others as builds without them.
     /// </summary>
     public static SampleGitHub WithSampleReleases()
@@ -114,8 +114,8 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
         github.Versions[("thixcontacts", AppVersion.Nightly)] = "nightly-2-20261122";
         github.Versions[("thixdock", AppVersion.Release)] = "0.1.7-20261201";
         github.Versions[("thixdock", AppVersion.Nightly)] = "nightly-2-20261201";
-        github.Versions[("thixflash", AppVersion.Release)] = "0.1.4-20261202";
-        github.Versions[("thixflash", AppVersion.Nightly)] = "nightly-3-20261202";
+        github.Versions[("thixflash", AppVersion.Release)] = "0.1.6-20261202";
+        github.Versions[("thixflash", AppVersion.Nightly)] = "nightly-5-20261202";
         github.Versions[("thixfred", AppVersion.Release)] = "0.1.1-20261117";
         github.Versions[("thixfred", AppVersion.Nightly)] = "nightly-2-20261117";
         github.Versions[("thixgate", AppVersion.Release)] = "0.3.5-20261126";

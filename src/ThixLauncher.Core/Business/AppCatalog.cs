@@ -215,9 +215,10 @@ public static class AppCatalog
             Name = "ThixFlash",
             Tagline = "USB-Sticks und SD-Karten erstellen",
             Description = "So einfach wie Rufus: ein Image auf USB-Stick, SD-Karte oder externes Laufwerk – Windows- und Linux-Installer, Raspberry Pi OS " +
-                          "mit Einrichtung (Benutzer, WLAN, SSH), jedes .img, auch gepackt. Windows-Sticks mit den Optionen von Rufus (ohne TPM-Prüfung, " +
-                          "lokales Konto …) und Windows To Go, eigene Dateien mit auf den Stick, Sticks sichern und wiederherstellen, prüfen und formatieren; " +
-                          "mit der MatCloud sind die Profile auf allen Computern gleich.",
+                          "mit Einrichtung (Benutzer, WLAN, SSH), jedes .img, auch gepackt. Images gleich in ThixFlash herunterladen: Windows 11 von " +
+                          "Microsoft, die neuesten Versionen von Ubuntu, Debian, Fedora und Linux Mint mit Prüfsumme, die Systeme für den Raspberry Pi. " +
+                          "Windows-Sticks mit den Optionen von Rufus (ohne TPM-Prüfung, lokales Konto …) und Windows To Go, eigene Dateien mit auf den " +
+                          "Stick, Sticks sichern und wiederherstellen, prüfen und formatieren; mit der MatCloud sind die Profile auf allen Computern gleich.",
             Icon = "hard-drive",
             Repository = "Real-TTX/ThixFlash",
             Feed = FeedKind.ChannelManifest,
@@ -231,6 +232,8 @@ public static class AppCatalog
             Screenshots =
             [
                 new AppScreenshot("main-write-windows-light.png", "Stick erstellen: Image, Laufwerk, Optionen"),
+                new AppScreenshot("download-windows-light.png", "Images herunterladen: Windows 11, Linux, Raspberry Pi"),
+                new AppScreenshot("download-linux-light.png", "Die neuesten Linux-Versionen mit Prüfsumme"),
                 new AppScreenshot("main-write-windows-options-light.png", "Windows-Optionen wie bei Rufus"),
                 new AppScreenshot("main-write-pi-light.png", "Raspberry Pi einrichten: Benutzer, WLAN, SSH"),
                 new AppScreenshot("main-profiles-light.png", "Profile für Sticks, die du immer wieder machst"),
