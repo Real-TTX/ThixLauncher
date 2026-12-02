@@ -27,7 +27,9 @@ public sealed class UiThreadTests
         var window = new MainWindow();
         window.ShowWindow(); // asks the system again – on a worker, which now waits
         Settle(window);
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(2), $"opening the window waited for the system ({clock.Elapsed})");
+        // The held detection waits 20 s: well under that proves the window did not wait for it. 2 s was too tight for the first window
+        // of a run on a busy macOS runner (2.3 s), without any waiting for the system.
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(10), $"opening the window waited for the system ({clock.Elapsed})");
         Assert.True(slow.WaitingDetections > 0, "the detection did not start");
         Assert.False(AppService.HasDetected);
         Assert.Empty(window.Apps.Cards);
