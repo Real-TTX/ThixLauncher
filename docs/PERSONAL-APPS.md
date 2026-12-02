@@ -1294,6 +1294,10 @@ Routen:
   `{"generatedAt":"…","hidden":["thixphoto"]}` – die Kennungen der Apps **mit Regel**, die ohne Anmeldung auf P nicht sichtbar sind,
   sortiert. Fehler: kein `platform` → `400 bad_request`, unbekanntes → `400 bad_platform` (Körper wie §5.3).
 - `POST …/catalog` (§5.3) bekommt das Feld **`hidden`** (gleiche Form) für das Konto des Tickets und die `platform` der Anfrage.
+- **Ohne GitHub-Token** (Abweichung von §5.1): `/issuers` und `/catalog` brauchen nur `personalEnabled` und eine vertrauenswürdige MatCloud;
+  ohne Token bietet `/catalog` keine persönliche App an (`apps: []`, `hidden` wie immer) und nur `/release` antwortet `503
+  store_not_configured`. So gehen Konten und Freigaben eingebauter Apps, bevor es private Repositories gibt; die Status-Seite sagt „Konten und
+  die Regeln der eingebauten Apps sind eingerichtet. Persönliche Apps aus privaten Repositories brauchen noch das GitHub-Token.“
 
 Website: `/apps`, `/apps/<kurz>`, Logo, Bilder, die Blöcke und die Sitemap zeigen nur eingebaute Apps ohne Regel oder mit `public`; die
 Seite einer App zeigt nur die Downloads und Systeme, die ihre Regel erlaubt. Die Status-Seite und die Verwaltung lesen weiter den ganzen
