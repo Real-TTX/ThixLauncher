@@ -333,6 +333,36 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "thixphoto",
+            ShortName = "photo",
+            CloudApp = CloudApps.Photo,
+            Features = [AppFeature.Cloud],
+            Name = "ThixPhoto",
+            Tagline = "Fotos verwalten und entwickeln",
+            Description = "Eine Alternative zu Lightroom ohne Katalog, den nur ein Computer lesen kann: Die Fotos liegen in lesbaren Album-Ordnern, " +
+                          "Sterne, Favoriten, Farben, Stichwörter und Entwicklungen stehen in XMP-Dateien daneben. Die Bibliothek darf auf der NAS liegen – " +
+                          "mehrere Computer sehen sie zugleich – oder in MatPhoto. Entwickeln mit Histogramm und Vorgaben, RAW, Import von der Speicherkarte, " +
+                          "Export; mit der MatCloud sind Bibliotheken und Vorgaben auf allen Computern gleich.",
+            Icon = "image",
+            Repository = "Real-TTX/ThixPhoto",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "thixphoto-update.json",
+            WindowsExecutable = "ThixPhoto.exe",
+            WindowsUninstallKey = "ThixPhoto",
+            // ThixPhotoSetup.exe --update installs or updates without a window and starts ThixPhoto in the tray.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "ThixPhoto.app",
+            MacBundleId = "info.schmoldt.thixphoto",
+            Screenshots =
+            [
+                new AppScreenshot("main-photos-light.png", "Alle Fotos mit Sternen, Favoriten und Farben"),
+                new AppScreenshot("main-develop-light.png", "Entwickeln mit Histogramm und Vorgaben"),
+                new AppScreenshot("main-albums-light.png", "Alben als lesbare Ordner"),
+                new AppScreenshot("main-library-connection-light.png", "Eine Bibliothek auf der NAS"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixscribe",
             ShortName = "scribe",
             CloudApp = CloudApps.Scribe,
