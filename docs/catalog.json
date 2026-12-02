@@ -189,6 +189,45 @@
       ]
     },
     {
+      "id": "thixflash",
+      "shortName": "flash",
+      "name": "ThixFlash",
+      "tagline": "USB-Sticks und SD-Karten erstellen",
+      "description": "So einfach wie Rufus: ein Image auf USB-Stick, SD-Karte oder externes Laufwerk – Windows- und Linux-Installer, Raspberry Pi OS mit Einrichtung (Benutzer, WLAN, SSH), jedes .img, auch gepackt. Windows-Sticks mit den Optionen von Rufus (ohne TPM-Prüfung, lokales Konto …) und Windows To Go, eigene Dateien mit auf den Stick, Sticks sichern und wiederherstellen, prüfen und formatieren; mit der MatCloud sind die Profile auf allen Computern gleich.",
+      "repository": "Real-TTX/ThixFlash",
+      "manifest": "https://github.com/Real-TTX/ThixFlash/releases/download/release-channel/thixflash-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixflash.png",
+      "project": "https://github.com/Real-TTX/ThixFlash",
+      "cloud": true,
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-write-windows-light.png",
+          "caption": "Stick erstellen: Image, Laufwerk, Optionen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-write-windows-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-write-windows-options-light.png",
+          "caption": "Windows-Optionen wie bei Rufus",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-write-windows-options-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-write-pi-light.png",
+          "caption": "Raspberry Pi einrichten: Benutzer, WLAN, SSH",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-write-pi-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-profiles-light.png",
+          "caption": "Profile für Sticks, die du immer wieder machst",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-profiles-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-backups-light.png",
+          "caption": "Sticks und Karten sichern und wiederherstellen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-backups-dark.png"
+        }
+      ]
+    },
+    {
       "id": "thixfred",
       "shortName": "fred",
       "name": "ThixFred",
