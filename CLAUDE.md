@@ -38,7 +38,7 @@ apps is read from the system and GitHub; settings are `settings.json`.
 - The Windows publish (win-x64) is a **trimmed** single file (`TrimMode=partial`, about 33 MB). No `dynamic`, no built-in
   COM (`Platform/Windows/ShellLink` uses `[GeneratedComInterface]`). `ThixLauncher.exe --self-test <report>` checks the
   published program (JSON, installer.json and the install options, feeds, download + SHA-256, install/start/remove in memory, the sign-in at MatCloud and the hand-over with the
-  token under DPAPI, COM, every window); CI runs it.
+  token under DPAPI, COM, every window, a hang report whose dump another ThixLauncher process writes); CI runs it.
 - `scripts/package-macos.sh` builds `ThixLauncher.app` (Info.plist, icns, ad-hoc signature), the update zip and the dmg.
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (installed Edge, headless) into
   `branding/png` and `src/ThixLauncher/Assets`.
@@ -90,13 +90,15 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
                         app, the sample ThixNote has one; HoldDownloads holds every package download at 42 % until released), SampleCloud (MatCloud in memory), TokenStore (DPAPI / Keychain),
                         SettingsStore, AppPaths, AppInfo, AppClock, Log (+ Recent: the newest lines in memory), ProblemReports (crash and hang
                         reports; a hang dump is read from a snapshot of the process – PssCaptureSnapshot, the launcher stands still for
-                        milliseconds –, at most one per run, the newest KeptDumps = 3 stay)
+                        milliseconds – by ANOTHER process: ThixLauncher itself with "--write-dump <pid> <file.dmp>" (WriteDumpOf), stopped
+                        after DumpDeadline = 2 min: the DAC that MiniDumpWriteDump runs can loop forever on a snapshot, never in the launcher; at most one per run,
+                        the newest KeptDumps = 3 stay; tests use the ThixLauncher.exe next to them – TestData.DumpWriter)
   Platform/             IAppSystem + AppSystem (the current one; UseForTests), WindowsAppSystem (uninstall entry, MSI products by their upgrade code, the app's setup with
                         the AppSetupCommand – quiet: stderr is read, exit code 2 = the setup refused the options –, its uninstaller),
                         MacAppSystem (bundle in /Applications or ~/Applications, ditto / hdiutil, quit, swap, then "--configure …"),
                         SampleAppSystem (a computer in memory; Setups records every AppSetupCommand, RefuseOptions), InstallInfo (DisplayIcon path, bundle version), CommandLine, Windows/ShellLink
 src/ThixLauncher        (Avalonia app)
-  Program / App         start-up: ProblemReports, self test, snapshot, setup mode (InstallerOptions.Parse: Windows --update, --quiet, --uninstall;
+  Program / App         start-up: the writer of a hang dump (--write-dump, before anything else), ProblemReports, self test, snapshot, setup mode (InstallerOptions.Parse: Windows --update, --quiet, --uninstall;
                         both --configure; wrong options = exit code 2), single
                         instance (MatSingleInstance), tray, AppCoordinator, UpdateCoordinator; ShowMainWindow, Notify, ExitApplication
   AppCoordinator        reads the apps at start / every 6 h / after a channel change; automatic app updates; announces new updates once

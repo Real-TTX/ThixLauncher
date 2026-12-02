@@ -10,8 +10,8 @@ namespace ThixLauncher;
 /// Notices when the UI thread stops answering ("reagiert nicht"): a background thread knocks every second (a job of the highest
 /// priority on the dispatcher); when a knock has waited <see cref="HangThreshold"/> without being run, it writes a hang report –
 /// what the UI thread was doing (<see cref="UiThreadProbe"/>), what ran (<see cref="AppService.DescribeActivity"/>), the newest log
-/// lines, and on Windows once per run a dump (<see cref="ProblemReports.WriteHang"/>, which holds the launcher still for
-/// milliseconds only) – and when that knock has run, it adds how long the UI was gone. A watchdog that was itself late (a busy
+/// lines, and on Windows once per run a dump (<see cref="ProblemReports.WriteHang"/>: another process writes it, the launcher
+/// stands still for milliseconds only, this thread waits for it at most two minutes) – and when that knock has run, it adds how long the UI was gone. A watchdog that was itself late (a busy
 /// computer) is no hang: what counts is how long the oldest knock waited, not when the UI answered last. Sleep and hibernation
 /// do not count either.
 /// </summary>

@@ -13,6 +13,12 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // The writer of a hang dump, started by the launcher that hangs (ProblemReports.WriteDump): nothing else runs.
+        if (args is [ProblemReports.DumpArgument, .. var dump])
+        {
+            return ProblemReports.WriteDumpOf(dump);
+        }
+
         // First of all: no error ends ThixLauncher without a report (and on Windows a message box).
         var isSnapshot = args.Contains(Snapshot.Argument);
         ProblemReports.Install(showMessageBox: !args.Contains(SelfTest.Argument) && !isSnapshot);
