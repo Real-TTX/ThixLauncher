@@ -4,7 +4,7 @@ Stand 01.12.2026, überarbeitet nach der Prüfung (§11). Diese Datei ist die **
 
 | Repository | Worktree / Branch | Was dort entsteht |
 |---|---|---|
-| MatCloud | `MatCloud-store-ticket`, `feature/store-ticket` | das Store-Ticket (Route, Signaturschlüssel, JWKS, Admin-Seite), Contract **1.14.0** |
+| MatCloud | `MatCloud-store-ticket`, `feature/store-ticket` | das Store-Ticket (Route, Signaturschlüssel, JWKS, Admin-Seite), Contract **1.16.0** |
 | matcms-websites (Projekt-Plugin `thix-store`) | `matcms-websites-thix-store/_plugins/thix-store`, `feature/thix-store-2` | thix-store **2.0**: Konten, persönliche Apps, Freigaben, drei Routen für den Launcher, Verwaltung |
 | ThixLauncher | `ThixLauncher-personal-apps`, `feature/personal-apps` | `CatalogService`, `StoreApi`, `ReleaseSignature`, Feed-Art `Store`, Cache, Status „Nicht mehr freigegeben“, UI, `tools/release-signing.js` |
 
@@ -26,6 +26,8 @@ Datei. Jedes Repository folgt außerdem seiner eigenen `CLAUDE.md` (Bauen, Teste
    „Nicht mehr freigegeben“ und entfernt nie etwas ungefragt.
 6. **Granularität v1:** Sichtbarkeit je persönlicher App (Entwurf | Nur freigegeben | Alle Angemeldeten) und Freigaben je Konto. Gruppen
    kommen später (das Datenmodell lässt Platz dafür, §5.2).
+7. **Eingebaute Apps** (Ergänzung 02.12.2026): auch die öffentlichen Apps des Katalogs bekommen in der Verwaltung des Stores eine Regel –
+   Sichtbarkeit (Öffentlich | Alle Angemeldeten | Nur freigegeben | Ausgeblendet), Freigaben je Konto und erlaubte Systeme (§12).
 
 ## 2. Rollen und Vertrauensgrenzen
 
@@ -723,7 +725,7 @@ Antwort als Ganzes (kein JSON, > **8 MB**, `apps` kein Array, `account.key` ung�
 
 ## 7. ThixLauncher
 
-### 7.1 MatCloud-Contract 1.14.0
+### 7.1 MatCloud-Contract 1.16.0
 
 Nach dem Stand von MatCloud (§8.2) kopieren:
 `node C:/Users/Matthias/Desktop/Development/MatCloud-store-ticket/tools/contract-copy.js C:/Users/Matthias/Desktop/Development/ThixLauncher-personal-apps/src/ThixLauncher.Core`
@@ -1016,7 +1018,7 @@ Tests (`dotnet test tests/ThixLauncher.Tests`, nie Netz, nie echte Apps):
 - `UiTests`: Store zeigt ThixLab mit Logo; eine Anmeldung fügt ThixLab im Store **zur Laufzeit** hinzu; ein Entzug einer nicht
   installierten App entfernt die Karte; eine Namens- oder Logo-Änderung baut die Karte neu; die App-Seite einer verschwundenen App geht
   zurück; Badge „Nicht mehr freigegeben“; App-Seite ohne Tab „Änderungen“; Einstellungen › Cloud zeigt die Texte aus §7.7; Kopie des
-  MatCloud-Contracts unverändert (1.14.0).
+  MatCloud-Contracts unverändert (1.16.0).
 - `UiThreadTests`: `CatalogService.RefreshAsync`, das Lesen des Caches und das Dekodieren der Logos laufen nicht auf dem UI-Thread.
 
 Self-Test (`--self-test`, getrimmte Ausgabe): neue Prüfungen „store catalog (JSON)“, „store release (JSON)“ (mit
@@ -1029,7 +1031,7 @@ und entzogen): neu `main-store-personal`, `main-detail-personal-revoked`; `main-
 Bilder ansehen.
 
 Doku: `CLAUDE.md` (Map: `CatalogService`, `StoreApi`, `ReleaseSignature`, `SampleStore`, `FeedKind.Store`, `AppAccess`,
-`AppService.AppsChanged`, Cache-Datei, `tools/release-signing.js`, Snapshots, Contract 1.14.0), `README.md` (ein Absatz „Persönliche Apps“).
+`AppService.AppsChanged`, Cache-Datei, `tools/release-signing.js`, Snapshots, Contract 1.16.0), `README.md` (ein Absatz „Persönliche Apps“).
 
 ## 8. MatCloud
 
@@ -1061,9 +1063,9 @@ und für die Verwaltung `KeysAsync`, `StoreEntryAsync` (der Eintrag für den Sto
 `RemoveRetiredKeysAsync` (jeweils `UserService.RequireAdmin`). `StoreSigningKeys` ist ein Singleton wie `CalendarKeys` (Data Protection) und
 liest/schreibt die Zeilen aus §4.2. Tickets und private Schlüssel werden nie protokolliert.
 
-### 8.2 Contract 1.14.0 (genau so)
+### 8.2 Contract 1.16.0 (genau so)
 
-`src/MatCloud.Contract/MatCloud.Contract.csproj`: `<MatCloudContractVersion>1.14.0</MatCloudContractVersion>`. `ProtocolVersion` bleibt 1
+`src/MatCloud.Contract/MatCloud.Contract.csproj`: `<MatCloudContractVersion>1.16.0</MatCloudContractVersion>`. `ProtocolVersion` bleibt 1
 (nur ergänzt).
 
 `src/MatCloud.Contract/Store/StoreContract.cs`:
@@ -1138,7 +1140,7 @@ JSON (camelCase): Anfrage `{"audience":"thixapps-store"}`, Antwort
 
 ### 8.4 Doku und Tests
 
-Doku: `docs/CONTRACT.md` neuer Abschnitt „Der Store der Thix-Apps (contract 1.14.0)“ mit Route, Ticket (§4 kurz), JWKS, Eintrag für den
+Doku: `docs/CONTRACT.md` neuer Abschnitt „Der Store der Thix-Apps (contract 1.16.0)“ mit Route, Ticket (§4 kurz), JWKS, Eintrag für den
 Store; `CLAUDE.md` (Map: `Store/` im Contract, `StoreTicketService`, `StoreSigningKeys`, Seite Admin/Store, `/.well-known` in
 `SetupRedirect`).
 
@@ -1157,7 +1159,7 @@ Bericht genannt):
 
 ## 9. Reihenfolge bei paralleler Arbeit
 
-1. **MatCloud** schreibt zuerst `src/MatCloud.Contract/Store/*` genau wie §8.2 und hebt die Version auf 1.14.0 (vor allem anderen), damit
+1. **MatCloud** schreibt zuerst `src/MatCloud.Contract/Store/*` genau wie §8.2 und hebt die Version auf 1.16.0 (vor allem anderen), damit
    der Launcher kopieren kann. Bis dahin baut der Launcher gegen diese Datei (gleicher Code) und kopiert, sobald die Dateien da sind –
    nie von Hand angelegt.
 2. Store und Launcher sind voneinander unabhängig: beide halten sich an §4–§6; `SampleStore` ist die Gegenprobe im Launcher, die
@@ -1245,3 +1247,78 @@ Jeder Einwand der Prüfung wurde am Code nachgesehen (ThixLauncher `feature/pers
 | 29 | Wettlauf beim Anlegen eines Kontos | **angenommen** | Suchen → Einfügen in `try`/`catch` → erneut suchen; Test mit zwei gleichzeitigen Katalogen (§5.2, §5.10) |
 | 30 | „Verwaltung“ statt „Administration“; `IgnoreCase` | **angenommen** | Texte „Administration › System/Store“; Paketmuster persönlicher Apps ordinal mit eigener `Regex` ohne `IgnoreCase`, öffentliche Feeds unverändert (§6, §8.1, §8.3) |
 | 31 | Machbarkeit bestätigt | **kein Fehler** | Voraussetzung „MatCMS ab `bbe16620` (10.11.2026)“ in §5 und §5.9 ergänzt |
+
+## 12. Die eingebauten Apps in der Verwaltung (Ergänzung vom 02.12.2026)
+
+Der Eigentümer wollte nicht nur zusätzliche persönliche Apps, sondern auch die **eingebauten** Apps (die öffentlichen aus `AppCatalog` /
+`docs/catalog.json`) verwalten: einzelnen Konten zuordnen („versteckt“), auf Systeme beschränken. Bis dahin lief alles allein über
+`docs/catalog.json` auf GitHub. Diese Ergänzung ändert nichts an §1–§11; sie fügt eine Regel je eingebauter App hinzu.
+
+### 12.1 Was gilt
+
+- `docs/catalog.json` bleibt die **Liste** der eingebauten Apps und die Quelle ihrer Texte, Bilder und Feeds (die technischen Werte –
+  Repository, Deinstallations-Schlüssel, MSI-Code, Bundle – bleiben im Launcher einkompiliert; der Store kann sie nicht ändern). Neue
+  eingebaute Apps kommen weiter mit einem Launcher-Release; neue Apps **ohne** Launcher-Release sind persönliche Apps (§5, Sichtbarkeit
+  „Alle Angemeldeten“ oder „Nur freigegeben“).
+- Je eingebauter App kann der Store eine **Regel** halten: Sichtbarkeit und Systeme. **Ohne Regel** ist eine App öffentlich auf allen
+  Systemen – der Katalog allein ergibt also genau den Stand von vorher (Rückfall und Importquelle).
+- Sichtbarkeit: `public` „Öffentlich“ (jeder Launcher, auch ohne Anmeldung, und die Website) | `signed_in` „Alle Angemeldeten“ | `granted`
+  „Nur freigegeben“ (Konten mit Freigabe) | `hidden` „Ausgeblendet“ (niemand). Eine unbekannte Sichtbarkeit in der Tabelle zählt als
+  `hidden`. Ein gesperrtes Konto (§5.2) zählt wie keins.
+- Systeme: Teilmenge von `win-x64`, `osx-arm64`, `osx-x64`; keins oder alle = jedes System. Linux gibt es nicht, weil weder der Launcher
+  noch eine Thix-App für Linux gebaut wird; ein neues System braucht Store **und** Launcher zugleich.
+- **Ausblenden ist keine Sperre:** die Builds der eingebauten Apps liegen in öffentlichen Repositories. Wirklich geschützt sind nur die
+  persönlichen Apps (§1.4). Ein übernommener Store kann eingebaute Apps verstecken (Verfügbarkeit), aber nichts installieren lassen.
+- Wer die App installiert hat, **behält** sie: sie bleibt in Bibliothek und Store sichtbar, startet, lässt sich entfernen und bekommt
+  Updates wie bisher (die Pakete prüft weiter die SHA-256 des öffentlichen Feeds). Nur eine Erstinstallation wird abgelehnt.
+
+### 12.2 Store (thix-store, `catalog-rules.csx`)
+
+Tabellen (nur ergänzen, §5.2):
+
+| Tabelle | Spalten |
+|---|---|
+| `catalog_rules` | `app_id` Text required unique, `visibility` Text required Default `public`, `platforms` Text (`win-x64,osx-arm64`; leer = alle), `updated_at` Timestamp |
+| `catalog_grants` | `account` Int required (`accounts.id`), `app_id` Text required, `granted_at` Timestamp required, `granted_by` Text; UniqueIndex(`account`, `app_id`) |
+
+Eine Regel, die wieder „Öffentlich auf allen Systemen“ ist, wird gelöscht (die Freigaben bleiben für später). Jede Änderung schreibt in
+`events`: `visibility` (`public → granted`), `platforms` (`win-x64` bzw. `all`), `grant` / `revoke` mit `app` = Kennung.
+
+Sichtbar für (Konto K oder niemand, System P): `Allows(P)` **und** (`public` **oder** K nicht gesperrt und (`signed_in` **oder**
+`granted` mit `catalog_grants(K, App)`)).
+
+Routen:
+
+- `GET /thix-store/api/v1/public?platform=<P>` – ohne Ticket, **unabhängig** von der Einrichtung der persönlichen Apps (`personalEnabled`
+  aus schadet nicht), `DuringMaintenance`, nur Standardsprache, Limit je Adresse wie §5.5. Antwort `200`, `Cache-Control: public, max-age=300`:
+  `{"generatedAt":"…","hidden":["thixphoto"]}` – die Kennungen der Apps **mit Regel**, die ohne Anmeldung auf P nicht sichtbar sind,
+  sortiert. Fehler: kein `platform` → `400 bad_request`, unbekanntes → `400 bad_platform` (Körper wie §5.3).
+- `POST …/catalog` (§5.3) bekommt das Feld **`hidden`** (gleiche Form) für das Konto des Tickets und die `platform` der Anfrage.
+
+Website: `/apps`, `/apps/<kurz>`, Logo, Bilder, die Blöcke und die Sitemap zeigen nur eingebaute Apps ohne Regel oder mit `public`; die
+Seite einer App zeigt nur die Downloads und Systeme, die ihre Regel erlaubt. Die Status-Seite und die Verwaltung lesen weiter den ganzen
+Katalog.
+
+Verwaltung: Tab **„Eingebaute Apps“** (`/admin/p/thix-store/catalog`, vor „Persönliche Apps“): Tabelle Name · Kennung · Sichtbarkeit ·
+Systeme · Konten · Geändert (die Apps des Katalogs in seiner Reihenfolge, danach Regeln zu Apps, die der Katalog nicht mehr hat).
+`catalog/{id}`: Karte „Sichtbarkeit und Systeme“ (Select, drei Häkchen; keins → „Mindestens ein System ankreuzen.“), Karte „Konten mit
+Freigabe“ wie bei persönlichen Apps. Die Seite eines Kontos hat zusätzlich die Karte „Eingebaute Apps mit Freigabe“ (Aktionen
+`catalog-grant` / `catalog-revoke`, Feld `app_id`); die Spalte „Freigaben“ der Kontenliste zählt beide Arten.
+
+### 12.3 Launcher
+
+- `StoreApi.PublicHiddenAsync(platform)` (GET, eigener Client wie §7.3, kein Ticket) und `StoreApi.ReadHidden` (fehlt das Feld: nichts
+  versteckt – ein Store vor §12; keine Liste von Strings: Antwort ungültig; nur Kennungen `^[a-z0-9]{2,32}$`, höchstens 500).
+- `CatalogService.RefreshAsync` fragt `/public`, wenn **nicht angemeldet** oder der Katalog des Kontos nicht `Ready` wurde (auch
+  `IssuerUntrusted`, `NotSupported`, `Unavailable`), sonst gilt `hidden` des Katalogs. Gleiche Taktung wie §7.3 (automatisch höchstens alle
+  5 Minuten).
+- Gespeichert: `hidden` des Kontos in `personal-apps.json` (gehört zum Konto des Caches, §7.5), die Regeln ohne Anmeldung in
+  `public-rules.json` (`version`, `platform`, `fetchedAt`, `hidden`). Antwortet der Store nicht, gelten die gespeicherten weiter; noch keine
+  = nichts versteckt.
+- Welche gelten (`CatalogService.IsHidden`, `HidesAny`): angemeldet als Konto des Caches mit einem geholten Katalog (und der Store vertraut
+  der MatCloud) → die des Kontos; sonst die ohne Anmeldung (wenn für diese Plattform).
+- `AppService.Apps` = die eingebauten und persönlichen Apps mit `CatalogService.IsVisible`: **installiert immer**; eingebaut, wenn nicht
+  versteckt; persönlich wie §7.5. Bibliothek, Store, Kopfleiste und Tray nehmen diese Liste. `AppService.InstallAsync` lehnt die
+  **Erst**installation einer versteckten eingebauten App ab: „{Name} wird auf diesem System gerade nicht angeboten.“
+- `SampleStore`: `PublicHidden`, `AccountHidden`, `OmitHidden`, `HiddenNotAList`, `NoPublicRoute`, `PublicCalls`, `PublicPlatforms`. Tests:
+  `BuiltInRulesTests`.

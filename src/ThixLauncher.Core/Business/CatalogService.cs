@@ -41,6 +41,8 @@ public sealed record PersonalCatalogStatus(PersonalCatalogState State, int Count
 /// in it but were installed); <see cref="KnownApps"/> is both, free of collisions with the built-in apps and the launcher. What is visible
 /// and what access an app has (<see cref="AccessOf"/>) follows the table of §7.5; <see cref="AppService"/> filters with it. This class never
 /// calls <see cref="AppService"/>: the installed state comes in as an argument (<see cref="ForgetUninstalled"/> after each detection).
+/// The store also rules the BUILT-IN apps (§12): which of them it does not offer here – "hidden" of the account's catalog, or without it
+/// GET /public (no ticket), kept in personal-apps.json and public-rules.json (<see cref="IsHidden"/>; an installed app stays shown).
 /// Everything that touches the network or the disk runs on a worker thread.
 /// </summary>
 public static class CatalogService
@@ -50,6 +52,9 @@ public static class CatalogService
 
     /// <summary>The folder of the logos in the data folder.</summary>
     public const string LogoFolderName = "personal-apps";
+
+    /// <summary>The rules of the built-in apps for a launcher without sign-in (§12) in the data folder.</summary>
+    public const string PublicRulesFileName = "public-rules.json";
 
     private const int CacheVersion = 1;
 
@@ -62,6 +67,7 @@ public static class CatalogService
     private static readonly HashSet<string> NoLongerGranted = new(StringComparer.OrdinalIgnoreCase);
 
     private static Cache _cache = Cache.Empty;
+    private static PublicRules _public = PublicRules.Empty;
     private static IReadOnlyList<ThixApp> _known = [];
     private static PersonalCatalogState? _outcome;
     private static string? _outcomeMessage;
@@ -135,8 +141,42 @@ public static class CatalogService
         }
     }
 
-    /// <summary>The app is shown: every built-in app; a personal one when it is installed or granted (§7.5).</summary>
-    public static bool IsVisible(ThixApp app, bool installed) => !app.IsPersonal || installed || AccessOf(app, installed) == AppAccess.Granted;
+    /// <summary>
+    /// The app is shown: an installed one always; a built-in one unless the store hides it here (<see cref="IsHidden"/>, §12); a personal one
+    /// when it is granted (§7.5).
+    /// </summary>
+    public static bool IsVisible(ThixApp app, bool installed) =>
+        installed || (app.IsPersonal ? AccessOf(app, installed) == AppAccess.Granted : !IsHidden(app));
+
+    /// <summary>
+    /// The store does not want this BUILT-IN app offered on this system (§12): the rules of the latest catalog of the signed-in account while
+    /// it is the account of the cache, else the rules for a launcher without sign-in (both kept on disk; none yet = nothing hidden). Never a
+    /// personal app. An installed app is shown anyway (<see cref="IsVisible"/>).
+    /// </summary>
+    public static bool IsHidden(ThixApp app)
+    {
+        if (app.IsPersonal)
+        {
+            return false;
+        }
+
+        lock (Gate)
+        {
+            return ActiveHidden().Contains(app.Id);
+        }
+    }
+
+    /// <summary>The store hides at least one built-in app right now (<see cref="AppService"/> keeps its short way otherwise).</summary>
+    public static bool HidesAny
+    {
+        get
+        {
+            lock (Gate)
+            {
+                return ActiveHidden().Count > 0;
+            }
+        }
+    }
 
     /// <summary>The logo of a personal app kept in the data folder, or null (none, or not a personal app).</summary>
     public static string? LogoFile(string appId)
@@ -159,9 +199,9 @@ public static class CatalogService
     }
 
     /// <summary>
-    /// Fetches the catalog of the signed-in account (worker thread; one at a time – a running one is joined; never throws). Not signed in:
-    /// nothing is asked (<see cref="PersonalCatalogState.Off"/>). An automatic call runs at most every 5 minutes, <paramref name="manual"/>
-    /// ("Nach Updates suchen", "Jetzt abrufen", a sign-in) always.
+    /// Fetches the catalog of the signed-in account (worker thread; one at a time – a running one is joined; never throws). Not signed in, or
+    /// the catalog did not come: only the rules of the built-in apps for a launcher without sign-in are asked (GET /public, no ticket, §12).
+    /// An automatic call runs at most every 5 minutes, <paramref name="manual"/> ("Nach Updates suchen", "Jetzt abrufen", a sign-in) always.
     /// </summary>
     public static Task RefreshAsync(bool manual = false, CancellationToken ct = default)
     {
@@ -177,7 +217,8 @@ public static class CatalogService
                 _outcome = PersonalCatalogState.Off;
                 _outcomeMessage = null;
             }
-            else if (manual || _lastRun is not { } last || AppClock.UtcNow - last >= AutomaticInterval)
+
+            if (manual || _lastRun is not { } last || AppClock.UtcNow - last >= AutomaticInterval)
             {
                 if (manual)
                 {
@@ -241,9 +282,11 @@ public static class CatalogService
     public static Task LoadCacheAsync() => Task.Run(() =>
     {
         var cache = ReadCache();
+        var rules = ReadPublicRules();
         lock (Gate)
         {
             _cache = Clean(cache);
+            _public = rules;
             RebuildKnown();
         }
 
@@ -305,6 +348,7 @@ public static class CatalogService
         lock (Gate)
         {
             _cache = Cache.Empty;
+            _public = PublicRules.Empty;
             _known = [];
             _outcome = null;
             _outcomeMessage = null;
@@ -322,7 +366,7 @@ public static class CatalogService
         string? message = null;
         try
         {
-            (state, message) = await FetchAsync(ct);
+            (state, message) = IsSignedIn() ? await FetchAsync(ct) : (PersonalCatalogState.Off, null);
         }
         catch (Exception exception) when (exception is not OperationCanceledException || !ct.IsCancellationRequested)
         {
@@ -335,7 +379,47 @@ public static class CatalogService
         }
 
         SetOutcome(state, message, raise: false);
+        if (state != PersonalCatalogState.Ready)
+        {
+            // without the account's catalog the rules for a launcher without sign-in count (§12)
+            await RefreshPublicRulesAsync(ct);
+        }
+
         RaiseChanged();
+    }
+
+    /// <summary>
+    /// The rules of the built-in apps for a launcher without sign-in (GET /public: no ticket, nothing personal, §12), kept in
+    /// public-rules.json. A store that does not answer (or an older one without the route) leaves the kept rules as they are. Never throws.
+    /// </summary>
+    private static async Task RefreshPublicRulesAsync(CancellationToken ct)
+    {
+        if (PersonalAppRules.StorePlatform is not { } platform)
+        {
+            return;
+        }
+
+        try
+        {
+            var hidden = await StoreApi.PublicHiddenAsync(platform, ct);
+            lock (Gate)
+            {
+                _public = new PublicRules(platform, AppClock.UtcNow, hidden);
+            }
+
+            SavePublicRules();
+            if (hidden.Count > 0)
+            {
+                Log.Info($"The store hides {hidden.Count} built-in app(s) from a launcher without sign-in: {string.Join(", ", hidden.Order(StringComparer.Ordinal))}");
+            }
+        }
+        catch (StoreAnswerException exception)
+        {
+            Log.Warning($"The rules of the built-in apps: {exception.Message} ({exception.Status} {exception.Code}) – the kept ones count");
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+        }
     }
 
     private static async Task<(PersonalCatalogState State, string? Message)> FetchAsync(CancellationToken ct)
@@ -374,7 +458,8 @@ public static class CatalogService
 
         using (document)
         {
-            if (!TryReadCatalog(document.RootElement, knownLogos, out var accountKey, out var accountName, out var entries))
+            if (!TryReadCatalog(document.RootElement, knownLogos, out var accountKey, out var accountName, out var entries) ||
+                StoreApi.ReadHidden(document.RootElement) is not { } hidden)
             {
                 Log.Warning("The store answered a catalog of the wrong form");
                 return (PersonalCatalogState.Unavailable, null);
@@ -389,7 +474,7 @@ public static class CatalogService
 
             // the new logos are on disk before anybody hears of their SHA-256 (the UI decodes what the cache names)
             WriteLogos(entries);
-            Merge(cloud.ServerUrl, cloud.DeviceId, accountKey, accountName, entries);
+            Merge(cloud.ServerUrl, cloud.DeviceId, accountKey, accountName, entries, hidden);
         }
 
         Save();
@@ -489,9 +574,11 @@ public static class CatalogService
 
     /// <summary>
     /// A fresh catalog of the account (§7.5): a cache of another account moves all its apps to retained; an app that left the catalog stays
-    /// retained only while installed; an app back in the catalog leaves retained; an unchanged entry keeps its instance.
+    /// retained only while installed; an app back in the catalog leaves retained; an unchanged entry keeps its instance. <paramref name="hidden"/>:
+    /// the built-in apps the store does not offer this account here (§12).
     /// </summary>
-    private static void Merge(string serverUrl, long deviceId, string accountKey, string accountName, List<PersonalAppEntry> entries)
+    private static void Merge(string serverUrl, long deviceId, string accountKey, string accountName, List<PersonalAppEntry> entries,
+        IReadOnlySet<string> hidden)
     {
         lock (Gate)
         {
@@ -518,7 +605,7 @@ public static class CatalogService
                 .Select(group => group.First())
                 .ToList();
 
-            _cache = Clean(new Cache(serverUrl, deviceId, accountKey, accountName, AppClock.UtcNow, apps, retained));
+            _cache = Clean(new Cache(serverUrl, deviceId, accountKey, accountName, AppClock.UtcNow, apps, retained, hidden));
             NoLongerGranted.Clear();
             RebuildKnown();
         }
@@ -703,15 +790,8 @@ public static class CatalogService
             writer.WriteNumber("deviceId", cache.DeviceId);
             writer.WriteString("accountKey", cache.AccountKey);
             writer.WriteString("accountName", cache.AccountName);
-            if (cache.FetchedAt is { } fetched)
-            {
-                writer.WriteString("fetchedAt", fetched.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture));
-            }
-            else
-            {
-                writer.WriteNull("fetchedAt");
-            }
-
+            WriteTime(writer, "fetchedAt", cache.FetchedAt);
+            WriteHidden(writer, cache.Hidden);
             foreach (var (name, entries) in new[] { ("apps", cache.Apps), ("retained", cache.Retained) })
             {
                 writer.WriteStartArray(name);
@@ -756,7 +836,8 @@ public static class CatalogService
                 StoreApi.StringOf(root, "accountName") ?? "",
                 StoreApi.ParseTime(StoreApi.StringOf(root, "fetchedAt")),
                 Entries(root, "apps"),
-                Entries(root, "retained"));
+                Entries(root, "retained"),
+                StoreApi.ReadHidden(root) ?? new HashSet<string>(StringComparer.Ordinal));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException or FormatException or InvalidOperationException)
         {
@@ -809,7 +890,10 @@ public static class CatalogService
     /// <summary>Raises <see cref="Changed"/> outside the caller's lock (the state "Loading").</summary>
     private static void RaiseChangedLater() => _ = Task.Run(RaiseChanged);
 
-    /// <summary>The cache of one account: who (cloud, device, account key), when, the apps of its latest catalog and the retained ones.</summary>
+    /// <summary>
+    /// The cache of one account: who (cloud, device, account key), when, the apps of its latest catalog and the retained ones, and the
+    /// built-in apps its latest catalog hides (§12).
+    /// </summary>
     private sealed record Cache(
         string ServerUrl,
         long DeviceId,
@@ -817,8 +901,116 @@ public static class CatalogService
         string AccountName,
         DateTimeOffset? FetchedAt,
         IReadOnlyList<PersonalAppEntry> Apps,
-        IReadOnlyList<PersonalAppEntry> Retained)
+        IReadOnlyList<PersonalAppEntry> Retained,
+        IReadOnlySet<string> Hidden)
     {
-        public static Cache Empty { get; } = new("", 0, "", "", null, [], []);
+        public static Cache Empty { get; } = new("", 0, "", "", null, [], [], new HashSet<string>(StringComparer.Ordinal));
+    }
+
+    /// <summary>The rules of the built-in apps for a launcher without sign-in (§12): for which platform, when, the ids it hides.</summary>
+    private sealed record PublicRules(string Platform, DateTimeOffset? FetchedAt, IReadOnlySet<string> Hidden)
+    {
+        public static PublicRules Empty { get; } = new("", null, new HashSet<string>(StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// The built-in apps hidden right now (under <see cref="Gate"/>): those of the latest catalog while signed in as the account of the cache
+    /// (the store trusting this MatCloud), else those for a launcher without sign-in, when they are for this platform.
+    /// </summary>
+    private static IReadOnlySet<string> ActiveHidden()
+    {
+        if (IsCacheAccount() && _cache.FetchedAt is not null && _outcome is not (PersonalCatalogState.IssuerUntrusted or PersonalCatalogState.NotSupported))
+        {
+            return _cache.Hidden;
+        }
+
+        return _public.Platform == PersonalAppRules.StorePlatform ? _public.Hidden : PublicRules.Empty.Hidden;
+    }
+
+    private static string PublicRulesFile => Path.Combine(AppPaths.DataDirectory, PublicRulesFileName);
+
+    /// <summary>Writes public-rules.json (atomically). Not written = asked again at the next start.</summary>
+    private static void SavePublicRules()
+    {
+        DiskAccessForTests?.Invoke("write");
+        lock (FileGate)
+        {
+            PublicRules rules;
+            lock (Gate)
+            {
+                rules = _public;
+            }
+
+            try
+            {
+                using var stream = new MemoryStream();
+                using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
+                {
+                    writer.WriteStartObject();
+                    writer.WriteNumber("version", CacheVersion);
+                    writer.WriteString("platform", rules.Platform);
+                    WriteTime(writer, "fetchedAt", rules.FetchedAt);
+                    WriteHidden(writer, rules.Hidden);
+                    writer.WriteEndObject();
+                }
+
+                WriteAtomically(PublicRulesFile, stream.ToArray());
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                Log.Warning($"The rules of the built-in apps could not be written: {exception.Message}");
+            }
+        }
+    }
+
+    /// <summary>public-rules.json; unreadable or of another version = none.</summary>
+    private static PublicRules ReadPublicRules()
+    {
+        DiskAccessForTests?.Invoke("read");
+        try
+        {
+            if (!File.Exists(PublicRulesFile))
+            {
+                return PublicRules.Empty;
+            }
+
+            using var document = JsonDocument.Parse(File.ReadAllBytes(PublicRulesFile));
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("version", out var version) || version.ValueKind != JsonValueKind.Number ||
+                version.GetInt32() != CacheVersion || StoreApi.ReadHidden(root) is not { } hidden)
+            {
+                return PublicRules.Empty;
+            }
+
+            return new PublicRules(StoreApi.StringOf(root, "platform") ?? "", StoreApi.ParseTime(StoreApi.StringOf(root, "fetchedAt")), hidden);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException or FormatException or InvalidOperationException)
+        {
+            Log.Warning($"The rules of the built-in apps are unreadable ({exception.Message}): none count");
+            return PublicRules.Empty;
+        }
+    }
+
+    private static void WriteTime(Utf8JsonWriter writer, string name, DateTimeOffset? time)
+    {
+        if (time is { } value)
+        {
+            writer.WriteString(name, value.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture));
+        }
+        else
+        {
+            writer.WriteNull(name);
+        }
+    }
+
+    private static void WriteHidden(Utf8JsonWriter writer, IReadOnlySet<string> hidden)
+    {
+        writer.WriteStartArray("hidden");
+        foreach (var id in hidden.Order(StringComparer.Ordinal))
+        {
+            writer.WriteStringValue(id);
+        }
+
+        writer.WriteEndArray();
     }
 }

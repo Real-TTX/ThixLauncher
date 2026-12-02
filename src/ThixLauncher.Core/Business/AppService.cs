@@ -39,15 +39,15 @@ public static class AppService
     public static event EventHandler? AppsChanged;
 
     /// <summary>
-    /// The apps shown: every built-in app, then the visible personal ones (granted, or installed – <see cref="CatalogService.IsVisible"/>;
-    /// those of the catalog first, then retained ones, each by id).
+    /// The apps shown: the built-in apps the store does not hide here (or that are installed – docs/PERSONAL-APPS.md §12), then the visible
+    /// personal ones (granted, or installed – <see cref="CatalogService.IsVisible"/>; those of the catalog first, then retained ones, each by id).
     /// </summary>
     public static IReadOnlyList<ThixApp> Apps
     {
         get
         {
             var known = CatalogService.KnownApps;
-            if (known.Count == 0)
+            if (known.Count == 0 && !CatalogService.HidesAny)
             {
                 return AppCatalog.Apps;
             }
@@ -58,7 +58,7 @@ public static class AppService
                 installed = InstalledIdsUnderGate();
             }
 
-            return [.. AppCatalog.Apps, .. known.Where(app => CatalogService.IsVisible(app, installed.Contains(app.Id)))];
+            return [.. AppCatalog.Apps.Concat(known).Where(app => CatalogService.IsVisible(app, installed.Contains(app.Id)))];
         }
     }
 
@@ -272,6 +272,12 @@ public static class AppService
         EnsureSupported();
 
         var installed = Detect(app);
+        if (installed is null && CatalogService.IsHidden(app))
+        {
+            // a built-in app the store does not offer here (§12): one that is installed keeps its updates
+            throw new BusinessException($"{app.Name} wird auf diesem System gerade nicht angeboten.");
+        }
+
         // A personal app: only while it is granted, and always a fresh answer of the store with the short-lived address (never the one of a refresh).
         var latest = app.IsPersonal
             ? await FreshPersonalReleaseAsync(app, installed, cancellationToken)

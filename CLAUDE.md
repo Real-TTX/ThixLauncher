@@ -12,7 +12,10 @@ With **MatCloud** (`../MatCloud`, the cloud of the Thix apps) the launcher signs
 hands its sign-in to every app it installs (`CloudService`, contract `POST /api/v1/devices/handoff` + `CloudHandoff`); the cloud never holds up
 an installation. Signed in, it also shows the **personal apps** the store on thixapps.de (MatCMS plugin `thix-store`) grants to that
 account – only in the launcher, never on the website (`CatalogService`, `StoreApi`, `ReleaseSignature`; the binding interfaces of
-MatCloud, store and launcher: **docs/PERSONAL-APPS.md**). UI language German; code, comments and identifiers English. The sister projects are the reference: ThixClip
+MatCloud, store and launcher: **docs/PERSONAL-APPS.md**). The store also rules the **built-in** apps (§12 there): per app who sees it
+(Öffentlich | Alle Angemeldeten | Nur freigegeben | Ausgeblendet), grants per account and the systems it is offered on – the launcher asks
+`GET /thix-store/api/v1/public` without sign-in (no ticket) and reads `hidden` of the account's catalog signed in; a hidden app is not
+offered, an installed one stays (`CatalogService.IsHidden`, `public-rules.json`). UI language German; code, comments and identifiers English. The sister projects are the reference: ThixClip
 (`../ThixClip`, structure, setup, update) and MatDesign (`../MatDesign`, MatDesktop and the rules DESK, TRAY, SETUP).
 
 Stack: **.NET 10**, C#, **Avalonia 11.3** with **MatDesktop 0.2.0** (copied from MatDesign). No database: the state of the
@@ -56,7 +59,7 @@ apps is read from the system and GitHub; settings are `settings.json`.
   every compiled-in key (its id is its thumbprint, x and y 32 bytes each).
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (installed Edge, headless) into
   `branding/png` and `src/ThixLauncher/Assets`.
-- **MatCloud contract** (`src/ThixLauncher.Core/MatCloud/`: routes, DTOs, `MatCloudClient`, `CloudHandoff`, `Store/` – contract 1.14.0) is a COPY from MatCloud
+- **MatCloud contract** (`src/ThixLauncher.Core/MatCloud/`: routes, DTOs, `MatCloudClient`, `CloudHandoff`, `Store/` – contract 1.16.0) is a COPY from MatCloud
   (`src/MatCloud.Contract`): never edit it here. Copy it again with `node ../MatCloud/tools/contract-copy.js src/ThixLauncher.Core`;
   `UiTests.The_copy_of_the_MatCloud_contract_is_unchanged` holds the files to `matcloud.version`.
 - **MatDesktop** (`src/ThixLauncher/MatDesktop/`) is a COPY from MatDesign (branch `feature/desktop-and-services`,
@@ -68,7 +71,7 @@ apps is read from the system and GitHub; settings are `settings.json`.
 
 ```
 src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrastructure, platforms
-  MatCloud/             COPY of MatCloud's contract (never edited here, 1.14.0): CloudContract, CloudApps, the sign-in DTOs, DeviceHandoff*, MatCloudClient,
+  MatCloud/             COPY of MatCloud's contract (never edited here, 1.16.0): CloudContract, CloudApps, the sign-in DTOs, DeviceHandoff*, MatCloudClient,
                         CloudHandoff (the hand-over file per app in %LOCALAPPDATA%ThixMatCloudhandoff), Store/ (StoreContract, StoreTicket,
                         RequestStoreTicketAsync: the ticket of MatCloud for the store)
   Models/               ThixApp (catalog entry: feed kind, package patterns, Windows uninstall key or MSI upgrade code, mac bundle,
@@ -113,7 +116,10 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
                         IssuerUntrusted | Unavailable + the sentence of Einstellungen › Cloud), AccessOf / IsVisible (the table of §7.5),
                         RefreshAsync (worker, single flight, automatic at most every 5 min, never throws), MarkNoLongerGranted (the store
                         said app_not_available), ForgetUninstalled (after each detection), LoadCacheAsync (at start); it never calls
-                        AppService); AppService merges: Apps = AppCatalog.Apps + the visible KnownApps, Find (also hidden known ones),
+                        AppService); IsHidden / HidesAny (the built-in apps the store does not offer here, §12: "hidden" of the account's
+                        catalog while signed in as the cache's account, else GET /public – asked when not signed in or the catalog did not
+                        come –, kept in personal-apps.json and public-rules.json); AppService merges: Apps = AppCatalog.Apps + KnownApps
+                        filtered by IsVisible (installed always; a built-in one unless hidden – its first install is refused), Find (also hidden known ones),
                         AppsChanged (the list or an app in it changed); a personal app is asked at the store only while Granted (never
                         "Update verfügbar" otherwise), installed only Granted and always with a fresh "/release" (download: true) right
                         before the download – StoreApi.DownloadAsync, once more after a 403/404 –; removing and starting work always

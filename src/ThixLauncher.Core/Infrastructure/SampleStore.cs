@@ -84,6 +84,7 @@ internal sealed partial class SampleStore : HttpMessageHandler
     private readonly object _gate = new();
     private int _issuerCalls;
     private int _catalogCalls;
+    private int _publicCalls;
     private int _releaseCalls;
     private int _downloads;
 
@@ -163,6 +164,26 @@ internal sealed partial class SampleStore : HttpMessageHandler
     /// <summary>The next requests with a ticket answer 401 ticket_expired (a ticket the store does not take).</summary>
     public int RefuseNextTickets { get; set; }
 
+    /// <summary>The built-in apps hidden from a launcher without sign-in (GET /public, §12).</summary>
+    public HashSet<string> PublicHidden { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The built-in apps hidden from the signed-in account ("hidden" of its catalog, §12).</summary>
+    public HashSet<string> AccountHidden { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The catalog and GET /public answer without "hidden" (a store before §12).</summary>
+    public bool OmitHidden { get; set; }
+
+    /// <summary>"hidden" comes as a string instead of a list (an answer of the wrong form).</summary>
+    public bool HiddenNotAList { get; set; }
+
+    /// <summary>GET /public answers 404 without a body (a store before §12, or the plugin off).</summary>
+    public bool NoPublicRoute { get; set; }
+
+    /// <summary>The platform of every GET /public, in order.</summary>
+    public List<string> PublicPlatforms { get; } = [];
+
+    public int PublicCalls => Volatile.Read(ref _publicCalls);
+
     public int IssuerCalls => Volatile.Read(ref _issuerCalls);
 
     public int CatalogCalls => Volatile.Read(ref _catalogCalls);
@@ -241,6 +262,13 @@ internal sealed partial class SampleStore : HttpMessageHandler
                 {
                     TicketsSeen.Add(seen);
                 }
+            }
+
+            if (path == StoreApi.PublicPath && request.Method == HttpMethod.Get)
+            {
+                // the rules of the built-in apps need no set-up of the personal apps
+                Interlocked.Increment(ref _publicCalls);
+                return NoPublicRoute ? new HttpResponseMessage(HttpStatusCode.NotFound) : PublicRules(request.RequestUri!);
             }
 
             if (NotConfigured)
@@ -335,7 +363,53 @@ internal sealed partial class SampleStore : HttpMessageHandler
             }
 
             writer.WriteEndArray();
+            WriteHidden(writer, AccountHidden);
         });
+    }
+
+    /// <summary>GET /public?platform=… (no ticket, §12): the built-in apps hidden from a launcher without sign-in.</summary>
+    private HttpResponseMessage PublicRules(Uri uri)
+    {
+        var platform = uri.Query.StartsWith("?platform=", StringComparison.Ordinal) ? Uri.UnescapeDataString(uri.Query["?platform=".Length..]) : null;
+        if (platform is null)
+        {
+            return Error(HttpStatusCode.BadRequest, "bad_request", "Die Anfrage ist ungültig.");
+        }
+
+        PublicPlatforms.Add(platform);
+        if (UnknownPlatform || platform is not ("win-x64" or "osx-arm64" or "osx-x64"))
+        {
+            return Error(HttpStatusCode.BadRequest, "bad_platform", "Dieses System kennt der Store nicht.");
+        }
+
+        return Json(HttpStatusCode.OK, writer =>
+        {
+            writer.WriteString("generatedAt", DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture));
+            WriteHidden(writer, PublicHidden);
+        });
+    }
+
+    /// <summary>"hidden" as the store writes it – or not at all (<see cref="OmitHidden"/>, a store before §12), or as a string (<see cref="HiddenNotAList"/>).</summary>
+    private void WriteHidden(Utf8JsonWriter writer, HashSet<string> hidden)
+    {
+        if (OmitHidden)
+        {
+            return;
+        }
+
+        if (HiddenNotAList)
+        {
+            writer.WriteString("hidden", string.Join(",", hidden));
+            return;
+        }
+
+        writer.WriteStartArray("hidden");
+        foreach (var id in hidden.Order(StringComparer.Ordinal))
+        {
+            writer.WriteStringValue(id);
+        }
+
+        writer.WriteEndArray();
     }
 
     private static void WriteApp(Utf8JsonWriter writer, SampleStoreApp app, Dictionary<string, string> knownLogos)

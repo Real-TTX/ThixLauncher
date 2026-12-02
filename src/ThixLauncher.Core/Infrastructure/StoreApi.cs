@@ -52,6 +52,10 @@ internal static partial class StoreApi
     public const string IssuersPath = "/thix-store/api/v1/issuers";
     public const string CatalogPath = "/thix-store/api/v1/catalog";
     public const string ReleasePath = "/thix-store/api/v1/release";
+    public const string PublicPath = "/thix-store/api/v1/public";
+
+    /// <summary>The most ids "hidden" may name (more are left out).</summary>
+    public const int MaxHidden = 500;
 
     /// <summary>A catalog larger than this is no catalog (100 apps with a logo of 48 KB each fit easily).</summary>
     public const int MaxCatalogBytes = 8 * 1024 * 1024;
@@ -129,6 +133,51 @@ internal static partial class StoreApi
             .Select(item => item.GetString()!)
             .Where(IsSha256)
             .ToHashSet(StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// The built-in apps the store does not want offered on <paramref name="platform"/> to a launcher WITHOUT sign-in (docs/PERSONAL-APPS.md
+    /// §12): a GET without ticket – nothing personal in it. Throws <see cref="StoreAnswerException"/> (also for an answer of the wrong form).
+    /// </summary>
+    public static async Task<IReadOnlySet<string>> PublicHiddenAsync(string platform, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, BaseUrl + PublicPath + "?platform=" + Uri.EscapeDataString(platform));
+        using var document = await SendAsync(request, MaxSmallAnswerBytes, cancellationToken);
+        return document.RootElement.ValueKind == JsonValueKind.Object && ReadHidden(document.RootElement) is { } hidden ? hidden : throw Invalid();
+    }
+
+    /// <summary>
+    /// "hidden" of an answer (§12): the ids of the built-in apps not to offer – each of the form of an id, at most <see cref="MaxHidden"/>, other
+    /// strings left out. Without the field (a store before §12) nothing is hidden; a field that is not a list of strings is null (the answer
+    /// has the wrong form).
+    /// </summary>
+    internal static IReadOnlySet<string>? ReadHidden(JsonElement root)
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        if (!root.TryGetProperty("hidden", out var list))
+        {
+            return ids;
+        }
+
+        if (list.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        foreach (var item in list.EnumerateArray().Take(MaxHidden))
+        {
+            if (item.ValueKind != JsonValueKind.String)
+            {
+                return null;
+            }
+
+            if (item.GetString() is { } id && HiddenIdPattern().IsMatch(id))
+            {
+                ids.Add(id);
+            }
+        }
+
+        return ids;
     }
 
     /// <summary>
@@ -608,6 +657,9 @@ internal static partial class StoreApi
 
     [GeneratedRegex("^[0-9a-f]{64}$", RegexOptions.CultureInvariant)]
     private static partial Regex Sha256Pattern();
+
+    [GeneratedRegex("^[a-z0-9]{2,32}$", RegexOptions.CultureInvariant)]
+    private static partial Regex HiddenIdPattern();
 
     [GeneratedRegex(@"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,7})?)?(Z|[+-]\d{2}:\d{2})$", RegexOptions.CultureInvariant)]
     private static partial Regex TimeZonePattern();
