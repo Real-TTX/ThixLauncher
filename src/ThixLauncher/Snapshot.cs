@@ -114,6 +114,7 @@ internal static class Snapshot
     public static SnapshotReport Render(string folder)
     {
         Directory.CreateDirectory(folder);
+        _step = "before the first picture";
         var report = new SnapshotReport();
         var previousTheme = Application.Current!.RequestedThemeVariant;
         var system = new SampleAppSystem();
@@ -469,11 +470,26 @@ internal static class Snapshot
         }
     }
 
-    /// <summary>Waits for work of the business layer while the dispatcher runs (its continuations may need the UI thread).</summary>
-    private static void Wait(Task task)
+    /// <summary>The longest a step of the business layer may take in a snapshot (the slowest CI runner needs a few seconds).</summary>
+    private static readonly TimeSpan WaitLimit = TimeSpan.FromSeconds(60);
+
+    /// <summary>Where the snapshot is: the last picture saved (named when a step does not end).</summary>
+    private static string _step = "before the first picture";
+
+    /// <summary>
+    /// Waits for work of the business layer while the dispatcher runs (its continuations may need the UI thread) – at most
+    /// <see cref="WaitLimit"/>: a step that never ends fails with its line instead of holding the run until CI stops it unnamed.
+    /// </summary>
+    private static void Wait(Task task, [System.Runtime.CompilerServices.CallerLineNumber] int line = 0)
     {
+        var until = DateTime.UtcNow + WaitLimit;
         while (!task.IsCompleted)
         {
+            if (DateTime.UtcNow > until)
+            {
+                throw new TimeoutException($"The snapshot waited {WaitLimit.TotalSeconds:0} s at Snapshot.cs line {line} ({_step}).");
+            }
+
             Dispatcher.UIThread.RunJobs();
             Thread.Sleep(10);
         }
@@ -533,6 +549,7 @@ internal static class Snapshot
         var frame = topLevel.CaptureRenderedFrame() ?? throw new InvalidOperationException($"{name}: no frame was rendered");
         frame.Save(Path.Combine(folder, name));
         report.Written.Add(name);
+        _step = $"after {name}";
     }
 
     /// <summary>Pins clock, version and computer name, and puts GitHub, the computer, policies and autostart in memory.</summary>
