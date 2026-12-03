@@ -80,6 +80,10 @@
               <Button x:Name="ProjectButton" Click="OnProjectClick">
                 <controls:IconLabel Icon="external" Text="Projekt auf GitHub" />
               </Button>
+              <!-- The link to the app's page on thixapps.de (ShareFlyout) -->
+              <Button x:Name="ShareButton" Click="OnShareClick" ToolTip.Tip="Den Link zur Seite der App auf thixapps.de kopieren oder öffnen">
+                <controls:IconLabel Icon="link" Text="Teilen" />
+              </Button>
               <Button x:Name="BackButton" Click="OnBackClick">
                 <controls:IconLabel Icon="back" Text="Zurück" />
               </Button>

@@ -250,6 +250,9 @@ public sealed class AppCard : Decorator
     /// <summary>A small tile marks a favourite with a small star at the logo's corner (no button: the right click changes it).</summary>
     public bool HasFavoriteMark => View == AppsView.SmallTiles && _favoriteMark.IsVisible;
 
+    /// <summary>The flyout of the last "Teilen …" of the right-click menu (tests).</summary>
+    internal ShareFlyout? Share { get; private set; }
+
     /// <summary>The name of the card (a small tile cuts a long one; its tool tip says the whole).</summary>
     public TextBlock NameText => _name;
 
@@ -798,6 +801,19 @@ public sealed class AppCard : Decorator
         {
             var isFavorite = IsFavorite;
             items.Add(MenuItemOf(AppActions.FavoriteTip(isFavorite), "star", true, () => FavoriteRequested?.Invoke(this, !isFavorite)));
+        }
+
+        if (StoreService.WebPageUrl(App) is not null)
+        {
+            items.Add(MenuItemOf("Teilen …", "link", true, () =>
+            {
+                Share = new ShareFlyout(App);
+                Share.ShowAt(this);
+            }));
+        }
+
+        if (status.IsInstalled)
+        {
             items.Add(new Separator());
             items.Add(MenuItemOf("Deinstallieren", "trash", AppActions.CanUninstall(status), () => ActionRequested?.Invoke(this, AppAction.Uninstall)));
         }

@@ -185,6 +185,7 @@ public partial class StorePage : UserControl
         HeroLogo.AppId = app.Id;
         HeroLogo.FallbackIcon = app.Icon;
         HeroMore.IsVisible = !app.IsPersonal;
+        HeroShare.IsVisible = StoreService.WebPageUrl(app) is not null;
         HeroName.Text = app.Name;
         HeroFeatures.Show(app);
         HeroTagline.Text = app.Tagline;
@@ -332,6 +333,18 @@ public partial class StorePage : UserControl
     }
 
     private void OnHeroMoreClick(object? sender, RoutedEventArgs e) => OpenHeroDetails();
+
+    /// <summary>The flyout of the last "Teilen" of the big app (tests).</summary>
+    internal ShareFlyout? Share { get; private set; }
+
+    private void OnHeroShareClick(object? sender, RoutedEventArgs e)
+    {
+        if (_heroApp is { } app && StoreService.WebPageUrl(app) is not null)
+        {
+            Share = new ShareFlyout(app);
+            Share.ShowAt(HeroShare);
+        }
+    }
 
     private void OnPreviousClick(object? sender, RoutedEventArgs e) => MoveHero(-1);
 

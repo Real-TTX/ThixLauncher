@@ -83,6 +83,11 @@
                   <Button x:Name="HeroMore" Click="OnHeroMoreClick">
                     <controls:IconLabel Icon="info" Text="Mehr erfahren" />
                   </Button>
+                  <!-- Icon only: three labelled buttons do not fit beside a long main action ("Bitte warten …") -->
+                  <Button x:Name="HeroShare" Click="OnHeroShareClick" Padding="0" Width="{DynamicResource Mat.ControlHeight}"
+                          AutomationProperties.Name="Teilen" ToolTip.Tip="Teilen: den Link zur Seite der App auf thixapps.de kopieren oder öffnen">
+                    <mat:MatIcon Icon="link" Size="16" />
+                  </Button>
                 </StackPanel>
               </Grid>
             </Grid>

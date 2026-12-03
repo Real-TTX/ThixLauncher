@@ -510,8 +510,8 @@ public sealed class UiTests
             var clip = window.Apps.Cards.Single(card => card.App.Id == "thixclip");
             var fred = window.Apps.Cards.Single(card => card.App.Id == "thixfred");
             Assert.NotNull(clip.ContextMenu);
-            Assert.Equal(["Starten", "Aktualisieren", "Details", "Zu Favoriten hinzufügen", "-", "Deinstallieren"], clip.MenuTexts());
-            Assert.Equal(["Starten", "Details", "Zu Favoriten hinzufügen", "-", "Deinstallieren"], fred.MenuTexts());
+            Assert.Equal(["Starten", "Aktualisieren", "Details", "Zu Favoriten hinzufügen", "Teilen …", "-", "Deinstallieren"], clip.MenuTexts());
+            Assert.Equal(["Starten", "Details", "Zu Favoriten hinzufügen", "Teilen …", "-", "Deinstallieren"], fred.MenuTexts());
         }
 
         // the store's cards have none: their buttons say it all
@@ -568,6 +568,68 @@ public sealed class UiTests
     }
 
     [AvaloniaFact]
+    public async Task Teilen_on_the_app_page_the_store_and_the_right_click_gives_the_link_to_copy_or_open_but_not_for_a_hidden_page()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.Add(AppCatalog.Find("thixfred")!, "0.1.1-20261117");
+        await AppService.RefreshAsync();
+        var opened = new List<string>();
+        Ui.OpenExternalForTests = opened.Add;
+        try
+        {
+            var window = Open();
+
+            // the app's page: the flyout with the link, checked on the website; copied, then opened in the browser
+            window.ShowDetails("thixclip");
+            Settle(window);
+            Assert.True(window.Detail.ShareButton.IsVisible);
+            window.Detail.ShareButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Settle(window);
+            var share = window.Detail.Share!;
+            Assert.True(share.IsOpen);
+            Assert.Equal("https://thixapps.de/apps/clip", share.Url);
+            await WaitUntil(window, () => share.State == Core.Business.WebPageState.Public);
+            Assert.True(share.CanShare);
+            Assert.Contains("jeder kann sie öffnen", share.HintText);
+            await share.CopyAsync();
+            Assert.Equal("https://thixapps.de/apps/clip", await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(window.Clipboard!));
+            Assert.Equal("Kopiert", share.CopyText);
+            share.OpenButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Settle(window);
+            Assert.Equal(["https://thixapps.de/apps/clip"], opened);
+            Assert.False(share.IsOpen);
+
+            // the store's big app has it too
+            window.ShowStore();
+            window.Store.ShowHero("thixnote");
+            Settle(window);
+            Assert.True(window.Store.HeroShare.IsVisible);
+            window.Store.HeroShare.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Settle(window);
+            Assert.Equal("https://thixapps.de/apps/note", window.Store.Share!.Url);
+            window.Store.Share.Hide();
+
+            // the right click in the library; a page the store hides from visitors is not offered (a link would end in "not found")
+            data.Store.PublicHidden.Add("thixfred");
+            window.ShowApps();
+            Settle(window);
+            var fred = window.Apps.Cards.Single(card => card.App.Id == "thixfred");
+            fred.ClickMenuItem("Teilen …");
+            Settle(window);
+            await WaitUntil(window, () => fred.Share?.State == Core.Business.WebPageState.NotPublic);
+            Assert.False(fred.Share!.CanShare);
+            Assert.Contains("keine öffentliche Seite", fred.Share.HintText);
+            fred.Share.Hide();
+            window.Close();
+        }
+        finally
+        {
+            Ui.OpenExternalForTests = null;
+        }
+    }
+
+    [AvaloniaFact]
     public async Task The_context_key_and_a_right_click_beside_the_icon_open_the_menu_of_that_app_filled_as_it_stands_now()
     {
         using var data = new TestData();
@@ -586,7 +648,7 @@ public sealed class UiTests
         Settle(window);
         Assert.True(fred.ContextMenu!.IsOpen);
         var texts = ((IEnumerable<Control>)fred.ContextMenu.ItemsSource!).OfType<MenuItem>().Select(menuItem => (string)menuItem.Header!).ToList();
-        Assert.Equal(["Starten", "Details", "Zu Favoriten hinzufügen", "Deinstallieren"], texts);
+        Assert.Equal(["Starten", "Details", "Zu Favoriten hinzufügen", "Teilen …", "Deinstallieren"], texts);
         fred.ContextMenu.Close();
         Settle(window);
 

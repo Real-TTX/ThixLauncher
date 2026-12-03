@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using ThixLauncher.Core.Business;
 using ThixLauncher.Core.Models;
 
 namespace ThixLauncher.Core.Infrastructure;
@@ -85,6 +86,7 @@ internal sealed partial class SampleStore : HttpMessageHandler
     private int _issuerCalls;
     private int _catalogCalls;
     private int _publicCalls;
+    private int _webPageCalls;
     private int _releaseCalls;
     private int _downloads;
 
@@ -184,6 +186,9 @@ internal sealed partial class SampleStore : HttpMessageHandler
 
     public int PublicCalls => Volatile.Read(ref _publicCalls);
 
+    /// <summary>How often a page of the website (/apps/&lt;short name&gt;) was asked for.</summary>
+    public int WebPageCalls => Volatile.Read(ref _webPageCalls);
+
     public int IssuerCalls => Volatile.Read(ref _issuerCalls);
 
     public int CatalogCalls => Volatile.Read(ref _catalogCalls);
@@ -269,6 +274,18 @@ internal sealed partial class SampleStore : HttpMessageHandler
                 // the rules of the built-in apps need no set-up of the personal apps
                 Interlocked.Increment(ref _publicCalls);
                 return NoPublicRoute ? new HttpResponseMessage(HttpStatusCode.NotFound) : PublicRules(request.RequestUri!);
+            }
+
+            if (path.StartsWith("/apps/", StringComparison.Ordinal) && request.Method == HttpMethod.Get)
+            {
+                // the website: an app's page is there for everybody unless the store hides the app from visitors (like GET /public)
+                Interlocked.Increment(ref _webPageCalls);
+                var shortName = Uri.UnescapeDataString(path["/apps/".Length..]);
+                var app = AppCatalog.Apps.FirstOrDefault(app => app.ShortName == shortName);
+                return new HttpResponseMessage(app is not null && !PublicHidden.Contains(app.Id) ? HttpStatusCode.OK : HttpStatusCode.NotFound)
+                {
+                    Content = new StringContent("<!DOCTYPE html><title>ThixApps</title>"),
+                };
             }
 
             if (NotConfigured)
