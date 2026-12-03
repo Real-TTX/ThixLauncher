@@ -120,8 +120,9 @@ public static class AppCatalog
             Name = "ThixCleaner",
             Tagline = "Computer reinigen und pflegen",
             Description = "Aufräumen ohne Risiko: Die Zustandsprüfung zeigt mit einem Klick, was sich lohnt – temporäre Dateien, Browser-Caches, " +
-                          "Cookies (mit Ausnahmen) und Verlauf, die Registry unter Windows bzw. App-Reste unter macOS. Dazu Autostart, Programme " +
-                          "deinstallieren, Software-Updates, Speicher-Analyse und Duplikate. Alles wird vorher gesichert und protokolliert und lässt " +
+                          "Cookies (mit Ausnahmen) und Verlauf, die Registry unter Windows bzw. App-Reste unter macOS. Dazu Autostart, Tweaks (geprüfte " +
+                          "versteckte Einstellungen von Windows und macOS), Programme deinstallieren, Software-Updates, Speicher-Analyse und " +
+                          "Duplikate. Alles wird vorher gesichert und protokolliert und lässt " +
                           "sich mit einem Klick rückgängig machen; mit der MatCloud sind Profile, Ausnahmen und Cookie-Listen auf allen Computern gleich.",
             Icon = "broom",
             Repository = "Real-TTX/ThixCleaner",
@@ -139,6 +140,7 @@ public static class AppCatalog
                 new AppScreenshot("main-clean-light.png", "Reinigung mit Analyse vorher"),
                 new AppScreenshot("main-run-light.png", "Jede Reinigung im Verlauf – mit Rückgängig"),
                 new AppScreenshot("main-startup-light.png", "Autostart im Griff"),
+                new AppScreenshot("main-tweaks-light.png", "Tweaks – geprüft und mit einem Klick zurück"),
             ],
         },
         new ThixApp
