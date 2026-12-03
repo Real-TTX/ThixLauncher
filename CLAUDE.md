@@ -29,7 +29,9 @@ apps is read from the system and GitHub; settings are `settings.json`.
   sign-in, hand-over, unreachable, removed device, the store ticket) and **the store of thixapps.de in memory** (`SampleStore`: issuers,
   catalog, releases signed with its release key, the downloads; `PersonalAppsTests`, `PersonalCatalogValidationTests`,
   `ReleaseSignatureTests`), settings and policies,
-  the self update, and the **UI rendered headless** (`UiTests`; `THIXLAUNCHER_SCREENSHOTS=<folder>` keeps the pictures).
+  the self update, and the **UI rendered headless** (`UiTests`; `THIXLAUNCHER_SCREENSHOTS=<folder>` keeps the pictures; the
+  pictures are one test per theme – `Pictures_of_every_window(theme)`, `Snapshot.Render(folder, onlyTheme)` – because CI stops a single
+  test after 4 minutes and the macOS runner draws slowly; a step of the snapshot that never ends fails after 60 s with its line).
   Tests never touch the network, the real apps, registry values, the Keychain, the real hand-over folder, a browser or LaunchAgents (`TestData`,
   `Ui.OpenExternalForTests`; `TestData` trusts `SampleStore.ReleaseKeys` through `ReleaseSignature.KeysForTests`) – also not between and
   after tests: `TestRun` (module initializer) points every seam at a run folder, a computer in memory and no network, and `TestData.Dispose`

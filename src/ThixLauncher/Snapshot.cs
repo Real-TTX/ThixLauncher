@@ -107,11 +107,17 @@ internal static class Snapshot
         return exitCode;
     }
 
+    /// <summary>The files of one theme's pass (<see cref="Render"/> with <c>onlyTheme</c>): its pictures, and the tray icons with the light one.</summary>
+    public static IReadOnlyList<string> FileNamesOf(string theme) =>
+        FileNames.Where(name => name.EndsWith($"-{theme}.png", StringComparison.Ordinal) || (theme == "light" && name.StartsWith("tray-icon-", StringComparison.Ordinal))).ToList();
+
     /// <summary>
     /// Draws every picture into <paramref name="folder"/> (Avalonia must run headless, the data folder must be a fresh one:
-    /// the command and the UI tests take care of both). Existing files of the same names are replaced.
+    /// the command and the UI tests take care of both). Existing files of the same names are replaced. With
+    /// <paramref name="onlyTheme"/> only that theme's pictures (the tray icons with "light"): the UI tests draw one theme per test,
+    /// so each stays well inside CI's limit for a single test on the slowest runner.
     /// </summary>
-    public static SnapshotReport Render(string folder)
+    public static SnapshotReport Render(string folder, string? onlyTheme = null)
     {
         Directory.CreateDirectory(folder);
         _step = "before the first picture";
@@ -120,18 +126,20 @@ internal static class Snapshot
         var system = new SampleAppSystem();
         using (Isolate(system, folder))
         {
-            foreach (var theme in Themes)
+            foreach (var theme in Themes.Where(theme => onlyTheme is null || theme == onlyTheme))
             {
                 Application.Current.RequestedThemeVariant = theme == "dark" ? ThemeVariant.Dark : ThemeVariant.Light;
                 ResetSample(system);
                 RenderSetup(folder, theme, report);
-                RenderMainWindow(folder, theme, report);
-                RenderSmallTiles(folder, theme, report, system);
-                ResetSample(system);
+                RenderMainWindow(folder, theme, report, system);
+                ResetSample(system); // the small tiles installed more apps
                 RenderToast(folder, theme, report);
             }
 
-            RenderTrayIcons(folder, report);
+            if (onlyTheme is null or "light")
+            {
+                RenderTrayIcons(folder, report);
+            }
         }
 
         Application.Current.RequestedThemeVariant = previousTheme;
@@ -157,37 +165,37 @@ internal static class Snapshot
     }
 
     /// <summary>
-    /// The library as small tiles (<c>main-apps-small</c>): the view is made for many apps, so for this picture ten more are installed in
-    /// their newest version (only ThixClip's update waits: its dot), ThixClip chosen and a favourite (its star); then <c>main-apps-small-hover</c>
-    /// with the pointer on ThixFred's logo (the play mark). The caller resets the sample afterwards.
+    /// The library as small tiles (<c>main-apps-small</c>), last in the main window's pass: the view is made for many apps, so for
+    /// this picture ten more are installed in their newest version (only ThixClip's update waits: its dot), ThixClip chosen and a
+    /// favourite (its star); then <c>main-apps-small-hover</c> with the pointer on ThixFred's logo (the play mark). The caller resets
+    /// the sample afterwards.
     /// </summary>
-    private static void RenderSmallTiles(string folder, string theme, SnapshotReport report, SampleAppSystem system)
+    private static void RenderSmallTiles(MainWindow window, string folder, string theme, SnapshotReport report, SampleAppSystem system)
     {
         string[] more = ["thixnote", "thixcalendar", "thixsync", "thixpdf", "thixshot", "thixtunnel", "thixcleaner", "thixgate", "thixscribe", "thixdock"];
         foreach (var id in more)
         {
             var latest = AppService.Get(id).Latest?.Version.Text ?? "1.0.0-20261116";
-            system.Add(AppCatalog.Find(id)!, latest);
+            lock (system.Installed)
+            {
+                system.Add(AppCatalog.Find(id)!, latest);
+            }
         }
 
         Wait(AppService.RefreshAsync());
-        var window = new MainWindow();
-        window.ShowWindow();
-        window.Width = 1180;
-        window.Height = 760;
-        Settle(window, waitLonger: true);
+        window.ShowApps(AppFilter.Installed, "thixclip");
         window.Apps.ShowView(AppsView.SmallTiles, remember: false);
         window.Apps.Select("thixclip");
+        window.FocusManager?.ClearFocus(); // the earlier pictures of this window left the keyboard's focus ring on a card
         Settle(window, waitLonger: true);
         Save(window, folder, $"main-apps-small-{theme}.png", report);
 
         var fred = window.Apps.Cards.Single(card => card.App.Id == "thixfred");
         PointAt(window, fred.PictureArea);
+        ToolTip.SetIsOpen(fred.PictureArea, false); // the play mark shows the hover, not the tool tip over the next names
+        Settle(window);
         Save(window, folder, $"main-apps-small-hover-{theme}.png", report);
         window.MouseMove(new Point(window.Width - 200, 30));
-        window.Apps.ShowView(AppsView.Tiles, remember: false);
-        Settle(window);
-        window.Close();
     }
 
     /// <summary>
@@ -268,7 +276,7 @@ internal static class Snapshot
         window.Close();
     }
 
-    private static void RenderMainWindow(string folder, string theme, SnapshotReport report)
+    private static void RenderMainWindow(string folder, string theme, SnapshotReport report, SampleAppSystem system)
     {
         var window = new MainWindow();
         window.ShowWindow();
@@ -442,6 +450,7 @@ internal static class Snapshot
         dialog.Close();
         Settle(window);
 
+        RenderSmallTiles(window, folder, theme, report, system);
         window.IsExiting = true;
         window.Close();
     }

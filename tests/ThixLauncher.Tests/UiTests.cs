@@ -1161,19 +1161,23 @@ public sealed class UiTests
         window.Close();
     }
 
-    [AvaloniaFact]
-    public void Pictures_of_every_window_in_light_and_dark()
+    /// <summary>One theme per test: each pass stays well inside CI's limit for a single test (4 minutes) on the slowest runner.</summary>
+    [AvaloniaTheory]
+    [InlineData("light")]
+    [InlineData("dark")]
+    public void Pictures_of_every_window(string theme)
     {
         var folder = ShotFolder ?? Path.Combine(Path.GetTempPath(), "thixlauncher-shots", Guid.NewGuid().ToString("N"));
         using var data = new TestData();
-        var report = Snapshot.Render(folder);
+        var report = Snapshot.Render(folder, onlyTheme: theme);
 
         foreach (var file in report.Written)
         {
             Assert.True(new FileInfo(Path.Combine(folder, file)).Length > 1000, file);
         }
 
-        Assert.Equal(Snapshot.FileNames.Count, report.Written.Count + report.Skipped.Count);
+        Assert.Equal(Snapshot.FileNamesOf(theme).Order(), report.Written.Concat(report.Skipped.Select(skipped => skipped.File)).Order());
+        Assert.Equal(Snapshot.FileNames.Count, Snapshot.FileNamesOf("light").Count + Snapshot.FileNamesOf("dark").Count);
         if (ShotFolder is null)
         {
             Directory.Delete(folder, recursive: true);
