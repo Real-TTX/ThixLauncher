@@ -610,11 +610,32 @@ public sealed class UiTests
             Assert.Equal("https://thixapps.de/apps/note", window.Store.Share!.Url);
             window.Store.Share.Hide();
 
+            // every store tile has the round link chip beside Info (first in the Tab order of its buttons); a library tile has none
+            var noteTile = window.Store.Cards.Single(card => card.App.Id == "thixnote");
+            Assert.True(noteTile.HasShareButton);
+            Assert.Equal("Teilen: ThixNote", Avalonia.Automation.AutomationProperties.GetName(noteTile.ShareButton));
+            Assert.All(window.Store.Cards, card => Assert.True(card.HasShareButton));
+            Assert.True(window.Store.Select("thixfred")); // ThixNote's tile not chosen: the chip's click chooses it, so its chips stay
+            Settle(window);
+            noteTile.ShareButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Settle(window);
+            Assert.True(noteTile.Share!.IsOpen);
+            Assert.True(noteTile.FindAncestorOfType<ListBoxItem>()!.IsSelected);
+            Assert.True(noteTile.ShareButton.IsEffectivelyVisible);
+            Assert.Equal("https://thixapps.de/apps/note", noteTile.Share.Url);
+            noteTile.Share.Hide();
+            Assert.True(window.Store.Select("thixnote"));
+            Settle(window);
+            var noteItem = noteTile.FindAncestorOfType<ListBoxItem>()!;
+            Assert.True(noteTile.MoveFocus(noteItem, noteItem, back: false));
+            Assert.True(noteTile.ShareButton.IsFocused);
+
             // the right click in the library; a page the store hides from visitors is not offered (a link would end in "not found")
             data.Store.PublicHidden.Add("thixfred");
             window.ShowApps();
             Settle(window);
             var fred = window.Apps.Cards.Single(card => card.App.Id == "thixfred");
+            Assert.False(fred.HasShareButton); // the library's tiles share through the right click
             fred.ClickMenuItem("Teilen …");
             Settle(window);
             await WaitUntil(window, () => fred.Share?.State == Core.Business.WebPageState.NotPublic);
@@ -837,7 +858,7 @@ public sealed class UiTests
     }
 
     [AvaloniaFact]
-    public async Task Tab_reaches_Info_and_the_star_of_the_chosen_tile_in_the_library_and_the_store()
+    public async Task Tab_reaches_the_buttons_of_the_chosen_tile_in_the_library_and_the_store()
     {
         using var data = new TestData();
         data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
@@ -878,13 +899,16 @@ public sealed class UiTests
         Settle(window);
         Assert.Equal("thixfred", Assert.IsType<AppDetailPage>(window.PageHost.Content).AppId);
 
-        // the store: an app not installed has Info and its install button, no star; an installed one Info and the star
+        // the store: an app not installed has Teilen, Info and its install button, no star; an installed one Teilen, Info and the star
         window.ShowStore();
         Settle(window);
         var note = window.Store.Cards.Single(card => card.App.Id == "thixnote");
         Assert.True(window.Store.Select("thixnote"));
         window.Store.FocusList();
         Settle(window);
+        window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+        Settle(window);
+        Assert.Same(note.ShareButton, Focused(window));
         window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
         Settle(window);
         Assert.Same(note.InfoButton, Focused(window));
@@ -896,6 +920,7 @@ public sealed class UiTests
         Assert.True(window.Store.Select("thixfred"));
         window.Store.FocusList();
         Settle(window);
+        window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
         window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
         window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
         Settle(window);

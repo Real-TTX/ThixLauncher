@@ -33,8 +33,8 @@ public enum AppCardMode
 /// a round play mark on a soft halo stands in its middle (the logo keeps its colours, a cover darkens; TileStyles.axaml) – also
 /// while an update waits (that one is "Aktualisieren" below the list). While the app is busy the click only chooses the tile;
 /// an installed app whose program file is missing says so in the picture's tool tip. In its top corners the state badge (left,
-/// <see cref="StateBadge.OnPicture"/>, only where it says something: <see cref="ShowsBadge"/>) and two small round buttons
-/// (right): Info (the app's page, like Enter) and the star (<see cref="FavoriteRequested"/>); they show under the pointer and on
+/// <see cref="StateBadge.OnPicture"/>, only where it says something: <see cref="ShowsBadge"/>) and small round buttons
+/// (right): on a store tile the link to the app's page on thixapps.de (<see cref="ShareButton"/>), Info (the app's page, like Enter) and the star (<see cref="FavoriteRequested"/>); they show under the pointer and on
 /// the chosen or focused tile (Tab reaches them: <see cref="MoveFocus"/>), the star always while the app is a favourite – in the
 /// library at rest as the bare accent glyph. Only installed apps have a star.
 /// The foot row of the picture holds, on one centre line, the logo in a ring (a cover), the round install button of an app not
@@ -81,7 +81,7 @@ public sealed class AppCard : Decorator
     private const double HaloGrow = 16;
     private const double HaloRoom = 48;
 
-    /// <summary>The small round buttons in the corner (Info, the star).</summary>
+    /// <summary>The small round buttons in the corner (a store tile's share, Info, the star).</summary>
     private const double ChipSize = 30;
 
     /// <summary>The height of the cover: a 16:10 picture in the tile's width, whole in its width (cut only at its foot).</summary>
@@ -120,6 +120,8 @@ public sealed class AppCard : Decorator
     private readonly Panel _installSlot = new() { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
     private readonly Button _install = new() { Width = InstallSize, Height = InstallSize, Padding = default };
     private readonly Button _info = new();
+    private readonly Panel _shareSlot = new() { IsVisible = false };
+    private readonly Button _share = new();
     private readonly Panel _starSlot = new();
     private readonly Button _star = new();
     private readonly MatIcon _starIcon = new() { Icon = "star", Size = 15, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -197,7 +199,28 @@ public sealed class AppCard : Decorator
             FavoriteRequested?.Invoke(this, !IsFavorite);
         };
         _starSlot.Children.Add(_star);
-        foreach (var chip in new[] { _info, _star })
+
+        // A store tile shares the app's page on thixapps.de (ShareFlyout) – only an app that has one (never a personal app).
+        _share.Classes.Add("tile-chip");
+        _share.Content = new MatIcon { Icon = "link", Size = 15, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        ToolTip.SetTip(_share, $"{app.Name}: Teilen");
+        AutomationProperties.SetName(_share, $"Teilen: {app.Name}");
+        _share.Click += (_, e) =>
+        {
+            e.Handled = true;
+            // The flyout opens from the chosen tile: a click on a chip does not choose it (the button took the press), and with the
+            // pointer and the focus in the flyout neither :pointerover nor :focus-within would keep the chip – its anchor – shown.
+            if (this.FindAncestorOfType<ListBoxItem>() is { } item)
+            {
+                item.IsSelected = true;
+            }
+
+            Share = new ShareFlyout(App);
+            Share.ShowAt(_share);
+        };
+        _shareSlot.Children.Add(_share);
+        _shareSlot.IsVisible = mode == AppCardMode.Store && StoreService.WebPageUrl(app) is not null;
+        foreach (var chip in new[] { _info, _share, _star })
         {
             chip.Width = chip.Height = ChipSize;
             chip.Padding = default;
@@ -250,7 +273,7 @@ public sealed class AppCard : Decorator
     /// <summary>A small tile marks a favourite with a small star at the logo's corner (no button: the right click changes it).</summary>
     public bool HasFavoriteMark => View == AppsView.SmallTiles && _favoriteMark.IsVisible;
 
-    /// <summary>The flyout of the last "Teilen …" of the right-click menu (tests).</summary>
+    /// <summary>The flyout last opened by a store tile's share chip or the right-click menu's "Teilen …" (tests).</summary>
     internal ShareFlyout? Share { get; private set; }
 
     /// <summary>The name of the card (a small tile cuts a long one; its tool tip says the whole).</summary>
@@ -308,6 +331,12 @@ public sealed class AppCard : Decorator
 
     /// <summary>The card has a star: only installed apps, not on a small tile (there the right click changes it).</summary>
     public bool HasFavoriteButton => View != AppsView.SmallTiles && _starSlot.IsVisible;
+
+    /// <summary>The round share button of a store tile (the link to the app's page on thixapps.de).</summary>
+    public Button ShareButton => _share;
+
+    /// <summary>The tile has a share button: the store, an app with a page on the website.</summary>
+    public bool HasShareButton => View == AppsView.Tiles && _shareSlot.IsVisible;
 
     /// <summary>The app is a favourite (the star filled).</summary>
     public bool IsFavorite { get; private set; }
@@ -389,7 +418,7 @@ public sealed class AppCard : Decorator
     {
         Button[] buttons = View switch
         {
-            AppsView.Tiles => [_info, _star, _install],
+            AppsView.Tiles => [_share, _info, _star, _install],
             AppsView.List => [_info, _star, _action],
             _ => [], // a small tile has no buttons: Enter, Space and the right click
         };
@@ -400,7 +429,7 @@ public sealed class AppCard : Decorator
     public void ShowView(AppsView view)
     {
         View = view;
-        foreach (var part in new Control[] { _logo, _cover, _name, _tagline, _version, _progress, _progressPlate, _badge, _features, _action, _installSlot, _info, _starSlot, _attention, _favoriteMark })
+        foreach (var part in new Control[] { _logo, _cover, _name, _tagline, _version, _progress, _progressPlate, _badge, _features, _action, _installSlot, _shareSlot, _info, _starSlot, _attention, _favoriteMark })
         {
             Detach(part);
         }
@@ -622,7 +651,7 @@ public sealed class AppCard : Decorator
         _logo.Margin = _tileMark.Margin = margin;
     }
 
-    /// <summary>The top of the picture: the badge at the left, Info and the star at the right – the badge gives way, it never runs under them.</summary>
+    /// <summary>The top of the picture: the badge at the left, share (store), Info and the star at the right – the badge gives way, it never runs under them.</summary>
     private Grid TopRow()
     {
         var corner = Corner();
@@ -640,14 +669,17 @@ public sealed class AppCard : Decorator
         return top;
     }
 
-    /// <summary>Info and the star side by side, the star outermost (a favourite's star stays there on its own).</summary>
+    /// <summary>
+    /// Share (store tiles only), Info and the star side by side, the star outermost (a favourite's star stays there on its own). A row
+    /// of the library has no share button, so its corner keeps the width of two.
+    /// </summary>
     private StackPanel Corner() => new()
     {
         Orientation = Orientation.Horizontal,
         Spacing = 6,
         HorizontalAlignment = HorizontalAlignment.Right,
         VerticalAlignment = VerticalAlignment.Center,
-        Children = { _info, _starSlot },
+        Children = { _shareSlot, _info, _starSlot },
     };
 
     /// <summary>The row: the logo (a click starts), the texts, the state, Info and the star, the action at the right.</summary>

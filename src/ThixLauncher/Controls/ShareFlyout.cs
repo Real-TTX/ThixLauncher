@@ -15,7 +15,7 @@ namespace ThixLauncher.Controls;
 /// small flyout – the address to select, "Link kopieren" (the clipboard) and "Im Browser öffnen". When it opens it asks the website
 /// whether the page is there for everybody (<see cref="StoreService.CheckWebPageAsync"/>, on a worker): a page the store hides from
 /// visitors (KommasKorrektus, only for granted accounts) is not offered – a link to it would end in "not found"; without a
-/// connection the link is offered with that hint. Opened from the app's page, the store's big app and a library card's right click.
+/// connection the link is offered with that hint. Opened from the app's page, the store's big app, a store tile's link chip and a library card's right click.
 /// Only for an app with a page (never a personal one).
 /// </summary>
 public sealed class ShareFlyout : Flyout
