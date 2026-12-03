@@ -741,6 +741,62 @@
       ]
     },
     {
+      "id": "thixsense",
+      "shortName": "sense",
+      "name": "ThixSense",
+      "tagline": "Hardware-Monitor für Windows und macOS",
+      "description": "Alle Sensoren des Computers wie bei HWiNFO – Temperaturen, Takte, Auslastung, Leistung, Spannungen, Lüfter, Laufwerke, Netzwerk und Akku mit aktuellem Wert, Minimum, Maximum und Durchschnitt –, dazu eine Systemübersicht mit Prozessor, Grafik, Speicher, Mainboard und Laufwerken. Eine Kompaktansicht bleibt immer im Vordergrund, Werte erscheinen auf Wunsch im Infobereich bzw. in der Menüleiste. Protokolle als CSV mit Diagrammen und Statistik, Warnungen bei zu hohen Werten. Unter Windows liest ein optionaler Sensordienst auch CPU-Temperaturen, Spannungen und Lüfter. Mit der MatCloud sind Warnungen und Protokolle auf allen Computern gleich, und du siehst den Zustand all deiner Computer.",
+      "repository": "Real-TTX/ThixSense",
+      "manifest": "https://github.com/Real-TTX/ThixSense/releases/download/release-channel/thixsense-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixsense.png",
+      "project": "https://github.com/Real-TTX/ThixSense",
+      "cloud": true,
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixSense/main/docs/images/main-overview-light.png",
+          "caption": "Alles auf einen Blick",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixSense/main/docs/images/main-overview-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixSense/main/docs/images/main-sensors-light.png",
+          "caption": "Jeder Sensor mit Minimum, Maximum und Durchschnitt",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixSense/main/docs/images/main-sensors-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixSense/main/docs/images/main-sensor-light.png",
+          "caption": "Der Verlauf eines Sensors",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixSense/main/docs/images/main-sensor-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixSense/main/docs/images/main-log-light.png",
+          "caption": "Protokolle mit Diagrammen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixSense/main/docs/images/main-log-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixSense/main/docs/images/main-alerts-light.png",
+          "caption": "Warnungen bei zu hohen Werten",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixSense/main/docs/images/main-alerts-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixSense/main/docs/images/main-system-light.png",
+          "caption": "Die Systemübersicht",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixSense/main/docs/images/main-system-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixSense/main/docs/images/main-devices-light.png",
+          "caption": "Alle Computer des Kontos",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixSense/main/docs/images/main-devices-dark.png"
+        }
+      ]
+    },
+    {
       "id": "thixshot",
       "shortName": "shot",
       "name": "ThixShot",

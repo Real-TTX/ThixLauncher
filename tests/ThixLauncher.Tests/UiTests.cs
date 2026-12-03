@@ -53,7 +53,7 @@ public sealed class UiTests
         window.ShowStore();
         Settle(window);
         var rows = window.Store.Cards;
-        Assert.Equal(["KommasKorrektus", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixDock", "ThixFlash", "ThixFred", "ThixGate", "ThixMail", "ThixNote", "ThixPdf", "ThixPhoto", "ThixScribe", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], rows.Select(row => row.App.Name));
+        Assert.Equal(["KommasKorrektus", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixDock", "ThixFlash", "ThixFred", "ThixGate", "ThixMail", "ThixNote", "ThixPdf", "ThixPhoto", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], rows.Select(row => row.App.Name));
         var clip = rows[5];
         Assert.Equal("Aktualisieren", clip.ActionText);
         Assert.Equal("Update auf 0.1.12", clip.Badge.Text); // a tile names the waiting version on its badge
@@ -75,7 +75,7 @@ public sealed class UiTests
         await WaitUntil(window, () => data.System.Launched.Count == 1); // the start runs on a worker thread
         Assert.Equal(["thixclip"], data.System.Launched);
 
-        Assert.StartsWith("22 Thix-Apps · 21 noch nicht installiert", window.Store.SubtitleText.Text);
+        Assert.StartsWith("23 Thix-Apps · 22 noch nicht installiert", window.Store.SubtitleText.Text);
         window.Close();
     }
 

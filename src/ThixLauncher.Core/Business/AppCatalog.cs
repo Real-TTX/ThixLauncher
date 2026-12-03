@@ -532,6 +532,41 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "thixsense",
+            ShortName = "sense",
+            CloudApp = CloudApps.Sense,
+            Features = [AppFeature.Cloud],
+            Name = "ThixSense",
+            Tagline = "Hardware-Monitor für Windows und macOS",
+            Description = "Alle Sensoren des Computers wie bei HWiNFO – Temperaturen, Takte, Auslastung, Leistung, Spannungen, Lüfter, Laufwerke, " +
+                          "Netzwerk und Akku mit aktuellem Wert, Minimum, Maximum und Durchschnitt –, dazu eine Systemübersicht mit Prozessor, " +
+                          "Grafik, Speicher, Mainboard und Laufwerken. Eine Kompaktansicht bleibt immer im Vordergrund, Werte erscheinen auf Wunsch " +
+                          "im Infobereich bzw. in der Menüleiste. Protokolle als CSV mit Diagrammen und Statistik, Warnungen bei zu hohen Werten. " +
+                          "Unter Windows liest ein optionaler Sensordienst auch CPU-Temperaturen, Spannungen und Lüfter. Mit der MatCloud sind " +
+                          "Warnungen und Protokolle auf allen Computern gleich, und du siehst den Zustand all deiner Computer.",
+            Icon = "activity",
+            Repository = "Real-TTX/ThixSense",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "thixsense-update.json",
+            WindowsExecutable = "ThixSense.exe",
+            WindowsUninstallKey = "ThixSense",
+            // ThixSenseSetup.exe (the program itself) --update installs or updates without a window and starts ThixSense in the tray.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "ThixSense.app",
+            MacBundleId = "info.schmoldt.thixsense",
+            Screenshots =
+            [
+                new AppScreenshot("main-overview-light.png", "Alles auf einen Blick"),
+                new AppScreenshot("main-sensors-light.png", "Jeder Sensor mit Minimum, Maximum und Durchschnitt"),
+                new AppScreenshot("main-sensor-light.png", "Der Verlauf eines Sensors"),
+                new AppScreenshot("main-log-light.png", "Protokolle mit Diagrammen"),
+                new AppScreenshot("main-alerts-light.png", "Warnungen bei zu hohen Werten"),
+                new AppScreenshot("main-system-light.png", "Die Systemübersicht"),
+                new AppScreenshot("main-devices-light.png", "Alle Computer des Kontos"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixshot",
             ShortName = "shot",
             Name = "ThixShot",
