@@ -151,7 +151,9 @@ jobs:
           path: artifacts/
           retention-days: 2
 
+      # Also after a failed test: the last picture written shows where a stuck snapshot stood.
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: screenshots-windows
           path: screenshots/
@@ -199,7 +201,9 @@ jobs:
           path: artifacts/
           retention-days: 2
 
+      # Also after a failed test: the last picture written shows where a stuck snapshot stood.
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: screenshots-macos
           path: screenshots/
