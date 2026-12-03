@@ -366,7 +366,7 @@
       "shortName": "flash",
       "name": "ThixFlash",
       "tagline": "USB-Sticks und SD-Karten erstellen",
-      "description": "So einfach wie Rufus: ein Image auf USB-Stick, SD-Karte oder externes Laufwerk – Windows- und Linux-Installer, Raspberry Pi OS mit Einrichtung (Benutzer, WLAN, SSH), jedes .img, auch gepackt. Images gleich in ThixFlash herunterladen: Windows 11 von Microsoft, die neuesten Versionen von Ubuntu, Debian, Fedora und Linux Mint mit Prüfsumme, die Systeme für den Raspberry Pi. Windows-Sticks mit den Optionen von Rufus (ohne TPM-Prüfung, lokales Konto …) und Windows To Go, eigene Dateien mit auf den Stick, Sticks sichern und wiederherstellen, prüfen und formatieren; mit der MatCloud sind die Profile auf allen Computern gleich.",
+      "description": "So einfach wie Rufus: ein Image auf USB-Stick, SD-Karte oder externes Laufwerk – Windows- und Linux-Installer, Raspberry Pi OS mit Einrichtung (Benutzer, WLAN, SSH), jedes .img, auch gepackt. Images gleich in ThixFlash herunterladen – immer die neuesten Versionen mit Prüfsumme, auch ältere zur Wahl: Windows 11 von Microsoft, Ubuntu, Debian, Fedora, Linux Mint, Kali, Arch und Tails, Proxmox, TrueNAS, OPNsense und Home Assistant, Werkzeuge wie ShredOS zum sicheren Löschen, GParted, Clonezilla und Memtest86+, die Systeme für den Raspberry Pi. Windows-Sticks mit den Optionen von Rufus (ohne TPM-Prüfung, lokales Konto …) und Windows To Go, eigene Dateien mit auf den Stick, Sticks sichern und wiederherstellen, prüfen und formatieren; mit der MatCloud sind die Profile auf allen Computern gleich.",
       "repository": "Real-TTX/ThixFlash",
       "manifest": "https://github.com/Real-TTX/ThixFlash/releases/download/release-channel/thixflash-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixflash.png",
@@ -387,13 +387,18 @@
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/download-windows-light.png",
-          "caption": "Images herunterladen: Windows 11, Linux, Raspberry Pi",
+          "caption": "Images herunterladen: Windows, Linux, Server & NAS, Werkzeuge, Raspberry Pi",
           "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/download-windows-dark.png"
         },
         {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/download-linux-light.png",
-          "caption": "Die neuesten Linux-Versionen mit Prüfsumme",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/download-linux-dark.png"
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/download-server-light.png",
+          "caption": "Proxmox, TrueNAS & Co. – die neuesten Versionen zur Wahl",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/download-server-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/download-tools-light.png",
+          "caption": "Werkzeuge: Festplatten sicher löschen, partitionieren, klonen, RAM prüfen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/download-tools-dark.png"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-write-windows-options-light.png",
