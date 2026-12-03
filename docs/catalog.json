@@ -55,6 +55,52 @@
       ]
     },
     {
+      "id": "thixbar",
+      "shortName": "bar",
+      "name": "ThixBar",
+      "tagline": "Widgets für Taskleiste und Menüleiste",
+      "description": "Werte auf einen Blick in der Taskleiste von Windows und der Menüleiste des Mac: CPU-Last und -Temperatur, Arbeitsspeicher, Netzwerk, Akku, Home Assistant (Zustände, Lichter an, Leistung), UniFi (WAN-Bandbreite, Geräte, Internet-Status), REST-APIs per JSON-Pfad und eigene Skripte in PowerShell oder Shell – mit Farben, Schwellen und kleiner Kurve. Ein Klick öffnet das Fenster des Widgets mit Verlauf, Details und Schnellaktionen; Vorlagen für alles. Mit der MatCloud sind Widgets und Datenquellen auf allen Computern gleich – Token und Passwörter bleiben auf jedem Gerät.",
+      "repository": "Real-TTX/ThixBar",
+      "manifest": "https://github.com/Real-TTX/ThixBar/releases/download/release-channel/thixbar-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixbar.png",
+      "project": "https://github.com/Real-TTX/ThixBar",
+      "cloud": true,
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/main-widgets-light.png",
+          "caption": "Deine Widgets mit Live-Wert",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/main-widgets-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/widget-window-light.png",
+          "caption": "Ein Klick: Werte, Kurve, Details und Schnellaktionen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/widget-window-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/main-widget-light.png",
+          "caption": "Ein Widget anlegen – mit Live-Vorschau",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/main-widget-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/main-templates-light.png",
+          "caption": "Vorlagen für Computer, Home Assistant, UniFi, REST und Skripte",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/main-templates-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/bar-preview-light.png",
+          "caption": "In der Taskleiste und in der Menüleiste",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/bar-preview-dark.png"
+        }
+      ]
+    },
+    {
       "id": "thixcalc",
       "shortName": "calc",
       "name": "ThixCalc",

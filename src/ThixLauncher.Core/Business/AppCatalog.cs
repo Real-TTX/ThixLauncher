@@ -50,6 +50,38 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "thixbar",
+            ShortName = "bar",
+            CloudApp = CloudApps.Bar,
+            Features = [AppFeature.Cloud],
+            Name = "ThixBar",
+            Tagline = "Widgets für Taskleiste und Menüleiste",
+            Description = "Werte auf einen Blick in der Taskleiste von Windows und der Menüleiste des Mac: CPU-Last und -Temperatur, " +
+                          "Arbeitsspeicher, Netzwerk, Akku, Home Assistant (Zustände, Lichter an, Leistung), UniFi (WAN-Bandbreite, Geräte, " +
+                          "Internet-Status), REST-APIs per JSON-Pfad und eigene Skripte in PowerShell oder Shell – mit Farben, Schwellen und kleiner " +
+                          "Kurve. Ein Klick öffnet das Fenster des Widgets mit Verlauf, Details und Schnellaktionen; Vorlagen für alles. Mit der " +
+                          "MatCloud sind Widgets und Datenquellen auf allen Computern gleich – Token und Passwörter bleiben auf jedem Gerät.",
+            Icon = "dashboard",
+            Repository = "Real-TTX/ThixBar",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "thixbar-update.json",
+            WindowsExecutable = "ThixBar.exe",
+            WindowsUninstallKey = "ThixBar",
+            // ThixBarSetup.exe (the program itself) --update installs or updates without a window and starts ThixBar in the tray.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "ThixBar.app",
+            MacBundleId = "info.schmoldt.thixbar",
+            Screenshots =
+            [
+                new AppScreenshot("main-widgets-light.png", "Deine Widgets mit Live-Wert"),
+                new AppScreenshot("widget-window-light.png", "Ein Klick: Werte, Kurve, Details und Schnellaktionen"),
+                new AppScreenshot("main-widget-light.png", "Ein Widget anlegen – mit Live-Vorschau"),
+                new AppScreenshot("main-templates-light.png", "Vorlagen für Computer, Home Assistant, UniFi, REST und Skripte"),
+                new AppScreenshot("bar-preview-light.png", "In der Taskleiste und in der Menüleiste"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixcalc",
             ShortName = "calc",
             CloudApp = CloudApps.Calc,

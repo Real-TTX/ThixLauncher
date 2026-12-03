@@ -95,7 +95,7 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
     };
 
     /// <summary>
-    /// The sample state of the snapshots: KommasKorrektus 1.0.31, ThixCalc 0.1.1, ThixCleaner 0.1.7, ThixClip 0.1.12 in release (installed: 0.1.9), ThixContacts 0.1.1, ThixDock 0.1.7, ThixFlash 0.1.6, ThixFred 0.1.1, ThixGate 0.3.5, ThixMail 0.1.1, ThixNote 1.1.1, ThixPdf 0.1.1, ThixPhoto 0.1.1, ThixScribe 0.1.3, ThixShot 0.2.7, ThixShow 0.1.1, ThixSpace 0.1.1, ThixSync 0.1.1, ThixTunnel 0.2.8, ThixWrite 0.1.1, nightlies of all;
+    /// The sample state of the snapshots: KommasKorrektus 1.0.31, ThixBar 0.1.4, ThixCalc 0.1.1, ThixCleaner 0.1.7, ThixClip 0.1.12 in release (installed: 0.1.9), ThixContacts 0.1.1, ThixDock 0.1.7, ThixFlash 0.1.6, ThixFred 0.1.1, ThixGate 0.3.5, ThixMail 0.1.1, ThixNote 1.1.1, ThixPdf 0.1.1, ThixPhoto 0.1.1, ThixScribe 0.1.3, ThixShot 0.2.7, ThixShow 0.1.1, ThixSpace 0.1.1, ThixSync 0.1.1, ThixTunnel 0.2.8, ThixWrite 0.1.1, nightlies of all;
     /// ThixNote with install options (<see cref="SampleNoteInstaller"/>), the others as builds without them.
     /// </summary>
     public static SampleGitHub WithSampleReleases()
@@ -108,6 +108,8 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
         github.Versions[("thixcalc", AppVersion.Nightly)] = "nightly-3-20261119";
         github.Versions[("thixcalendar", AppVersion.Release)] = "0.1.3-20261117";
         github.Versions[("thixcalendar", AppVersion.Nightly)] = "nightly-4-20261117";
+        github.Versions[("thixbar", AppVersion.Release)] = "0.1.4-20261203";
+        github.Versions[("thixbar", AppVersion.Nightly)] = "nightly-3-20261203";
         github.Versions[("thixcleaner", AppVersion.Release)] = "0.1.7-20261202";
         github.Versions[("thixcleaner", AppVersion.Nightly)] = "nightly-6-20261202";
         github.Versions[("thixclip", AppVersion.Release)] = "0.1.12-20261115";
