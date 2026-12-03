@@ -443,6 +443,168 @@ public sealed class UiTests
     }
 
     [AvaloniaFact]
+    public async Task The_small_tiles_show_icon_and_name_a_dot_for_an_update_a_star_for_a_favourite_and_a_click_starts()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.Add(AppCatalog.Find("thixfred")!, "0.1.1-20261117");
+        await AppService.RefreshAsync();
+        SettingsService.SetFavorite("thixfred", true);
+        var window = Open();
+
+        window.Apps.SmallTilesButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Settle(window);
+        Assert.Equal(AppsView.SmallTiles, window.Apps.View);
+        Assert.Equal(AppsView.SmallTiles, SettingsService.Get().AppsView);
+        Assert.All(window.Apps.Cards, card => Assert.Equal(AppsView.SmallTiles, card.View));
+        Assert.Equal(AppsView.SmallTiles, window.Apps.AddCard.View);
+        Assert.True(window.Apps.ShowsAddCard);
+        Assert.Contains("current", window.Apps.SmallTilesButton.Classes);
+        Assert.DoesNotContain("current", window.Apps.TilesButton.Classes);
+
+        // the icon and the name only: no badge, no buttons; the dot says an update waits, the star marks the favourite
+        var clip = window.Apps.Cards.Single(card => card.App.Id == "thixclip");
+        var fred = window.Apps.Cards.Single(card => card.App.Id == "thixfred");
+        Assert.False(clip.ShowsBadge);
+        Assert.False(clip.HasFavoriteButton);
+        Assert.DoesNotContain(clip.GetVisualDescendants(), visual => visual is Button); // no Info, no star, no action
+        Assert.True(clip.HasAttentionDot);
+        Assert.False(fred.HasAttentionDot);
+        Assert.False(clip.HasFavoriteMark);
+        Assert.True(fred.HasFavoriteMark);
+        Assert.True(clip.NameText.IsEffectivelyVisible);
+        Assert.Equal("ThixClip", clip.NameText.Text);
+        Assert.Contains("Update verfügbar", ToolTip.GetTip(clip.NameText) as string);
+        Assert.True(clip.Bounds.Width <= 120, $"a small tile is small ({clip.Bounds.Width})");
+
+        // a click on the icon starts, like the picture of a big tile; Tab has no buttons to go through
+        Assert.True(clip.CanStart);
+        Click(window, clip.PictureArea);
+        await WaitUntil(window, () => data.System.Launched.Count == 1);
+        Assert.Equal(["thixclip"], data.System.Launched);
+        Assert.Equal("thixclip", window.Apps.Selected?.App.Id);
+
+        // the next window opens with the small tiles; the dot goes when the update is installed
+        window.Close();
+        var again = Open();
+        Assert.Equal(AppsView.SmallTiles, again.Apps.View);
+        await AppService.InstallAsync("thixclip");
+        Settle(again);
+        Assert.False(again.Apps.Cards.Single(card => card.App.Id == "thixclip").HasAttentionDot);
+        again.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task The_right_click_menu_of_a_library_card_lists_its_actions_in_every_view_and_on_a_small_tile_stars_starts_opens_asks_before_removing_and_updates()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.Add(AppCatalog.Find("thixfred")!, "0.1.1-20261117");
+        await AppService.RefreshAsync();
+        var window = Open();
+
+        foreach (var view in new[] { AppsView.Tiles, AppsView.SmallTiles, AppsView.List })
+        {
+            window.Apps.ShowView(view, remember: false);
+            Settle(window);
+            var clip = window.Apps.Cards.Single(card => card.App.Id == "thixclip");
+            var fred = window.Apps.Cards.Single(card => card.App.Id == "thixfred");
+            Assert.NotNull(clip.ContextMenu);
+            Assert.Equal(["Starten", "Aktualisieren", "Details", "Zu Favoriten hinzufügen", "-", "Deinstallieren"], clip.MenuTexts());
+            Assert.Equal(["Starten", "Details", "Zu Favoriten hinzufügen", "-", "Deinstallieren"], fred.MenuTexts());
+        }
+
+        // the store's cards have none: their buttons say it all
+        Assert.Null(new Controls.AppCard(AppCatalog.Find("thixnote")!, AppsView.Tiles, Controls.AppCardMode.Store).ContextMenu);
+
+        // the rest on the small tiles
+        window.Apps.ShowView(AppsView.SmallTiles, remember: false);
+        Settle(window);
+        var card = window.Apps.Cards.Single(card => card.App.Id == "thixfred");
+        card.ClickMenuItem("Zu Favoriten hinzufügen");
+        Settle(window);
+        Assert.True(SettingsService.IsFavorite("thixfred"));
+        Assert.True(card.IsFavorite && card.HasFavoriteMark);
+        Assert.Contains("Aus Favoriten entfernen", card.MenuTexts());
+
+        card.ClickMenuItem("Starten");
+        await WaitUntil(window, () => data.System.Launched.Count == 1);
+        Assert.Equal(["thixfred"], data.System.Launched);
+
+        card.ClickMenuItem("Details");
+        Settle(window);
+        Assert.Equal("thixfred", Assert.IsType<AppDetailPage>(window.PageHost.Content).AppId);
+        window.ShowApps();
+        Settle(window);
+
+        // Deinstallieren asks first, like the button below; cancelled, the app stays
+        card.ClickMenuItem("Deinstallieren");
+        Settle(window);
+        var dialog = window.OwnedWindows.OfType<Dialogs.ConfirmDialog>().Single();
+        dialog.Close();
+        Settle(window);
+        Assert.True(AppService.Get("thixfred").IsInstalled);
+
+        // Aktualisieren updates; while the app is busy it cannot start or be removed from the menu
+        var clipCard = window.Apps.Cards.Single(card => card.App.Id == "thixclip");
+        var github = data.GitHub;
+        github.HoldDownloads = new TaskCompletionSource();
+        try
+        {
+            clipCard.ClickMenuItem("Aktualisieren");
+            await WaitUntil(window, () => clipCard.Status?.IsBusy == true); // the page shows each new state a moment later
+            Assert.Contains("(Starten)", clipCard.MenuTexts());
+            Assert.Contains("(Deinstallieren)", clipCard.MenuTexts());
+        }
+        finally
+        {
+            github.HoldDownloads.TrySetResult();
+        }
+
+        await WaitUntil(window, () => clipCard.Status is { IsBusy: false, HasUpdate: false });
+        Assert.Equal("0.1.12-20261115", AppService.Get("thixclip").Installed!.VersionText);
+        Assert.DoesNotContain("Aktualisieren", clipCard.MenuTexts());
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task The_context_key_and_a_right_click_beside_the_icon_open_the_menu_of_that_app_filled_as_it_stands_now()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.Add(AppCatalog.Find("thixfred")!, "0.1.1-20261117");
+        await AppService.RefreshAsync();
+        var window = Open();
+        window.Apps.ShowView(AppsView.SmallTiles, remember: false);
+        Assert.True(window.Apps.Select("thixfred"));
+        Settle(window);
+        var fred = window.Apps.Cards.Single(card => card.App.Id == "thixfred");
+        var item = fred.FindAncestorOfType<ListBoxItem>()!;
+
+        // the context key on the chosen item (focus on the item, not on the card): the card's menu opens, filled now
+        item.RaiseEvent(new ContextRequestedEventArgs());
+        Settle(window);
+        Assert.True(fred.ContextMenu!.IsOpen);
+        var texts = ((IEnumerable<Control>)fred.ContextMenu.ItemsSource!).OfType<MenuItem>().Select(menuItem => (string)menuItem.Header!).ToList();
+        Assert.Equal(["Starten", "Details", "Zu Favoriten hinzufügen", "Deinstallieren"], texts);
+        fred.ContextMenu.Close();
+        Settle(window);
+
+        // the star changed elsewhere: the next menu says so (filled again, not the old list)
+        SettingsService.SetFavorite("thixfred", true);
+        Settle(window);
+        item.RaiseEvent(new ContextRequestedEventArgs());
+        Settle(window);
+        Assert.Contains(((IEnumerable<Control>)fred.ContextMenu.ItemsSource!).OfType<MenuItem>(), menuItem => (string)menuItem.Header! == "Aus Favoriten entfernen");
+        fred.ContextMenu.Close();
+
+        // the small tile's card fills its item: a point beside a short name is the card's
+        Assert.Equal(item.Bounds.Width - item.Padding.Left - item.Padding.Right - item.BorderThickness.Left - item.BorderThickness.Right, fred.Bounds.Width, 1);
+        Assert.IsAssignableFrom<Avalonia.Media.IBrush>(((Panel)fred.Child!).Background);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task A_click_on_the_picture_of_a_library_tile_starts_the_app_and_its_state_shows_as_a_badge_only_where_it_says_something()
     {
         using var data = new TestData();

@@ -64,7 +64,65 @@
         <Setter Property="RenderTransform" Value="translateY(-2px)" />
       </Style>
     </ControlTheme>
+
+    <!--
+      A small tile (the library's third view): no card, the icon and its name on the page like on the home screen of a phone. Under
+      the pointer a soft field of the surface stands behind them, the chosen one has the accent's tint, the keyboard's focus a ring.
+    -->
+    <ControlTheme x:Key="AppIcon" TargetType="ListBoxItem">
+      <Setter Property="Width" Value="116" />
+      <Setter Property="Height" Value="112" />
+      <Setter Property="Padding" Value="6,8" />
+      <Setter Property="Margin" Value="0,0,6,6" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Mat.RadiusLg}" />
+      <Setter Property="Foreground" Value="{DynamicResource Mat.Text}" />
+      <Setter Property="ClipToBounds" Value="False" />
+      <!-- The focus is the ring of the field (focus-visible below), not a second adorner around it. -->
+      <Setter Property="FocusAdorner" Value="{x:Null}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Field" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.14" />
+              </Transitions>
+            </Border.Transitions>
+            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Foreground="{TemplateBinding Foreground}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover">
+        <Setter Property="Background" Value="{DynamicResource Mat.Surface2}" />
+      </Style>
+      <Style Selector="^:selected">
+        <Setter Property="Background" Value="{DynamicResource Mat.AccentSoft}" />
+      </Style>
+      <Style Selector="^:focus-visible">
+        <Setter Property="BorderBrush" Value="{DynamicResource Mat.FocusRing}" />
+      </Style>
+    </ControlTheme>
   </Styles.Resources>
+
+  <!-- The dot of a small tile at its logo's corner: the colour of the state (AppCard), a ring of the page so it stands off the logo. -->
+  <Style Selector="Border.icon-attention">
+    <Setter Property="BorderBrush" Value="{DynamicResource Mat.Surface}" />
+  </Style>
+  <!-- The star of a favourite on a small tile: a raised chip of the page's colour with the filled accent star. -->
+  <Style Selector="Border.icon-favorite">
+    <Setter Property="Background" Value="{DynamicResource Mat.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Mat.BorderStrong}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Mat.Accent}" />
+  </Style>
+  <Style Selector="TextBlock.icon-name">
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+  </Style>
 
   <!-- The band follows the state of the tile (pointer, chosen), like the card itself; a cover fades into it. -->
   <Style Selector="Border.app-band">

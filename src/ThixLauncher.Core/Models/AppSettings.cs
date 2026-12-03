@@ -25,6 +25,9 @@ public enum AppsView
 
     /// <summary>One row per app.</summary>
     List = 1,
+
+    /// <summary>Small tiles: the icon and the name under it, many in a row, like the home screen of a phone.</summary>
+    SmallTiles = 2,
 }
 
 /// <summary>The settings of this computer (settings.json). Only <see cref="Business.SettingsService"/> writes them.</summary>

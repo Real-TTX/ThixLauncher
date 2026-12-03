@@ -12,7 +12,7 @@ using ThixLauncher.Core.Models;
 namespace ThixLauncher.Pages;
 
 /// <summary>
-/// The library: the installed apps, as app tiles (the logo big) or as a list (<see cref="View"/>, remembered in the
+/// The library: the installed apps, as app tiles (the logo big), small tiles (icon and name, like a phone) or as a list (<see cref="View"/>, remembered in the
 /// settings), the last tile "Apps hinzufügen" opens the store (<see cref="StoreRequested"/>). The toolbar beside the title (search,
 /// filter "Alle installierten" / "Mit Update", sort, "Alle aktualisieren (n)" while updates wait) asks <see cref="AppService.Query"/>;
 /// every card is built once and shows each new state (a running installation updates its card many times a second without
@@ -33,6 +33,7 @@ public partial class AppsPage : UserControl
 
     private readonly ControlTheme _rowTheme;
     private readonly ControlTheme _tileTheme;
+    private readonly ControlTheme _iconTheme;
     private readonly Dictionary<string, AppCard> _cards = new(StringComparer.OrdinalIgnoreCase);
     private readonly AddAppsCard _addCard;
     private bool _refreshPosted;
@@ -45,6 +46,9 @@ public partial class AppsPage : UserControl
         _tileTheme = this.TryFindResource("AppTile", out var tile) && tile is ControlTheme theme
             ? theme
             : throw new InvalidOperationException("The control theme AppTile is missing (Pages/TileStyles.axaml).");
+        _iconTheme = this.TryFindResource("AppIcon", out var icon) && icon is ControlTheme iconTheme
+            ? iconTheme
+            : throw new InvalidOperationException("The control theme AppIcon is missing (Pages/TileStyles.axaml).");
         View = SettingsService.Get().AppsView;
         _addCard = new AddAppsCard(View);
         foreach (var app in AppService.Apps)
@@ -74,6 +78,8 @@ public partial class AppsPage : UserControl
                 StoreRequested?.Invoke(this, EventArgs.Empty);
             }
         };
+        // The context key (or Shift+F10) on the chosen card opens its right-click menu.
+        AppList.ContextRequested += OnListContextRequested;
         // The list takes Enter for itself (choosing): the details listen to handled keys too.
         AppList.AddHandler(KeyDownEvent, OnListKeyDown, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
 
@@ -115,16 +121,17 @@ public partial class AppsPage : UserControl
     /// <summary>True when the last tile "Apps hinzufügen" is shown.</summary>
     public bool ShowsAddCard => AppList.ItemsSource?.OfType<AddAppsCard>().Any() == true;
 
-    /// <summary>Tiles or list.</summary>
+    /// <summary>Big tiles, small tiles or list.</summary>
     public AppsView View { get; private set; }
 
     public void SetFilter(AppFilter filter) => FilterChoice.SelectedIndex = filter == AppFilter.Updates ? 1 : 0;
 
-    /// <summary>Shows the apps as tiles or as a list (the chosen app stays chosen) and remembers it.</summary>
+    /// <summary>Shows the apps as big tiles, small tiles or a list (the chosen app stays chosen) and remembers it.</summary>
     public void ShowView(AppsView view, bool remember = true)
     {
         View = view;
         TilesButton.Classes.Set("current", view == AppsView.Tiles);
+        SmallTilesButton.Classes.Set("current", view == AppsView.SmallTiles);
         ListButton.Classes.Set("current", view == AppsView.List);
         foreach (var card in _cards.Values)
         {
@@ -137,8 +144,13 @@ public partial class AppsPage : UserControl
         var selected = AppList.SelectedItem;
         var items = AppList.ItemsSource;
         AppList.ItemsSource = null;
-        AppList.ItemContainerTheme = view == AppsView.Tiles ? _tileTheme : _rowTheme;
-        AppList.ItemsPanel = view == AppsView.Tiles ? TilePanel : ListPanel;
+        AppList.ItemContainerTheme = view switch
+        {
+            AppsView.Tiles => _tileTheme,
+            AppsView.SmallTiles => _iconTheme,
+            _ => _rowTheme,
+        };
+        AppList.ItemsPanel = view == AppsView.List ? ListPanel : TilePanel;
         AppList.ItemsSource = items;
         AppList.SelectedItem = selected;
         if (remember)
@@ -525,7 +537,35 @@ public partial class AppsPage : UserControl
 
     private void OnTilesClick(object? sender, RoutedEventArgs e) => ShowView(AppsView.Tiles);
 
+    private void OnSmallTilesClick(object? sender, RoutedEventArgs e) => ShowView(AppsView.SmallTiles);
+
     private void OnListClick(object? sender, RoutedEventArgs e) => ShowView(AppsView.List);
+
+    /// <summary>
+    /// A menu asked for on the list outside a card's own parts (a right click on its card opens the card's menu itself): the
+    /// context key or Shift+F10 on the chosen item, or a right click on an item's edge, opens the menu of that item's card. The
+    /// request is raised again on the card, so Avalonia's own path fills it (Opening → AppCard.FillMenu – ContextMenu.Open would
+    /// not) and places it at the card. A right click on empty space opens nothing.
+    /// </summary>
+    private void OnListContextRequested(object? sender, ContextRequestedEventArgs e)
+    {
+        var source = e.Source as Avalonia.Visual;
+        if (e.Handled || source?.FindAncestorOfType<AppCard>(includeSelf: true) is not null)
+        {
+            return;
+        }
+
+        var fromKeyboard = !e.TryGetPosition(null, out _);
+        var item = source?.FindAncestorOfType<ListBoxItem>(includeSelf: true);
+        var card = item?.Content as AppCard ?? (fromKeyboard ? AppList.SelectedItem as AppCard : null);
+        if (card?.ContextMenu is null)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        card.RaiseEvent(new ContextRequestedEventArgs());
+    }
 
     /// <summary>
     /// The toolbar beside the title while title and toolbar fit in one line (and the page is at least <see cref="WideHeaderWidth"/>
