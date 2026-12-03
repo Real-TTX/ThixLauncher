@@ -27,6 +27,10 @@ installierten Apps, der **Store** mit allen Apps – mit ihren Screenshots und �
 |---|---|
 | ![Die installierten Apps als Liste](docs/images/main-list-dark.png) | ![Der Store dunkel](docs/images/main-store-dark.png) |
 
+| Bibliothek als kleine Kacheln: Icon und Name, Punkt = Update, Stern = Favorit | Kleine Kacheln: ein Klick aufs Icon startet, Rechtsklick für alles andere |
+|---|---|
+| ![Zwölf installierte Apps als kleine Kacheln](docs/images/main-apps-small-dark.png) | ![Unter dem Mauszeiger der Start-Knopf auf ThixFred](docs/images/main-apps-small-hover-light.png) |
+
 | Einstellungen › Apps | Setup (Windows) |
 |---|---|
 | ![Kanal und automatische Updates](docs/images/main-settings-light.png) | ![Willkommen im Setup](docs/images/setup-welcome-light.png) |

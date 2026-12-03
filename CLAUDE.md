@@ -18,7 +18,7 @@ MatCloud, store and launcher: **docs/PERSONAL-APPS.md**). The store also rules t
 offered, an installed one stays (`CatalogService.IsHidden`, `public-rules.json`). UI language German; code, comments and identifiers English. The sister projects are the reference: ThixClip
 (`../ThixClip`, structure, setup, update) and MatDesign (`../MatDesign`, MatDesktop and the rules DESK, TRAY, SETUP).
 
-Stack: **.NET 10**, C#, **Avalonia 11.3** with **MatDesktop 0.2.0** (copied from MatDesign). No database: the state of the
+Stack: **.NET 10**, C#, **Avalonia 11.3** with **MatDesktop 0.3.0** (copied from MatDesign). No database: the state of the
 apps is read from the system and GitHub; settings are `settings.json`.
 
 ## Build / run / test
@@ -42,7 +42,7 @@ apps is read from the system and GitHub; settings are `settings.json`.
   http; the default is https://thixapps.de).
 - **Snapshots:** `dotnet run --project src/ThixLauncher -- --snapshot docs/images` draws every window headless from sample
   data (ThixClip 0.1.9 installed with 0.1.12 waiting and a favourite – in the title bar –, ThixFred 0.1.1 installed, ThixNote 1.1.1 offered, pinned clock 16.11.2026 14:32, version 1.0.0,
-  ANNA-PC) in light and dark: `setup-*`, `main-{apps,apps-hover,list,list-hover,store,installing,store-tiles,store-hover,updating,detail,detail-changes,settings,settings-cloud-code,settings-cloud,store-personal,detail-personal-revoked,about,folded}` (`apps-hover`: the pointer on ThixClip's picture – the play mark in its middle, Info and its filled star beside the badge – with ThixFred chosen – Info and its empty star –, the headless `MouseMove`; `list-hover`: the same in the list, the pointer on ThixClip's logo; `store-hover`: the pointer on ThixFred's cover – installed: the play mark – with ThixDock chosen – its round install button; the cloud tab against `SampleCloud`; `installing` and `store-tiles`: ThixNote's download held at 42 % – `SampleGitHub.HoldDownloads`, a fixed bar instead of a moving one –, in the store's big one and on its tile, ThixFred chosen with Info and its star; `updating`: the library while ThixClip's update downloads, called off again), `dialog-install-options` (ThixNote's), `dialog-uninstall`, `toast`,
+  ANNA-PC) in light and dark: `setup-*`, `main-{apps,apps-hover,list,list-hover,apps-small,apps-small-hover,store,installing,store-tiles,store-hover,updating,detail,detail-changes,settings,settings-cloud-code,settings-cloud,store-personal,detail-personal-revoked,about,folded}` (`apps-hover`: the pointer on ThixClip's picture – the play mark in its middle, Info and its filled star beside the badge – with ThixFred chosen – Info and its empty star –, the headless `MouseMove`; `list-hover`: the same in the list, the pointer on ThixClip's logo; `apps-small`: the library as small tiles with ten more apps installed for the picture – ThixClip's update dot and favourite star –, `apps-small-hover` the pointer on ThixFred's logo, then the sample is reset; `store-hover`: the pointer on ThixFred's cover – installed: the play mark – with ThixDock chosen – its round install button; the cloud tab against `SampleCloud`; `installing` and `store-tiles`: ThixNote's download held at 42 % – `SampleGitHub.HoldDownloads`, a fixed bar instead of a moving one –, in the store's big one and on its tile, ThixFred chosen with Info and its star; `updating`: the library while ThixClip's update downloads, called off again), `dialog-install-options` (ThixNote's), `dialog-uninstall`, `toast`,
   `store-personal` and `detail-personal-revoked`: against `SampleStore`, ThixLab granted and big in the store, ThixBeta installed and taken away; `installing` and `store-tiles`: ThixNote's download held at 42 % – `SampleGitHub.HoldDownloads`, a fixed bar instead of a moving one –, in the store's big one and on its tile, ThixFred chosen with its play button; `updating`: the library while ThixClip's update downloads, called off again), `dialog-install-options` (ThixNote's), `dialog-uninstall`, `toast`,
   `tray-icon-{windows,macos}[-updates]`. The pictures of the store are the real screenshots of the apps when their
   repositories lie next to this one (`../ThixClip/docs/images` …), else plain sample pictures. A new window or page: add it to
@@ -79,7 +79,7 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
   Models/               ThixApp (catalog entry: feed kind, package patterns, Windows uninstall key or MSI upgrade code, mac bundle,
                         Screenshots = AppScreenshot(file in ScreenshotFolder, caption)), AppChange (a commit),
                         AppVersion (release / nightly / local, build number compare), AppRelease, InstalledApp, AppStatus + AppState,
-                        AppQuery (search, AppFilter, AppSort), AppSettings (theme, AppChannel, updates, AppsView tiles / list, Cloud = CloudSettings – only CloudService
+                        AppQuery (search, AppFilter, AppSort), AppSettings (theme, AppChannel, updates, AppsView tiles / list / small tiles, Cloud = CloudSettings – only CloudService
                         writes it –, ConnectInstalledApps, FavoriteApps = app ids in the order they were starred – only SettingsService.SetFavorite
                         writes it, Update/Remember keep it), UpdateManifest (+ "installer"), BusinessException; ThixApp.CloudApp = its id at MatCloud;
                         ThixApp.Features = AppFeature (Cloud = it syncs through MatCloud, exactly the apps with a CloudApp; Mcp = AI assistants
@@ -190,11 +190,14 @@ src/ThixLauncher        (Avalonia app)
   Pages/                AppsPage = the LIBRARY, the start page (the installed apps; title with the compact toolbar beside it – search /
                         filter "Alle installierten" | "Mit Update" / sort / "Nach Updates suchen" / "Alle aktualisieren (n)" while updates
                         wait (AppService.UpdateAllAsync, one run at a time, IsUpdatingAll/CanUpdateAll; also Ctrl/Cmd+U and the tray) /
-                        tiles or list, under the title when narrow – and the state line; on "Updates" a waiting update of ThixLauncher
-                        itself (button → Einstellungen › Updates); the apps as poster tiles – the logo big on the band – (default) or card rows, remembered via
+                        big tiles ("grid") / small tiles ("grid-small") / list, under the title when narrow – and the state line; on "Updates" a waiting update of ThixLauncher
+                        itself (button → Einstellungen › Updates); the apps as poster tiles – the logo big on the band – (default), as small
+                        tiles – AppsView.SmallTiles, container theme AppIcon: icon and name like a phone's home screen, a dot for an update, a
+                        star for a favourite, no buttons – or card rows, remembered via
                         SettingsService.Remember; the last tile AddAppsCard "Apps hinzufügen" opens the store; a click on an app's picture
-                        (a row's logo), a double click anywhere on it or Space STARTS it, a click on its texts only chooses it, Info or Enter
-                        opens its page; actions of the chosen app below), StorePage (every app: one big – picture, logo, name with its feature chips, text, state, main
+                        (a row's or small tile's logo), a double click anywhere on it or Space STARTS it, a click on its texts only chooses it, Info or Enter
+                        opens its page; the right click on a card – or the context key / Shift+F10 on the chosen one (OnListContextRequested) –
+                        opens its menu (AppCard.FillMenu: Starten, Aktualisieren, Details, the favourite, Deinstallieren); actions of the chosen app below), StorePage (every app: one big – picture, logo, name with its feature chips, text, state, main
                         action, "Mehr erfahren", ‹ n / 8 › –, then all as poster tiles with their cover; a click on a tile or its Info opens
                         its page, the picture of an installed app starts it, the round install button of one not installed installs it with
                         one click; search hides the big one; both pages reconcile their cards with AppService.Apps on AppsChanged – new cards, gone
@@ -227,7 +230,10 @@ src/ThixLauncher        (Avalonia app)
                         goes back when its app goes, rebuilds when its value changes), SettingsPage (tabs Allgemein | Apps | Cloud | Updates | Erweitert;
                         Cloud like ThixClip: the code in a card or user name and password; connected: the account, Abmelden, "Neue Apps gleich verbinden";
                         the card "Persönliche Apps" with CatalogService.Status and "Jetzt abrufen"), AboutPage
-  Controls/             ONE code base per control: AppCard (one app as tile or row, same parts, AppCardMode Library | Store; the tile a
+  Controls/             ONE code base per control: AppCard (one app as tile, small tile or row, same parts; a library card has a right-click menu
+                        (FillMenu, MenuTexts / ClickMenuItem for tests); the small tile: the logo 60 px with the state's dot (HasAttentionDot:
+                        an update waits, no longer granted) and a favourite's star (HasFavoriteMark) at its corners, the name under it, the
+                        rest in the name's tool tip; AppCardMode Library | Store; the tile a
                         poster: the band fills it; the picture part (PictureArea) has a fixed height (ArtHeight 206) – the logo big a little
                         below its middle (library, LibraryLogoMargin; above it while busy, clear of the progress), or the cover at the top, whole in its width like the store's big picture, fading
                         (FadePanel) into the band (store) – and STARTS an installed app with a click (AppActions.Start, also while an update

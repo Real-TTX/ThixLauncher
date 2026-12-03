@@ -5,7 +5,7 @@
              x:Class="ThixLauncher.Pages.AppsPage">
   <!--
     The library (the start page, the list page of the installed apps): the title with the compact toolbar beside it (search,
-    filter, sort, "Nach Updates suchen", "Alle aktualisieren (n)" while updates wait, tiles or list; on a narrow page the
+    filter, sort, "Nach Updates suchen", "Alle aktualisieren (n)" while updates wait, big tiles, small tiles or list; on a narrow page the
     toolbar moves under the title), the state in one line (on "Updates" also a waiting update of ThixLauncher), then the installed apps as app tiles with their logo big (or as card rows) and as the last tile "Apps
     hinzufügen" (opens the store), and the actions of the chosen app below, left-aligned from positive to negative,
     Deinstallieren after a gap. "Updates" in the menu is this page with the filter "Mit Update".
@@ -55,13 +55,17 @@
                   Click="OnUpdateAllClick" AutomationProperties.Name="Alle aktualisieren">
             <controls:IconLabel x:Name="UpdateAllLabel" Icon="download" Text="Alle aktualisieren" />
           </Button>
-          <!-- Tiles or list -->
+          <!-- Big tiles, small tiles or list -->
           <Border BorderBrush="{DynamicResource Mat.BorderStrong}" BorderThickness="1" CornerRadius="{DynamicResource Mat.Radius}"
                   Padding="2" VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal" Spacing="2">
               <Button x:Name="TilesButton" Theme="{StaticResource MatButton.Icon}" Classes="view-choice" Click="OnTilesClick"
-                      AutomationProperties.Name="Kacheln" ToolTip.Tip="Kacheln">
+                      AutomationProperties.Name="Große Kacheln" ToolTip.Tip="Große Kacheln">
                 <mat:MatIcon Icon="grid" Size="16" />
+              </Button>
+              <Button x:Name="SmallTilesButton" Theme="{StaticResource MatButton.Icon}" Classes="view-choice" Click="OnSmallTilesClick"
+                      AutomationProperties.Name="Kleine Kacheln" ToolTip.Tip="Kleine Kacheln">
+                <mat:MatIcon Icon="grid-small" Size="16" />
               </Button>
               <Button x:Name="ListButton" Theme="{StaticResource MatButton.Icon}" Classes="view-choice" Click="OnListClick"
                       AutomationProperties.Name="Liste" ToolTip.Tip="Liste">

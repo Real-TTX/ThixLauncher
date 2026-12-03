@@ -48,7 +48,13 @@ public enum AppCardMode
 /// it is not "Öffnen" (Aktualisieren, Installieren: the logo starts), then the state, Info and the star at the right edge, so
 /// the badges and stars of all rows stand in one column.
 /// </para>
-/// The card is built once and shows each new state (<see cref="Show"/>); the version is the tool tip of the texts and, with the
+/// <para>
+/// The small tile (<see cref="AppsView.SmallTiles"/>, the library only) is the logo with the name under it, many in a row like the
+/// home screen of a phone: a click on the logo starts, a dot at its corner says an update waits (or the app is no longer granted), a
+/// small star marks a favourite; no badge and no buttons – the name's tool tip says the rest.
+/// </para>
+/// A library card has a right-click menu (Starten, Aktualisieren, Details, the favourite, Deinstallieren; <see cref="FillMenu"/>),
+/// in every view. The card is built once and shows each new state (<see cref="Show"/>); the version is the tool tip of the texts and, with the
 /// state, the help text for screen readers.
 /// </summary>
 public sealed class AppCard : Decorator
@@ -59,6 +65,17 @@ public sealed class AppCard : Decorator
     private const double InstallSize = 46;
     private const double TileStartSize = 46;
     private const double RowStartSize = 26;
+
+    /// <summary>A small tile (<see cref="AppsView.SmallTiles"/>): the logo, its picture part (room for the dot and the star at its corners) and the name's width.</summary>
+    private const double IconLogoSize = 60;
+    private const double IconArtWidth = 76;
+    private const double IconArtHeight = 68;
+    private const double IconStartSize = 30;
+    internal const double IconNameWidth = 100;
+
+    /// <summary>The dot of a small tile (an update waits, the app is no longer granted) and the star of a favourite, at the logo's corners.</summary>
+    private const double AttentionSize = 16;
+    private const double FavoriteMarkSize = 20;
 
     /// <summary>The play mark's soft halo: a blurred circle this much wider than the mark, in a panel with room for the blur.</summary>
     private const double HaloGrow = 16;
@@ -106,6 +123,31 @@ public sealed class AppCard : Decorator
     private readonly Panel _starSlot = new();
     private readonly Button _star = new();
     private readonly MatIcon _starIcon = new() { Icon = "star", Size = 15, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+    private readonly Border _attention = new()
+    {
+        Width = AttentionSize,
+        Height = AttentionSize,
+        CornerRadius = new CornerRadius(AttentionSize / 2),
+        BorderThickness = new Thickness(2),
+        HorizontalAlignment = HorizontalAlignment.Right,
+        VerticalAlignment = VerticalAlignment.Top,
+        IsHitTestVisible = false,
+        IsVisible = false,
+    };
+
+    private readonly Border _favoriteMark = new()
+    {
+        Width = FavoriteMarkSize,
+        Height = FavoriteMarkSize,
+        CornerRadius = new CornerRadius(FavoriteMarkSize / 2),
+        BorderThickness = new Thickness(1),
+        HorizontalAlignment = HorizontalAlignment.Right,
+        VerticalAlignment = VerticalAlignment.Bottom,
+        IsHitTestVisible = false,
+        IsVisible = false,
+        Child = new MatIcon { Icon = "star", IsFilled = true, Size = 11, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+    };
+
     private Panel _pictureArea = new();
     private Panel? _tileMark;
     private Cursor? _hand;
@@ -161,10 +203,21 @@ public sealed class AppCard : Decorator
             chip.Padding = default;
         }
 
+        _attention.Classes.Add("icon-attention");
+        _favoriteMark.Classes.Add("icon-favorite");
+
         _name.Text = app.Name;
         _tagline.Text = app.Tagline;
         _features.Show(app);
         AutomationProperties.SetName(this, app.Name);
+        if (mode == AppCardMode.Library)
+        {
+            // The right click (and the context key of the chosen card, AppsPage) offers what the card's buttons and the actions below do.
+            var menu = new ContextMenu();
+            menu.Opening += (_, _) => FillMenu(menu);
+            ContextMenu = menu;
+        }
+
         ShowView(view);
     }
 
@@ -188,8 +241,17 @@ public sealed class AppCard : Decorator
     /// <summary>The tile shows the app's first picture as its cover (the store); else the logo big (the library).</summary>
     public bool ShowsCover { get; }
 
-    /// <summary>Tile or row.</summary>
+    /// <summary>Tile, small tile or row.</summary>
     public AppsView View { get; private set; }
+
+    /// <summary>A small tile shows its dot at the logo's corner: an update waits, or the app is no longer granted (the state is the tool tip).</summary>
+    public bool HasAttentionDot => View == AppsView.SmallTiles && _attention.IsVisible;
+
+    /// <summary>A small tile marks a favourite with a small star at the logo's corner (no button: the right click changes it).</summary>
+    public bool HasFavoriteMark => View == AppsView.SmallTiles && _favoriteMark.IsVisible;
+
+    /// <summary>The name of the card (a small tile cuts a long one; its tool tip says the whole).</summary>
+    public TextBlock NameText => _name;
 
     /// <summary>The state shown now.</summary>
     public AppStatus? Status { get; private set; }
@@ -222,7 +284,12 @@ public sealed class AppCard : Decorator
     /// holds installed apps (no "Installiert" there), the store marks the installed ones and not the many others ("Nicht
     /// verfügbar" stays).
     /// </summary>
-    public bool ShowsBadge => View == AppsView.List || _badge.IsVisible;
+    public bool ShowsBadge => View switch
+    {
+        AppsView.List => true,
+        AppsView.Tiles => _badge.IsVisible,
+        _ => false, // a small tile has its dot instead
+    };
 
     /// <summary>The part that starts the app with a click: the picture of a tile, the logo of a row.</summary>
     public Control PictureArea => _pictureArea;
@@ -236,8 +303,8 @@ public sealed class AppCard : Decorator
     /// <summary>The star (Zu Favoriten hinzufügen / Aus Favoriten entfernen).</summary>
     public Button FavoriteButton => _star;
 
-    /// <summary>The card has a star: only installed apps.</summary>
-    public bool HasFavoriteButton => _starSlot.IsVisible;
+    /// <summary>The card has a star: only installed apps, not on a small tile (there the right click changes it).</summary>
+    public bool HasFavoriteButton => View != AppsView.SmallTiles && _starSlot.IsVisible;
 
     /// <summary>The app is a favourite (the star filled).</summary>
     public bool IsFavorite { get; private set; }
@@ -317,20 +384,31 @@ public sealed class AppCard : Decorator
     /// <summary>The buttons of the card Tab reaches, in their order on the card (only the ones shown and enabled).</summary>
     private List<Button> TabStops()
     {
-        Button[] buttons = View == AppsView.Tiles ? [_info, _star, _install] : [_info, _star, _action];
+        Button[] buttons = View switch
+        {
+            AppsView.Tiles => [_info, _star, _install],
+            AppsView.List => [_info, _star, _action],
+            _ => [], // a small tile has no buttons: Enter, Space and the right click
+        };
         return buttons.Where(button => button.IsEffectivelyVisible && button.IsEffectivelyEnabled).ToList();
     }
 
-    /// <summary>Lays the same parts out as a tile or as a row.</summary>
+    /// <summary>Lays the same parts out as a tile, a small tile or a row.</summary>
     public void ShowView(AppsView view)
     {
         View = view;
-        foreach (var part in new Control[] { _logo, _cover, _name, _tagline, _version, _progress, _progressPlate, _badge, _features, _action, _installSlot, _info, _starSlot })
+        foreach (var part in new Control[] { _logo, _cover, _name, _tagline, _version, _progress, _progressPlate, _badge, _features, _action, _installSlot, _info, _starSlot, _attention, _favoriteMark })
         {
             Detach(part);
         }
 
-        Child = view == AppsView.Tiles ? BuildTile() : BuildRow();
+        Child = view switch
+        {
+            AppsView.Tiles => BuildTile(),
+            AppsView.SmallTiles => BuildSmallTile(),
+            _ => BuildRow(),
+        };
+        _name.Classes.Set("icon-name", view == AppsView.SmallTiles);
         ShowTexts();
         ShowBadge();
         if (Status is { } status)
@@ -347,6 +425,15 @@ public sealed class AppCard : Decorator
         ShowTexts();
         _badge.Show(status);
         ShowBadge();
+
+        // A small tile has no badge: a dot at the logo's corner, in the colour of the state, while it asks for attention.
+        var attention = status.HasUpdate || Ui.IsNoLongerGranted(status);
+        _attention.IsVisible = attention;
+        if (attention)
+        {
+            _attention.Use(Border.BackgroundProperty, Ui.StateDotColor(status));
+        }
+
         _progress.IsVisible = _progressPlate.IsVisible = status.IsBusy;
         _progress.IsIndeterminate = status.Progress?.Fraction is null;
         _progress.Value = status.Progress?.Fraction ?? 0;
@@ -392,6 +479,7 @@ public sealed class AppCard : Decorator
     public void ShowFavorite()
     {
         IsFavorite = SettingsService.IsFavorite(App.Id);
+        _favoriteMark.IsVisible = IsFavorite && Status is { IsInstalled: true };
         _star.Classes.Set("on", IsFavorite);
         _starIcon.IsFilled = IsFavorite;
         var tip = AppActions.FavoriteTip(IsFavorite);
@@ -407,6 +495,9 @@ public sealed class AppCard : Decorator
     private Border BuildTile()
     {
         var hasCover = ShowsCover;
+        _name.ClearValue(MaxWidthProperty);
+        _name.FontWeight = FontWeight.SemiBold;
+        _progressPlate.ClearValue(Border.PaddingProperty);
         _name.FontSize = MatTokens.Type.FsLg;
         _tagline.FontSize = MatTokens.Type.FsSm;
         _tagline.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
@@ -566,6 +657,8 @@ public sealed class AppCard : Decorator
         _logo.HorizontalAlignment = HorizontalAlignment.Center;
         _logo.VerticalAlignment = VerticalAlignment.Center;
         _logo.Classes.Add("tile-logo");
+        _name.ClearValue(MaxWidthProperty);
+        _name.FontWeight = FontWeight.SemiBold;
         _name.FontSize = MatTokens.Type.FsLg;
         _tagline.ClearValue(TextBlock.FontSizeProperty);
         _tagline.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
@@ -616,6 +709,141 @@ public sealed class AppCard : Decorator
         Grid.SetColumn(_badge, 3);
         Grid.SetColumn(cornerSlot, 4);
         return row;
+    }
+
+    /// <summary>
+    /// The small tile, like an icon on the home screen of a phone: the logo (a click starts, the play mark on it under the pointer),
+    /// at its corners the dot of the state (an update waits, no longer granted) and the star of a favourite, the name under it in
+    /// one line. No badge, no buttons: the tool tip says state and version, the right click offers the rest. While the app is
+    /// busy its progress runs on a small capsule over the logo's foot.
+    /// </summary>
+    private Panel BuildSmallTile()
+    {
+        _tileTexts = null;
+        _tileMark = null;
+        _logo.Size = IconLogoSize;
+        _logo.Margin = default;
+        _logo.HorizontalAlignment = HorizontalAlignment.Center;
+        _logo.VerticalAlignment = VerticalAlignment.Center;
+        _logo.Classes.Add("tile-logo");
+        _name.FontSize = MatTokens.Type.FsSm;
+        _name.FontWeight = FontWeight.Medium;
+        _name.TextAlignment = TextAlignment.Center;
+        _name.HorizontalAlignment = HorizontalAlignment.Center;
+        _name.MaxWidth = IconNameWidth;
+
+        _progress.MaxWidth = double.PositiveInfinity;
+        _progress.HorizontalAlignment = HorizontalAlignment.Stretch;
+        _progress.VerticalAlignment = VerticalAlignment.Center;
+        _progress.Margin = default;
+        _progressPlate.Child = _progress;
+        _progressPlate.Padding = new Thickness(4, 3);
+        _progressPlate.HorizontalAlignment = HorizontalAlignment.Stretch;
+        _progressPlate.VerticalAlignment = VerticalAlignment.Bottom;
+        _progressPlate.Margin = new Thickness(12, 0, 12, 2);
+
+        var art = NewPictureArea();
+        art.Width = IconArtWidth;
+        art.Height = IconArtHeight;
+        art.HorizontalAlignment = HorizontalAlignment.Center;
+        art.Classes.Add("icon-art");
+        art.Children.AddRange([_logo, StartMark(IconStartSize, 12), _progressPlate, _attention, _favoriteMark]);
+
+        // The card fills its item (AppIcon stretches it) and takes the pointer everywhere: a right click beside a short name is
+        // the card's too; only the logo starts.
+        return new Panel
+        {
+            Background = Brushes.Transparent,
+            Children =
+            {
+                new StackPanel
+                {
+                    Spacing = 6,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Children = { art, _name },
+                },
+            },
+        };
+    }
+
+    /// <summary>
+    /// The right-click menu of a library card, as the app stands now: Starten, Aktualisieren while an update waits, Details, the
+    /// favourite, and after a line Deinstallieren – each only where it applies, disabled where it cannot act now (busy, the
+    /// organisation forbids changes).
+    /// </summary>
+    private void FillMenu(ContextMenu menu)
+    {
+        var items = new List<Control>();
+        if (Status is not { } status)
+        {
+            menu.ItemsSource = items;
+            return;
+        }
+
+        if (status.IsInstalled)
+        {
+            var start = AppActions.Start(status);
+            items.Add(MenuItemOf("Starten", "play", start is not null, () => ActionRequested?.Invoke(this, AppAction.Open)));
+        }
+
+        if (MainAction.Action is AppAction.Update or AppAction.Install)
+        {
+            var action = MainAction.Action.Value;
+            items.Add(MenuItemOf(MainAction.Text, MainAction.Icon, true, () => ActionRequested?.Invoke(this, action)));
+        }
+
+        items.Add(MenuItemOf("Details", "info", true, () => DetailsRequested?.Invoke(this, EventArgs.Empty)));
+        if (status.IsInstalled)
+        {
+            var isFavorite = IsFavorite;
+            items.Add(MenuItemOf(AppActions.FavoriteTip(isFavorite), "star", true, () => FavoriteRequested?.Invoke(this, !isFavorite)));
+            items.Add(new Separator());
+            items.Add(MenuItemOf("Deinstallieren", "trash", AppActions.CanUninstall(status), () => ActionRequested?.Invoke(this, AppAction.Uninstall)));
+        }
+
+        menu.ItemsSource = items;
+    }
+
+    private static MenuItem MenuItemOf(string text, string icon, bool isEnabled, Action run)
+    {
+        var item = new MenuItem
+        {
+            Header = text,
+            Icon = new MatIcon { Icon = icon, Size = 16 },
+            IsEnabled = isEnabled,
+        };
+        item.Click += (_, e) =>
+        {
+            e.Handled = true;
+            run();
+        };
+        return item;
+    }
+
+    /// <summary>The menu items of the right click as it would open now (tests): their words, disabled ones in brackets.</summary>
+    internal IReadOnlyList<string> MenuTexts()
+    {
+        if (ContextMenu is not { } menu)
+        {
+            return [];
+        }
+
+        FillMenu(menu);
+        return (menu.ItemsSource as IEnumerable<Control> ?? []).Select(item => item switch
+        {
+            MenuItem { IsEnabled: true } enabled => (string)enabled.Header!,
+            MenuItem disabled => $"({disabled.Header})",
+            _ => "-",
+        }).ToList();
+    }
+
+    /// <summary>Runs the menu item with these words (tests).</summary>
+    internal void ClickMenuItem(string text)
+    {
+        FillMenu(ContextMenu!);
+        var item = ((IEnumerable<Control>)ContextMenu!.ItemsSource!).OfType<MenuItem>().Single(item => (string)item.Header! == text);
+        item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
     }
 
     private void ShowTheme() => Classes.Set("dark", ActualThemeVariant == ThemeVariant.Dark);
@@ -754,6 +982,10 @@ public sealed class AppCard : Decorator
         }
 
         _version.Text = VersionText;
+        // A small tile shows only the name: the rest is its tool tip (the name may be cut there too).
+        ToolTip.SetTip(_name, View == AppsView.SmallTiles
+            ? $"{App.Name}{Environment.NewLine}{App.Tagline}{Environment.NewLine}{(status.IsBusy ? Ui.BusyLine(status) : Ui.StateText(status))} · {VersionText}"
+            : null);
         if (_tileTexts is null)
         {
             _tagline.Text = App.Tagline;

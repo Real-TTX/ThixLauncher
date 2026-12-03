@@ -47,7 +47,7 @@ internal static class Snapshot
     private static readonly string[] ThemedPictures =
     [
         "setup-welcome", "setup-options", "setup-progress", "setup-finish", "setup-update", "setup-uninstall",
-        "main-apps", "main-apps-hover", "main-list", "main-list-hover", "main-store", "main-installing", "main-store-tiles", "main-store-hover", "main-updating", "main-detail", "main-detail-changes", "main-settings", "main-settings-cloud-code", "main-settings-cloud", "main-store-personal", "main-detail-personal-revoked", "main-about", "main-folded", "dialog-install-options", "dialog-uninstall", "toast",
+        "main-apps", "main-apps-hover", "main-list", "main-list-hover", "main-apps-small", "main-apps-small-hover", "main-store", "main-installing", "main-store-tiles", "main-store-hover", "main-updating", "main-detail", "main-detail-changes", "main-settings", "main-settings-cloud-code", "main-settings-cloud", "main-store-personal", "main-detail-personal-revoked", "main-about", "main-folded", "dialog-install-options", "dialog-uninstall", "toast",
     ];
 
     /// <summary>Every file a snapshot writes (the tray icons are the same in both themes).</summary>
@@ -125,6 +125,8 @@ internal static class Snapshot
                 ResetSample(system);
                 RenderSetup(folder, theme, report);
                 RenderMainWindow(folder, theme, report);
+                RenderSmallTiles(folder, theme, report, system);
+                ResetSample(system);
                 RenderToast(folder, theme, report);
             }
 
@@ -151,6 +153,40 @@ internal static class Snapshot
         SettingsService.SetFavorite("thixclip", true);
         AppService.ResetForTests();
         Wait(AppService.RefreshAsync());
+    }
+
+    /// <summary>
+    /// The library as small tiles (<c>main-apps-small</c>): the view is made for many apps, so for this picture ten more are installed in
+    /// their newest version (only ThixClip's update waits: its dot), ThixClip chosen and a favourite (its star); then <c>main-apps-small-hover</c>
+    /// with the pointer on ThixFred's logo (the play mark). The caller resets the sample afterwards.
+    /// </summary>
+    private static void RenderSmallTiles(string folder, string theme, SnapshotReport report, SampleAppSystem system)
+    {
+        string[] more = ["thixnote", "thixcalendar", "thixsync", "thixpdf", "thixshot", "thixtunnel", "thixcleaner", "thixgate", "thixscribe", "thixdock"];
+        foreach (var id in more)
+        {
+            var latest = AppService.Get(id).Latest?.Version.Text ?? "1.0.0-20261116";
+            system.Add(AppCatalog.Find(id)!, latest);
+        }
+
+        Wait(AppService.RefreshAsync());
+        var window = new MainWindow();
+        window.ShowWindow();
+        window.Width = 1180;
+        window.Height = 760;
+        Settle(window, waitLonger: true);
+        window.Apps.ShowView(AppsView.SmallTiles, remember: false);
+        window.Apps.Select("thixclip");
+        Settle(window, waitLonger: true);
+        Save(window, folder, $"main-apps-small-{theme}.png", report);
+
+        var fred = window.Apps.Cards.Single(card => card.App.Id == "thixfred");
+        PointAt(window, fred.PictureArea);
+        Save(window, folder, $"main-apps-small-hover-{theme}.png", report);
+        window.MouseMove(new Point(window.Width - 200, 30));
+        window.Apps.ShowView(AppsView.Tiles, remember: false);
+        Settle(window);
+        window.Close();
     }
 
     /// <summary>

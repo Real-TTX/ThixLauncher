@@ -51,6 +51,26 @@ public sealed class AddAppsCard : Decorator
             return;
         }
 
+        if (view == AppsView.SmallTiles)
+        {
+            // A small tile like the apps' own: the plus where their logo stands, the short name under it.
+            var iconPlus = Plus(52, 22);
+            var iconArt = new Panel { Width = 76, Height = 68, HorizontalAlignment = HorizontalAlignment.Center, Children = { iconPlus } };
+            var iconName = new TextBlock
+            {
+                Text = "Hinzufügen",
+                FontSize = MatTokens.Type.FsSm,
+                FontWeight = FontWeight.Medium,
+                TextAlignment = TextAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                MaxWidth = AppCard.IconNameWidth,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+            }.Use(TextBlock.ForegroundProperty, "Mat.AccentText");
+            var icon = new StackPanel { Spacing = 6, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Children = { iconArt, iconName } };
+            Child = new Panel { Background = Brushes.Transparent, Children = { icon } }; // the whole small tile takes the click
+            return;
+        }
+
         var rowLine = new TextBlock { Text = LongLine, TextWrapping = TextWrapping.Wrap }
             .Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         var rowPlus = Plus(60, 26);
