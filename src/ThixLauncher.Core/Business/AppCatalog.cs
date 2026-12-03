@@ -280,11 +280,12 @@ public static class AppCatalog
             Tagline = "USB-Sticks und SD-Karten erstellen",
             Description = "So einfach wie Rufus: ein Image auf USB-Stick, SD-Karte oder externes Laufwerk – Windows- und Linux-Installer, Raspberry Pi OS " +
                           "mit Einrichtung (Benutzer, WLAN, SSH), jedes .img, auch gepackt. Images gleich in ThixFlash herunterladen – immer die neuesten " +
-                          "Versionen mit Prüfsumme, auch ältere zur Wahl: Windows 11 von Microsoft, Ubuntu, Debian, Fedora, Linux Mint, Kali, Arch und Tails, " +
-                          "Proxmox, TrueNAS, OPNsense und Home Assistant, Werkzeuge wie ShredOS zum sicheren Löschen, GParted, Clonezilla und Memtest86+, " +
-                          "die Systeme für den Raspberry Pi. Windows-Sticks mit den Optionen von Rufus (ohne TPM-Prüfung, lokales Konto …) und Windows To " +
-                          "Go, eigene Dateien mit auf den Stick, Sticks sichern und wiederherstellen, prüfen und formatieren; mit der MatCloud sind die " +
-                          "Profile auf allen Computern gleich.",
+                          "Versionen mit Prüfsumme, auch ältere zur Wahl: Windows 11 von Microsoft, Windows Server und Windows 11 Enterprise als " +
+                          "Testversion, Ubuntu, Debian, Fedora, Linux Mint, Kali, Arch und Tails, Proxmox, TrueNAS, Unraid, OPNsense und Home Assistant, " +
+                          "Werkzeuge wie ShredOS zum sicheren Löschen, GParted, Clonezilla und Memtest86+, die Systeme für den Raspberry Pi. " +
+                          "Windows-Sticks mit den Optionen von Rufus (ohne TPM-Prüfung, lokales Konto …) und Windows To Go, Unraid-Sticks wie mit Unraids " +
+                          "USB Creator – Servername und feste IP-Adresse gleich mit –, eigene Dateien mit auf den Stick, Sticks sichern und " +
+                          "wiederherstellen, prüfen und formatieren; mit der MatCloud sind die Profile auf allen Computern gleich.",
             Icon = "hard-drive",
             Repository = "Real-TTX/ThixFlash",
             Feed = FeedKind.ChannelManifest,
@@ -299,7 +300,8 @@ public static class AppCatalog
             [
                 new AppScreenshot("main-write-windows-light.png", "Stick erstellen: Image, Laufwerk, Optionen"),
                 new AppScreenshot("download-windows-light.png", "Images herunterladen: Windows, Linux, Server & NAS, Werkzeuge, Raspberry Pi"),
-                new AppScreenshot("download-server-light.png", "Proxmox, TrueNAS & Co. – die neuesten Versionen zur Wahl"),
+                new AppScreenshot("download-server-light.png", "Proxmox, TrueNAS, Unraid & Co. – die neuesten Versionen zur Wahl"),
+                new AppScreenshot("main-write-unraid-light.png", "Unraid-Stick mit Servername und fester IP-Adresse"),
                 new AppScreenshot("download-tools-light.png", "Werkzeuge: Festplatten sicher löschen, partitionieren, klonen, RAM prüfen"),
                 new AppScreenshot("main-write-windows-options-light.png", "Windows-Optionen wie bei Rufus"),
                 new AppScreenshot("main-write-pi-light.png", "Raspberry Pi einrichten: Benutzer, WLAN, SSH"),

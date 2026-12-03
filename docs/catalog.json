@@ -366,7 +366,7 @@
       "shortName": "flash",
       "name": "ThixFlash",
       "tagline": "USB-Sticks und SD-Karten erstellen",
-      "description": "So einfach wie Rufus: ein Image auf USB-Stick, SD-Karte oder externes Laufwerk – Windows- und Linux-Installer, Raspberry Pi OS mit Einrichtung (Benutzer, WLAN, SSH), jedes .img, auch gepackt. Images gleich in ThixFlash herunterladen – immer die neuesten Versionen mit Prüfsumme, auch ältere zur Wahl: Windows 11 von Microsoft, Ubuntu, Debian, Fedora, Linux Mint, Kali, Arch und Tails, Proxmox, TrueNAS, OPNsense und Home Assistant, Werkzeuge wie ShredOS zum sicheren Löschen, GParted, Clonezilla und Memtest86+, die Systeme für den Raspberry Pi. Windows-Sticks mit den Optionen von Rufus (ohne TPM-Prüfung, lokales Konto …) und Windows To Go, eigene Dateien mit auf den Stick, Sticks sichern und wiederherstellen, prüfen und formatieren; mit der MatCloud sind die Profile auf allen Computern gleich.",
+      "description": "So einfach wie Rufus: ein Image auf USB-Stick, SD-Karte oder externes Laufwerk – Windows- und Linux-Installer, Raspberry Pi OS mit Einrichtung (Benutzer, WLAN, SSH), jedes .img, auch gepackt. Images gleich in ThixFlash herunterladen – immer die neuesten Versionen mit Prüfsumme, auch ältere zur Wahl: Windows 11 von Microsoft, Windows Server und Windows 11 Enterprise als Testversion, Ubuntu, Debian, Fedora, Linux Mint, Kali, Arch und Tails, Proxmox, TrueNAS, Unraid, OPNsense und Home Assistant, Werkzeuge wie ShredOS zum sicheren Löschen, GParted, Clonezilla und Memtest86+, die Systeme für den Raspberry Pi. Windows-Sticks mit den Optionen von Rufus (ohne TPM-Prüfung, lokales Konto …) und Windows To Go, Unraid-Sticks wie mit Unraids USB Creator – Servername und feste IP-Adresse gleich mit –, eigene Dateien mit auf den Stick, Sticks sichern und wiederherstellen, prüfen und formatieren; mit der MatCloud sind die Profile auf allen Computern gleich.",
       "repository": "Real-TTX/ThixFlash",
       "manifest": "https://github.com/Real-TTX/ThixFlash/releases/download/release-channel/thixflash-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixflash.png",
@@ -392,8 +392,13 @@
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/download-server-light.png",
-          "caption": "Proxmox, TrueNAS & Co. – die neuesten Versionen zur Wahl",
+          "caption": "Proxmox, TrueNAS, Unraid & Co. – die neuesten Versionen zur Wahl",
           "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/download-server-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-write-unraid-light.png",
+          "caption": "Unraid-Stick mit Servername und fester IP-Adresse",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-write-unraid-dark.png"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/download-tools-light.png",
