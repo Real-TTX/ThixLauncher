@@ -18,7 +18,7 @@ MatCloud, store and launcher: **docs/PERSONAL-APPS.md**). The store also rules t
 offered, an installed one stays (`CatalogService.IsHidden`, `public-rules.json`). UI language German; code, comments and identifiers English. The sister projects are the reference: ThixClip
 (`../ThixClip`, structure, setup, update) and MatDesign (`../MatDesign`, MatDesktop and the rules DESK, TRAY, SETUP).
 
-Stack: **.NET 10**, C#, **Avalonia 11.3** with **MatDesktop 0.3.0** (copied from MatDesign). No database: the state of the
+Stack: **.NET 10**, C#, **Avalonia 11.3** with **MatDesktop 0.4.0** (copied from MatDesign). No database: the state of the
 apps is read from the system and GitHub; settings are `settings.json`.
 
 ## Build / run / test
@@ -81,7 +81,7 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
   Models/               ThixApp (catalog entry: feed kind, package patterns, Windows uninstall key or MSI upgrade code, mac bundle,
                         Screenshots = AppScreenshot(file in ScreenshotFolder, caption)), AppChange (a commit),
                         AppVersion (release / nightly / local, build number compare), AppRelease, InstalledApp, AppStatus + AppState,
-                        AppQuery (search, AppFilter, AppSort), AppSettings (theme, AppChannel, updates, AppsView tiles / list / small tiles, Cloud = CloudSettings – only CloudService
+                        AppQuery (search, AppFilter, AppSort), AppSettings (theme, AppChannel, updates, AppsView tiles / list / small tiles, the main window WindowX / WindowY / WindowWidth / WindowHeight / WindowMode – MatDesktop's MatWindowPlacement, only SettingsService.Remember writes it –, Cloud = CloudSettings – only CloudService
                         writes it –, ConnectInstalledApps, FavoriteApps = app ids in the order they were starred – only SettingsService.SetFavorite
                         writes it, Update/Remember keep it), UpdateManifest (+ "installer"), BusinessException; ThixApp.CloudApp = its id at MatCloud;
                         ThixApp.Features = AppFeature (Cloud = it syncs through MatCloud, exactly the apps with a CloudApp; Mcp = AI assistants
@@ -184,7 +184,9 @@ src/ThixLauncher        (Avalonia app)
                         second button, Start (the installed version – also while an update waits; null while busy / not installed / no program
                         file: the click on a picture, a double click, Space), FavoriteTip ("Zu Favoriten hinzufügen" / "Aus Favoriten entfernen"),
                         may it be removed, RunAsync (asks the install options before a first install, asks before removing)
-  MainWindow            MatTitleBar (logo, word mark, then after a hairline "Favoriten" with the INSTALLED FAVOURITES to start – in the order
+  MainWindow            starts where it was (MatWindow.RestorePlacement: off the screens connected now centred in its default size, maximised or full screen again
+                        on the screen where it was – else the primary one – with normal bounds that fit; PlacementChanged → SettingsService.Remember);
+                        MatTitleBar (logo, word mark, then after a hairline "Favoriten" with the INSTALLED FAVOURITES to start – in the order
                         they were starred, AppService.InstalledFavorites; the whole strip gone when there is none; ghost buttons with the logo,
                         tool tip "<Name> starten", the start on a worker; FavoriteButtons / ShowsFavorites for tests), MatNav (Bibliothek, Store, Updates (n) = the
                         library filtered, Einstellungen; foot: the cloud state → Einstellungen › Cloud, version = About, fold), page host; an app's page goes back to where it was
