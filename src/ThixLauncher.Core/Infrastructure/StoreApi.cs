@@ -537,6 +537,40 @@ internal static partial class StoreApi
         return types;
     }
 
+    /// <summary>The address of an app's page on the website: <see cref="BaseUrl"/>/apps/&lt;short name&gt;.</summary>
+    public static string WebPageUrl(string shortName) => $"{BaseUrl}/apps/{Uri.EscapeDataString(shortName)}";
+
+    /// <summary>
+    /// Is the app's page on the website there for everybody? True for 200, false for 404 (the store hides the app from visitors), null
+    /// when the website cannot say now (no connection, another status, a redirect – which is not followed). Nothing is read but the
+    /// status, no ticket goes along. Never throws but for cancellation.
+    /// </summary>
+    public static async Task<bool?> WebPageExistsAsync(string shortName, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, WebPageUrl(shortName));
+        request.Headers.UserAgent.ParseAdd(AppInfo.UserAgent);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(RequestTimeout);
+        try
+        {
+            using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            return response.StatusCode switch
+            {
+                System.Net.HttpStatusCode.OK => true,
+                System.Net.HttpStatusCode.NotFound => false,
+                _ => null,
+            };
+        }
+        catch (HttpRequestException)
+        {
+            return null;
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return null; // the timeout
+        }
+    }
+
     /// <summary>Sends a request to the store and reads its JSON answer (at most <paramref name="maxBytes"/>); every error is a <see cref="StoreAnswerException"/>.</summary>
     private static async Task<JsonDocument> SendAsync(HttpRequestMessage request, int maxBytes, CancellationToken cancellationToken)
     {

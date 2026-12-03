@@ -93,7 +93,7 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
   Business/             AppCatalog (the apps), WebCatalog (docs/catalog.json for the website; per app "features": id, name, description – "cloud" stays for older readers), StoreService (the store's talk with GitHub WITHOUT the API: PictureAsync – raw.githubusercontent.com
                         /<repo>/main/<ScreenshotFolder>/<file>, kept in <data>/store/<app>/, asked again once a day with the ETag, "-dark" first in
                         the dark theme, only PNG, safe names –, ChangesAsync – github.com/<repo>/commits/<main|dev>.atom, first line of the
-                        whole message, 6 h in memory –, Featured = the first app not installed), AppService (state per app in memory, Query/Count, RefreshAsync, DetectInstalledAsync, InstallAsync = install or
+                        whole message, 6 h in memory –, Featured = the first app not installed; WebPageUrl = the app's page thixapps.de/apps/<short name> to share – null for a personal app –, CheckWebPageAsync = whether that page is there for everybody: StoreApi.WebPageExistsAsync, 200 Public / 404 NotPublic – the store hides the app from visitors – / else Unknown, kept 1 h), AppService (state per app in memory, Query/Count, RefreshAsync, DetectInstalledAsync, InstallAsync = install or
                         update with download + SHA-256, UninstallAsync, LaunchAsync, UpdateAllAsync, InstalledFavorites = the favourites that are
                         installed, in their order – title bar and tray –; one action per app; all checks; every
                         call to the system on a worker thread, the state read by the UI never asks the system – HasDetected after the
@@ -142,12 +142,12 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
   Infrastructure/       ReleaseFeed (manifest of a rolling channel, GitHub release list, download with checksum – another status throws
                         DownloadException –; FeedKind.Store through StoreApi with the ticket the business layer gives: file name against the
                         app's pattern without IgnoreCase, the release signature, the address; HandlerForTests),
-                        StoreApi (thixapps.de /thix-store/api/v1/{issuers,catalog,release}: its own client, no redirect, no decompression,
+                        StoreApi (thixapps.de /thix-store/api/v1/{issuers,catalog,release}, and WebPageUrl / WebPageExistsAsync for an app's page on the website: its own client, no redirect, no decompression,
                         no Authorization; JSON with JsonDocument / Utf8JsonWriter; the release's "installer" block by hand and checked –
                         ReadInstaller, a bad one makes the answer invalid –; StoreAnswerException = status + code only from a JSON
                         "error"; a package pattern that runs out of its 1 s does not match; DownloadAsync from the signed address: two GitHub hosts only, never more than "size" bytes; HandlerForTests),
                         ReleaseSignature (the statement of §4.7, ES256 / P1363, Keys compiled in – empty until the owner made the key –,
-                        KeysForTests), SampleStore (the store in memory: the ticket checked like the plugin, Apps / Grants / Revoke /
+                        KeysForTests), SampleStore (the store in memory – also the website's pages /apps/<short name>: 404 for an app in PublicHidden, WebPageCalls –: the ticket checked like the plugin, Apps / Grants / Revoke /
                         Releases, ThixLab with a logo and ThixBeta, the cases RedirectTo, PlainText429, Bare404, NotConfigured,
                         TamperedSha, UnsignedRelease, ForeignUrlHost, OversizedDownload, ExpireNextDownloads, RefuseNextTickets,
                         RawInstallers, UnknownPlatform, KnownLogosSeen and its counters), SamplePicture (also Logo: a square sample logo),
@@ -199,7 +199,7 @@ src/ThixLauncher        (Avalonia app)
                         SettingsService.Remember; the last tile AddAppsCard "Apps hinzufügen" opens the store; a click on an app's picture
                         (a row's or small tile's logo), a double click anywhere on it or Space STARTS it, a click on its texts only chooses it, Info or Enter
                         opens its page; the right click on a card – or the context key / Shift+F10 on the chosen one (OnListContextRequested) –
-                        opens its menu (AppCard.FillMenu: Starten, Aktualisieren, Details, the favourite, Deinstallieren); actions of the chosen app below), StorePage (every app: one big – picture, logo, name with its feature chips, text, state, main
+                        opens its menu (AppCard.FillMenu: Starten, Aktualisieren, Details, the favourite, Teilen …, Deinstallieren); actions of the chosen app below), StorePage (every app: one big – picture, logo, name with its feature chips, text, state, main
                         action, "Mehr erfahren", ‹ n / 8 › –, then all as poster tiles with their cover; a click on a tile or its Info opens
                         its page, the picture of an installed app starts it, the round install button of one not installed installs it with
                         one click; search hides the big one; both pages reconcile their cards with AppService.Apps on AppsChanged – new cards, gone
@@ -260,6 +260,7 @@ src/ThixLauncher        (Avalonia app)
                         round plus where the logo stands; the line short, the whole sentence its tool tip), FadePanel (its children fade out
                         at its foot: an opacity mask), AppPicture (a picture of the store: loads when shown and on a theme change, the logo
                         stands in; class light-in-dark when the dark theme has only the light picture),
+                        ShareFlyout ("Teilen": the link to the app's page on thixapps.de, "Link kopieren" – the clipboard of its window –, "Im Browser öffnen"; when it opens it asks CheckWebPageAsync and offers nothing for a page hidden from visitors; from the app page's ShareButton, the store's HeroShare and the library card's menu "Teilen …"),
                         AppLogo (a personal app: its PNG of the store decoded in the background – Ui.PersonalLogoAsync, kept by id + SHA-256,
                         never a missing one –; an icon the sprite lacks is "apps"), StateBadge ("Nicht mehr freigegeben", also in the
                         library), FeatureChips (an app's features: icon + word in Mat.AccentText on Mat.AccentSoft, the meaning as tool tip; on a

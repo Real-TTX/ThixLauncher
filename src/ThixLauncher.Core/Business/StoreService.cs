@@ -40,6 +40,8 @@ public static partial class StoreService
 
     private static readonly ConcurrentDictionary<string, Task<string?>> Loading = new(StringComparer.OrdinalIgnoreCase);
     private static readonly ConcurrentDictionary<string, (DateTimeOffset At, IReadOnlyList<AppChange> Changes)> ChangesCache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly ConcurrentDictionary<string, (DateTimeOffset At, WebPageState State)> WebPages = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly TimeSpan WebPageMaxAge = TimeSpan.FromHours(1);
 
     /// <summary>The folder of the pictures kept.</summary>
     public static string PictureFolder => Path.Combine(AppPaths.DataDirectory, "store");
@@ -54,6 +56,51 @@ public static partial class StoreService
 
     /// <summary>The branch the changes of the current channel come from: release = main, nightly = dev.</summary>
     public static string ChangesBranch => AppService.Channel == AppVersion.Nightly ? "dev" : "main";
+
+    /// <summary>
+    /// The address to share an app by: its page on the website (thixapps.de/apps/&lt;short name&gt;); null for a personal app, which is
+    /// never on the website. Whether the page is there for everybody says <see cref="CheckWebPageAsync"/>.
+    /// </summary>
+    public static string? WebPageUrl(ThixApp app) => app.IsPersonal || app.ShortName.Length == 0 ? null : StoreApi.WebPageUrl(app.ShortName);
+
+    /// <summary>
+    /// Asks the website whether the page of <paramref name="app"/> is there for everybody (the store hides an app that is not
+    /// "Öffentlich" from its visitors – a link to it would end in "not found"). The answer is kept 1 hour; no connection is
+    /// <see cref="WebPageState.Unknown"/> and asked again next time. A worker thread; never throws.
+    /// </summary>
+    public static async Task<WebPageState> CheckWebPageAsync(ThixApp app, CancellationToken cancellationToken = default)
+    {
+        if (WebPageUrl(app) is null)
+        {
+            return WebPageState.None;
+        }
+
+        if (WebPages.TryGetValue(app.Id, out var kept) && AppClock.UtcNow - kept.At < WebPageMaxAge)
+        {
+            return kept.State;
+        }
+
+        try
+        {
+            var exists = await Task.Run(() => StoreApi.WebPageExistsAsync(app.ShortName, cancellationToken), cancellationToken);
+            var state = exists switch
+            {
+                true => WebPageState.Public,
+                false => WebPageState.NotPublic,
+                null => WebPageState.Unknown,
+            };
+            if (state != WebPageState.Unknown)
+            {
+                WebPages[app.Id] = (AppClock.UtcNow, state);
+            }
+
+            return state;
+        }
+        catch (OperationCanceledException)
+        {
+            return WebPageState.Unknown;
+        }
+    }
 
     /// <summary>The page with every change of <paramref name="app"/> in the current channel.</summary>
     public static string ChangesPage(ThixApp app) => app.IsPersonal ? "" : $"https://github.com/{app.Repository}/commits/{ChangesBranch}";
@@ -136,6 +183,7 @@ public static partial class StoreService
     {
         Loading.Clear();
         ChangesCache.Clear();
+        WebPages.Clear();
     }
 
     /// <summary>The entries of a commit feed: the first line of the message, the time, the page of the commit.</summary>
@@ -269,4 +317,20 @@ public static partial class StoreService
 
     [GeneratedRegex("^[A-Za-z0-9_.-]{1,120}\\.png$", RegexOptions.CultureInvariant)]
     private static partial Regex SafePictureName();
+}
+
+/// <summary>Whether an app's page on the website can be shared (<see cref="StoreService.CheckWebPageAsync"/>).</summary>
+public enum WebPageState
+{
+    /// <summary>The app has no page (a personal app).</summary>
+    None,
+
+    /// <summary>The page is there for everybody: the link can be shared.</summary>
+    Public,
+
+    /// <summary>The store hides the app from the website's visitors (404): a link would end in "not found".</summary>
+    NotPublic,
+
+    /// <summary>The website could not say now (no connection): the link is offered with that hint.</summary>
+    Unknown,
 }

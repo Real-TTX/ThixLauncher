@@ -83,6 +83,7 @@ public partial class AppDetailPage : UserControl
         PersonalChip.IsVisible = app.IsPersonal;
         ChangesTab.IsVisible = !app.IsPersonal;
         ProjectButton.IsVisible = !app.IsPersonal;
+        ShareButton.IsVisible = StoreService.WebPageUrl(app) is not null;
         if (app.IsPersonal && Tabs.SelectedItem == ChangesTab)
         {
             Tabs.SelectedItem = OverviewTab;
@@ -384,6 +385,18 @@ public partial class AppDetailPage : UserControl
     private async void OnSecondaryClick(object? sender, RoutedEventArgs e) => await RunAsync(AppAction.Open);
 
     private async void OnUninstallClick(object? sender, RoutedEventArgs e) => await RunAsync(AppAction.Uninstall);
+
+    /// <summary>The flyout of the last "Teilen" (tests).</summary>
+    internal ShareFlyout? Share { get; private set; }
+
+    private void OnShareClick(object? sender, RoutedEventArgs e)
+    {
+        if (_app is { } app && StoreService.WebPageUrl(app) is not null)
+        {
+            Share = new ShareFlyout(app);
+            Share.ShowAt(ShareButton);
+        }
+    }
 
     private void OnProjectClick(object? sender, RoutedEventArgs e)
     {
