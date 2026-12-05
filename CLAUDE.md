@@ -5,7 +5,7 @@ Guidance for working in this repository. Keep it in sync with the code: update i
 ## What ThixLauncher is
 
 The launcher of the Thix apps for **Windows and macOS** (desktop app, tray / menu bar): it installs the apps with one
-click, keeps them up to date, starts them and removes them. The catalog has **KommasKorrektus** (the editing studio; the store offers it only to the accounts it is granted to, rule "Nur freigegeben"), **ThixBar** (widgets for the task bar and the menu bar), **ThixCalc**, **ThixCalendar**, **ThixCleaner**, **ThixClip**, **ThixContacts**, **ThixDock**, **ThixFlash**, **ThixFred**, **ThixGlide** (one mouse and keyboard for several computers), **ThixGate**, **ThixMail**, **ThixNote**, **ThixPaper**, **ThixPdf**, **ThixPhoto**, **ThixScribe**, **ThixSense** (hardware monitor), **ThixShot**, **ThixShow**, **ThixSpace**, **ThixSync**, **ThixTunnel** and **ThixWrite**
+click, keeps them up to date, starts them and removes them. The catalog has **KommasKorrektus** (the editing studio; the store offers it only to the accounts it is granted to, rule "Nur freigegeben"), **ThixBar** (widgets for the task bar and the menu bar), **ThixBill** (invoices, quotes and expenses), **ThixCalc**, **ThixCalendar**, **ThixCleaner**, **ThixClip**, **ThixContacts**, **ThixDock**, **ThixFlash**, **ThixFred**, **ThixGlide** (one mouse and keyboard for several computers), **ThixGate**, **ThixMail**, **ThixNote**, **ThixPaper**, **ThixPdf**, **ThixPhoto**, **ThixScribe**, **ThixSense** (hardware monitor), **ThixShot**, **ThixShow**, **ThixSpace**, **ThixSync**, **ThixTunnel** and **ThixWrite**
 (`AppCatalog`; ThixWrite, ThixCalc, ThixShow, ThixContacts and ThixMail come from ThixOffice, one repository with shared rolling releases); a new app is one entry there plus its logo in `src/ThixLauncher/Assets/apps/<id>.png`. Every app has a `ShortName` ("clip"): its page on the website is thixapps.de/apps/<short name>. Its `Features` (`AppFeature`: Cloud, MCP – extensible, words in `AppFeatures`) are chips in the store and in the catalog of the website; Cloud goes with `CloudApp` (a test holds them together), no app has MCP yet, a personal app has none. The website (MatCMS plugin `thix-store`) reads **`docs/catalog.json`** = `WebCatalog.Json()` from main; `WebCatalogTests` keeps the file equal to the catalog (`THIXLAUNCHER_WRITE_CATALOG=1 dotnet test` writes it). The apps come
 straight from their GitHub releases (public, no token), every package is checked by **SHA-256** before it runs.
 With **MatCloud** (`../MatCloud`, the cloud of the Thix apps) the launcher signs in once and
@@ -63,7 +63,7 @@ apps is read from the system and GitHub; settings are `settings.json`.
   every compiled-in key (its id is its thumbprint, x and y 32 bytes each).
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (installed Edge, headless) into
   `branding/png` and `src/ThixLauncher/Assets`.
-- **MatCloud contract** (`src/ThixLauncher.Core/MatCloud/`: routes, DTOs, `MatCloudClient`, `CloudHandoff`, `Store/` – contract 1.21.0) is a COPY from MatCloud
+- **MatCloud contract** (`src/ThixLauncher.Core/MatCloud/`: routes, DTOs, `MatCloudClient`, `CloudHandoff`, `Store/` – contract 1.22.0) is a COPY from MatCloud
   (`src/MatCloud.Contract`): never edit it here. Copy it again with `node ../MatCloud/tools/contract-copy.js src/ThixLauncher.Core`;
   `UiTests.The_copy_of_the_MatCloud_contract_is_unchanged` holds the files to `matcloud.version`.
 - **MatDesktop** (`src/ThixLauncher/MatDesktop/`) is a COPY from MatDesign (branch `dev`,
@@ -75,7 +75,7 @@ apps is read from the system and GitHub; settings are `settings.json`.
 
 ```
 src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrastructure, platforms
-  MatCloud/             COPY of MatCloud's contract (never edited here, 1.21.0): CloudContract, CloudApps, the sign-in DTOs, DeviceHandoff*, MatCloudClient,
+  MatCloud/             COPY of MatCloud's contract (never edited here, 1.22.0): CloudContract, CloudApps, the sign-in DTOs, DeviceHandoff*, MatCloudClient,
                         CloudHandoff (the hand-over file per app in %LOCALAPPDATA%ThixMatCloudhandoff), Store/ (StoreContract, StoreTicket,
                         RequestStoreTicketAsync: the ticket of MatCloud for the store)
   Models/               ThixApp (catalog entry: feed kind, package patterns, Windows uninstall key or MSI upgrade code, mac bundle,
