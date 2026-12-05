@@ -662,6 +662,47 @@
       ]
     },
     {
+      "id": "thixpaper",
+      "shortName": "paper",
+      "name": "ThixPaper",
+      "tagline": "Dokumente verwalten",
+      "description": "Die Dokumentenverwaltung für den Schreibtisch, wie MatPaper – ohne Datenbank, die nur ein Computer lesen kann: Die Dokumente liegen als Dateien in lesbaren Ordnern (Korrespondent/Jahr/Typ/Datum Titel), ihre Angaben stehen in .matpaper.json daneben. Die Bibliothek darf auf der NAS liegen – mehrere Computer sehen sie zugleich – oder in MatPaper. Eingang mit Texterkennung und Vorschlägen, Volltextsuche, Korrespondenten, Tags und Projekte; mit der MatCloud sind die Bibliotheken auf allen Computern gleich.",
+      "repository": "Real-TTX/ThixPaper",
+      "manifest": "https://github.com/Real-TTX/ThixPaper/releases/download/release-channel/thixpaper-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixpaper.png",
+      "project": "https://github.com/Real-TTX/ThixPaper",
+      "cloud": true,
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPaper/main/docs/images/main-documents-light.png",
+          "caption": "Alle Dokumente mit Korrespondenten, Tags und Beträgen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPaper/main/docs/images/main-documents-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPaper/main/docs/images/main-document-inbox-light.png",
+          "caption": "Der Eingang: was der Text eines Scans sagt",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPaper/main/docs/images/main-document-inbox-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPaper/main/docs/images/main-documents-list-light.png",
+          "caption": "Die Liste mit Volltextsuche und Filtern",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPaper/main/docs/images/main-documents-list-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPaper/main/docs/images/main-library-connection-light.png",
+          "caption": "Eine Bibliothek auf der NAS",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPaper/main/docs/images/main-library-connection-dark.png"
+        }
+      ]
+    },
+    {
       "id": "thixpdf",
       "shortName": "pdf",
       "name": "ThixPdf",

@@ -475,6 +475,36 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "thixpaper",
+            ShortName = "paper",
+            CloudApp = CloudApps.Paper,
+            Features = [AppFeature.Cloud],
+            Name = "ThixPaper",
+            Tagline = "Dokumente verwalten",
+            Description = "Die Dokumentenverwaltung für den Schreibtisch, wie MatPaper – ohne Datenbank, die nur ein Computer lesen kann: Die Dokumente liegen als " +
+                          "Dateien in lesbaren Ordnern (Korrespondent/Jahr/Typ/Datum Titel), ihre Angaben stehen in .matpaper.json daneben. Die Bibliothek darf auf " +
+                          "der NAS liegen – mehrere Computer sehen sie zugleich – oder in MatPaper. Eingang mit Texterkennung und Vorschlägen, Volltextsuche, " +
+                          "Korrespondenten, Tags und Projekte; mit der MatCloud sind die Bibliotheken auf allen Computern gleich.",
+            Icon = "file-text",
+            Repository = "Real-TTX/ThixPaper",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "thixpaper-update.json",
+            WindowsExecutable = "ThixPaper.exe",
+            WindowsUninstallKey = "ThixPaper",
+            // ThixPaperSetup.exe --update installs or updates without a window and starts ThixPaper in the tray.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "ThixPaper.app",
+            MacBundleId = "info.schmoldt.thixpaper",
+            Screenshots =
+            [
+                new AppScreenshot("main-documents-light.png", "Alle Dokumente mit Korrespondenten, Tags und Beträgen"),
+                new AppScreenshot("main-document-inbox-light.png", "Der Eingang: was der Text eines Scans sagt"),
+                new AppScreenshot("main-documents-list-light.png", "Die Liste mit Volltextsuche und Filtern"),
+                new AppScreenshot("main-library-connection-light.png", "Eine Bibliothek auf der NAS"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixpdf",
             ShortName = "pdf",
             CloudApp = CloudApps.Pdf,
