@@ -380,6 +380,38 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "thixglide",
+            ShortName = "glide",
+            CloudApp = CloudApps.Glide,
+            Features = [AppFeature.Cloud],
+            Name = "ThixGlide",
+            Tagline = "Eine Maus und Tastatur für alle Computer",
+            Description = "Der Desktop-PC mit Maus und Tastatur, daneben das Notebook: Zeiger über den Rand des Bildschirms bewegen und am " +
+                          "Nachbarn weiterarbeiten – mit Tastatur, Mausrad und Zwischenablage, Windows und Mac gemischt (Strg und Cmd tauschbar). " +
+                          "Die Computer stehen in einer Anordnung wie auf dem Tisch und koppeln sich einmal – per Anfrage mit Vergleichscode oder " +
+                          "mit dem Kopplungscode; jede Verbindung ist Ende-zu-Ende verschlüsselt. Mit der MatCloud kennen alle Computer deines " +
+                          "Kontos dieselbe Anordnung und dieselben Kopplungen – wer einmal erlaubt ist, wird nicht noch einmal gefragt.",
+            Icon = "keyboard",
+            Repository = "Real-TTX/ThixGlide",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "thixglide-update.json",
+            WindowsExecutable = "ThixGlide.exe",
+            WindowsUninstallKey = "ThixGlide",
+            // ThixGlideSetup.exe (the program itself) --update installs or updates without a window and starts ThixGlide in the tray.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "ThixGlide.app",
+            MacBundleId = "info.schmoldt.thixglide",
+            Screenshots =
+            [
+                new AppScreenshot("main-overview-light.png", "Die Anordnung: über den Rand zum Nachbarn"),
+                new AppScreenshot("main-computers-dark.png", "Alle Computer mit Platz und Zustand"),
+                new AppScreenshot("dialog-pair-waiting-light.png", "Einmal koppeln – mit Vergleichscode"),
+                new AppScreenshot("dialog-code-dark.png", "Oder mit dem Kopplungscode"),
+                new AppScreenshot("main-sharing-light.png", "Teilen: Anfragen, Ecken, Verzögerung, Port"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixmail",
             ShortName = "mail",
             CloudApp = CloudApps.Mail,

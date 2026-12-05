@@ -536,6 +536,50 @@
       ]
     },
     {
+      "id": "thixglide",
+      "shortName": "glide",
+      "name": "ThixGlide",
+      "tagline": "Eine Maus und Tastatur für alle Computer",
+      "description": "Der Desktop-PC mit Maus und Tastatur, daneben das Notebook: Zeiger über den Rand des Bildschirms bewegen und am Nachbarn weiterarbeiten – mit Tastatur, Mausrad und Zwischenablage, Windows und Mac gemischt (Strg und Cmd tauschbar). Die Computer stehen in einer Anordnung wie auf dem Tisch und koppeln sich einmal – per Anfrage mit Vergleichscode oder mit dem Kopplungscode; jede Verbindung ist Ende-zu-Ende verschlüsselt. Mit der MatCloud kennen alle Computer deines Kontos dieselbe Anordnung und dieselben Kopplungen – wer einmal erlaubt ist, wird nicht noch einmal gefragt.",
+      "repository": "Real-TTX/ThixGlide",
+      "manifest": "https://github.com/Real-TTX/ThixGlide/releases/download/release-channel/thixglide-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixglide.png",
+      "project": "https://github.com/Real-TTX/ThixGlide",
+      "cloud": true,
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixGlide/main/docs/images/main-overview-light.png",
+          "caption": "Die Anordnung: über den Rand zum Nachbarn",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixGlide/main/docs/images/main-overview-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixGlide/main/docs/images/main-computers-dark.png",
+          "caption": "Alle Computer mit Platz und Zustand"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixGlide/main/docs/images/dialog-pair-waiting-light.png",
+          "caption": "Einmal koppeln – mit Vergleichscode",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixGlide/main/docs/images/dialog-pair-waiting-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixGlide/main/docs/images/dialog-code-dark.png",
+          "caption": "Oder mit dem Kopplungscode"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixGlide/main/docs/images/main-sharing-light.png",
+          "caption": "Teilen: Anfragen, Ecken, Verzögerung, Port",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixGlide/main/docs/images/main-sharing-dark.png"
+        }
+      ]
+    },
+    {
       "id": "thixmail",
       "shortName": "mail",
       "name": "ThixMail",

@@ -253,19 +253,19 @@ public sealed class AppServiceTests
         data.System.Add(AppCatalog.Find("thixnote")!, "1.0.1-20261115");
         await AppService.RefreshAsync();
 
-        Assert.Equal(["KommasKorrektus", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixDock", "ThixFlash", "ThixFred", "ThixGate", "ThixMail", "ThixNote", "ThixPdf", "ThixPhoto", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery()));
-        Assert.Equal(["ThixNote", "KommasKorrektus", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixDock", "ThixFlash", "ThixFred", "ThixGate", "ThixMail", "ThixPdf", "ThixPhoto", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery(Sort: AppSort.State)));
+        Assert.Equal(["KommasKorrektus", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixDock", "ThixFlash", "ThixFred", "ThixGate", "ThixGlide", "ThixMail", "ThixNote", "ThixPdf", "ThixPhoto", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery()));
+        Assert.Equal(["ThixNote", "KommasKorrektus", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixDock", "ThixFlash", "ThixFred", "ThixGate", "ThixGlide", "ThixMail", "ThixPdf", "ThixPhoto", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery(Sort: AppSort.State)));
         Assert.Equal(["ThixNote"], Names(new AppQuery(Filter: AppFilter.Installed)));
         Assert.Equal(["ThixNote"], Names(new AppQuery(Filter: AppFilter.Updates)));
-        Assert.Equal(["KommasKorrektus", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixDock", "ThixFlash", "ThixFred", "ThixGate", "ThixMail", "ThixPdf", "ThixPhoto", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery(Filter: AppFilter.NotInstalled)));
+        Assert.Equal(["KommasKorrektus", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixDock", "ThixFlash", "ThixFred", "ThixGate", "ThixGlide", "ThixMail", "ThixPdf", "ThixPhoto", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery(Filter: AppFilter.NotInstalled)));
         // ThixDock opens a terminal in a container
         Assert.Equal(["ThixDock", "ThixFred", "ThixGate"], Names(new AppQuery("terminal")));
         Assert.Equal(["ThixShot"], Names(new AppQuery("screenshot")));
         // ThixDock reaches further engines over SSH, ThixFlash switches SSH on for a Raspberry Pi
         Assert.Equal(["ThixDock", "ThixFlash", "ThixGate", "ThixTunnel"], Names(new AppQuery("ssh")));
         Assert.Equal(["ThixGate"], Names(new AppQuery("remote desktop")));
-        // ThixGate shares the clipboard with a remote desktop
-        Assert.Equal(["ThixClip", "ThixGate"], Names(new AppQuery("zwischenablage")));
+        // ThixGate shares the clipboard with a remote desktop, ThixGlide takes it to the computer the mouse glides to
+        Assert.Equal(["ThixClip", "ThixGate", "ThixGlide"], Names(new AppQuery("zwischenablage")));
         Assert.Equal(["ThixNote"], Names(new AppQuery("markdown")));
         Assert.Equal(["ThixDock"], Names(new AppQuery("docker")));
         Assert.Equal(["ThixDock"], Names(new AppQuery("compose")));
@@ -288,6 +288,7 @@ public sealed class AppServiceTests
         Assert.Equal(["ThixCleaner"], Names(new AppQuery("cookies")));
         Assert.Equal(["ThixCleaner"], Names(new AppQuery("rückgängig")));
         Assert.Equal(["ThixBar"], Names(new AppQuery("UniFi")));
+        Assert.Equal(["ThixGlide"], Names(new AppQuery("Tastatur")));
 
         static List<string> Names(AppQuery query) => AppService.Query(query).Select(status => status.App.Name).ToList();
     }
