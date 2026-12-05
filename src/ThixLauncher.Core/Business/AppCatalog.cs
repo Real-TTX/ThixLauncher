@@ -58,7 +58,8 @@ public static class AppCatalog
             Tagline = "Widgets für Taskleiste und Menüleiste",
             Description = "Werte auf einen Blick in der Taskleiste von Windows und der Menüleiste des Mac: CPU-Last und -Temperatur, " +
                           "Arbeitsspeicher, Netzwerk, Laufwerke, Akku, Home Assistant (Zustände, Räume, Lichter, Schalter, Dimmer und Thermostate), " +
-                          "der Energiefluss aus dem Energie-Dashboard von Home Assistant mit dem Verlauf des Tages wie bei einer Solaranlage, UniFi " +
+                          "der Energiefluss aus dem Energie-Dashboard von Home Assistant mit dem Verlauf des Tages wie bei einer Solaranlage, die FRITZ!Box " +
+                          "(Internet-Geschwindigkeit, Leitung, Geräte online, das Gästenetz zum Ein- und Ausschalten), UniFi " +
                           "(WAN-Bandbreite, Geräte, Internet-Status), REST-APIs per JSON-Pfad und eigene Skripte in PowerShell oder Shell – mehrere " +
                           "Werte je Widget als Text, Kurve, Balken oder Ring, in eigenen Farben. Entitäten und Räume wählst du mit Suche aus; die Widgets " +
                           "weichen den Knöpfen der Taskleiste aus und lassen sich mit der Maus verschieben. Ein Klick öffnet das Fenster des Widgets mit " +
@@ -79,6 +80,7 @@ public static class AppCatalog
                 new AppScreenshot("main-widgets-light.png", "Deine Widgets mit Live-Wert"),
                 new AppScreenshot("widget-energy-light.png", "Energiefluss aus Home Assistant – mit dem Verlauf des Tages"),
                 new AppScreenshot("widget-energy-hours-light.png", "Energie je Stunde: woher der Strom kam, wohin er ging"),
+                new AppScreenshot("widget-fritz-light.png", "FRITZ!Box: Internet-Geschwindigkeit mit Kurve – und das Gästenetz als Schalter"),
                 new AppScreenshot("main-entity-picker-light.png", "Entitäten und Räume von Home Assistant auswählen"),
                 new AppScreenshot("widget-window-light.png", "Ein Klick: Werte, Kurve, Details und Schnellaktionen"),
                 new AppScreenshot("main-templates-light.png", "Vorlagen für Computer, Home Assistant, UniFi, REST und Skripte"),

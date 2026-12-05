@@ -59,7 +59,7 @@
       "shortName": "bar",
       "name": "ThixBar",
       "tagline": "Widgets für Taskleiste und Menüleiste",
-      "description": "Werte auf einen Blick in der Taskleiste von Windows und der Menüleiste des Mac: CPU-Last und -Temperatur, Arbeitsspeicher, Netzwerk, Laufwerke, Akku, Home Assistant (Zustände, Räume, Lichter, Schalter, Dimmer und Thermostate), der Energiefluss aus dem Energie-Dashboard von Home Assistant mit dem Verlauf des Tages wie bei einer Solaranlage, UniFi (WAN-Bandbreite, Geräte, Internet-Status), REST-APIs per JSON-Pfad und eigene Skripte in PowerShell oder Shell – mehrere Werte je Widget als Text, Kurve, Balken oder Ring, in eigenen Farben. Entitäten und Räume wählst du mit Suche aus; die Widgets weichen den Knöpfen der Taskleiste aus und lassen sich mit der Maus verschieben. Ein Klick öffnet das Fenster des Widgets mit Verlauf, Details und Schnellaktionen; Vorlagen für alles. Mit der MatCloud sind Widgets und Datenquellen auf allen Computern gleich – Token und Passwörter bleiben auf jedem Gerät.",
+      "description": "Werte auf einen Blick in der Taskleiste von Windows und der Menüleiste des Mac: CPU-Last und -Temperatur, Arbeitsspeicher, Netzwerk, Laufwerke, Akku, Home Assistant (Zustände, Räume, Lichter, Schalter, Dimmer und Thermostate), der Energiefluss aus dem Energie-Dashboard von Home Assistant mit dem Verlauf des Tages wie bei einer Solaranlage, die FRITZ!Box (Internet-Geschwindigkeit, Leitung, Geräte online, das Gästenetz zum Ein- und Ausschalten), UniFi (WAN-Bandbreite, Geräte, Internet-Status), REST-APIs per JSON-Pfad und eigene Skripte in PowerShell oder Shell – mehrere Werte je Widget als Text, Kurve, Balken oder Ring, in eigenen Farben. Entitäten und Räume wählst du mit Suche aus; die Widgets weichen den Knöpfen der Taskleiste aus und lassen sich mit der Maus verschieben. Ein Klick öffnet das Fenster des Widgets mit Verlauf, Details und Schnellaktionen; Vorlagen für alles. Mit der MatCloud sind Widgets und Datenquellen auf allen Computern gleich – Token und Passwörter bleiben auf jedem Gerät.",
       "repository": "Real-TTX/ThixBar",
       "manifest": "https://github.com/Real-TTX/ThixBar/releases/download/release-channel/thixbar-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixbar.png",
@@ -87,6 +87,11 @@
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/widget-energy-hours-light.png",
           "caption": "Energie je Stunde: woher der Strom kam, wohin er ging",
           "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/widget-energy-hours-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/widget-fritz-light.png",
+          "caption": "FRITZ!Box: Internet-Geschwindigkeit mit Kurve – und das Gästenetz als Schalter",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/widget-fritz-dark.png"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/main-entity-picker-light.png",
