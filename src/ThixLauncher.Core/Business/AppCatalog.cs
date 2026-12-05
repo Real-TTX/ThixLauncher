@@ -87,6 +87,38 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "thixbill",
+            ShortName = "bill",
+            CloudApp = CloudApps.Bill,
+            Features = [AppFeature.Cloud],
+            Name = "ThixBill",
+            Tagline = "Rechnungen, Angebote und Ausgaben",
+            Description = "Die Desktop-Schwester von MatBill: Rechnungen und Angebote mit Vorschau wie das PDF, E-Rechnung nach ZUGFeRD und " +
+                          "XRechnung, Storno, Zahlungen, Serien und Ausgaben mit Belegen – eine E-Rechnung des Lieferanten füllt sie selbst. Alles liegt " +
+                          "als lesbare Dateien statt in einer Datenbank: jede Rechnung als JSON mit ihrem PDF daneben, sortiert nach Jahren. Die Ablage " +
+                          "darf auf der NAS liegen – mehrere Computer sehen sie zugleich, eine Nummer gibt es nie doppelt –, in der MatCloud auf allen " +
+                          "Geräten oder in MatBill.",
+            Icon = "file-text",
+            Repository = "Real-TTX/ThixBill",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "thixbill-update.json",
+            WindowsExecutable = "ThixBill.exe",
+            WindowsUninstallKey = "ThixBill",
+            // ThixBillSetup.exe (the program itself) --update installs or updates without a window and starts ThixBill in the tray.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "ThixBill.app",
+            MacBundleId = "info.schmoldt.thixbill",
+            Screenshots =
+            [
+                new AppScreenshot("main-overview-light.png", "Die Übersicht: offen, überfällig, Umsatz und Ausgaben"),
+                new AppScreenshot("main-invoice-draft-light.png", "Eine Rechnung schreiben"),
+                new AppScreenshot("main-invoice-preview-light.png", "Die Vorschau – so wird das PDF"),
+                new AppScreenshot("main-invoices-light.png", "Rechnungen mit Stand und Storno"),
+                new AppScreenshot("main-company-paper-light.png", "Logo, Farbe und Gestaltung des Papiers"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixcalc",
             ShortName = "calc",
             CloudApp = CloudApps.Calc,

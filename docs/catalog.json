@@ -111,6 +111,52 @@
       ]
     },
     {
+      "id": "thixbill",
+      "shortName": "bill",
+      "name": "ThixBill",
+      "tagline": "Rechnungen, Angebote und Ausgaben",
+      "description": "Die Desktop-Schwester von MatBill: Rechnungen und Angebote mit Vorschau wie das PDF, E-Rechnung nach ZUGFeRD und XRechnung, Storno, Zahlungen, Serien und Ausgaben mit Belegen – eine E-Rechnung des Lieferanten füllt sie selbst. Alles liegt als lesbare Dateien statt in einer Datenbank: jede Rechnung als JSON mit ihrem PDF daneben, sortiert nach Jahren. Die Ablage darf auf der NAS liegen – mehrere Computer sehen sie zugleich, eine Nummer gibt es nie doppelt –, in der MatCloud auf allen Geräten oder in MatBill.",
+      "repository": "Real-TTX/ThixBill",
+      "manifest": "https://github.com/Real-TTX/ThixBill/releases/download/release-channel/thixbill-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixbill.png",
+      "project": "https://github.com/Real-TTX/ThixBill",
+      "cloud": true,
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-overview-light.png",
+          "caption": "Die Übersicht: offen, überfällig, Umsatz und Ausgaben",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-overview-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-invoice-draft-light.png",
+          "caption": "Eine Rechnung schreiben",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-invoice-draft-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-invoice-preview-light.png",
+          "caption": "Die Vorschau – so wird das PDF",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-invoice-preview-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-invoices-light.png",
+          "caption": "Rechnungen mit Stand und Storno",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-invoices-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-company-paper-light.png",
+          "caption": "Logo, Farbe und Gestaltung des Papiers",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-company-paper-dark.png"
+        }
+      ]
+    },
+    {
       "id": "thixcalc",
       "shortName": "calc",
       "name": "ThixCalc",
