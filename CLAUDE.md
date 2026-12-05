@@ -66,7 +66,7 @@ apps is read from the system and GitHub; settings are `settings.json`.
 - **MatCloud contract** (`src/ThixLauncher.Core/MatCloud/`: routes, DTOs, `MatCloudClient`, `CloudHandoff`, `Store/` – contract 1.19.0) is a COPY from MatCloud
   (`src/MatCloud.Contract`): never edit it here. Copy it again with `node ../MatCloud/tools/contract-copy.js src/ThixLauncher.Core`;
   `UiTests.The_copy_of_the_MatCloud_contract_is_unchanged` holds the files to `matcloud.version`.
-- **MatDesktop** (`src/ThixLauncher/MatDesktop/`) is a COPY from MatDesign (branch `feature/desktop-and-services`,
+- **MatDesktop** (`src/ThixLauncher/MatDesktop/`) is a COPY from MatDesign (branch `dev`,
   `src/MatDesktop`): never edit it here. Change it in MatDesign and copy again with
   `node tools/matdesktop-copy.js <path>/ThixLauncher/src/ThixLauncher`; `UiTests.The_copy_of_MatDesktop_is_unchanged`
   holds the files to `matdesktop.version`. An icon the sprite lacks is added to MatDesign first.

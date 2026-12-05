@@ -59,7 +59,7 @@
       "shortName": "bar",
       "name": "ThixBar",
       "tagline": "Widgets für Taskleiste und Menüleiste",
-      "description": "Werte auf einen Blick in der Taskleiste von Windows und der Menüleiste des Mac: CPU-Last und -Temperatur, Arbeitsspeicher, Netzwerk, Akku, Home Assistant (Zustände, Lichter an, Leistung), UniFi (WAN-Bandbreite, Geräte, Internet-Status), REST-APIs per JSON-Pfad und eigene Skripte in PowerShell oder Shell – mit Farben, Schwellen und kleiner Kurve. Ein Klick öffnet das Fenster des Widgets mit Verlauf, Details und Schnellaktionen; Vorlagen für alles. Mit der MatCloud sind Widgets und Datenquellen auf allen Computern gleich – Token und Passwörter bleiben auf jedem Gerät.",
+      "description": "Werte auf einen Blick in der Taskleiste von Windows und der Menüleiste des Mac: CPU-Last und -Temperatur, Arbeitsspeicher, Netzwerk, Laufwerke, Akku, Home Assistant (Zustände, Räume, Lichter, Schalter, Dimmer und Thermostate), der Energiefluss aus dem Energie-Dashboard von Home Assistant mit dem Verlauf des Tages wie bei einer Solaranlage, UniFi (WAN-Bandbreite, Geräte, Internet-Status), REST-APIs per JSON-Pfad und eigene Skripte in PowerShell oder Shell – mehrere Werte je Widget als Text, Kurve, Balken oder Ring, in eigenen Farben. Entitäten und Räume wählst du mit Suche aus; die Widgets weichen den Knöpfen der Taskleiste aus und lassen sich mit der Maus verschieben. Ein Klick öffnet das Fenster des Widgets mit Verlauf, Details und Schnellaktionen; Vorlagen für alles. Mit der MatCloud sind Widgets und Datenquellen auf allen Computern gleich – Token und Passwörter bleiben auf jedem Gerät.",
       "repository": "Real-TTX/ThixBar",
       "manifest": "https://github.com/Real-TTX/ThixBar/releases/download/release-channel/thixbar-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixbar.png",
@@ -79,14 +79,24 @@
           "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/main-widgets-dark.png"
         },
         {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/widget-energy-light.png",
+          "caption": "Energiefluss aus Home Assistant – mit dem Verlauf des Tages",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/widget-energy-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/widget-energy-hours-light.png",
+          "caption": "Energie je Stunde: woher der Strom kam, wohin er ging",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/widget-energy-hours-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/main-entity-picker-light.png",
+          "caption": "Entitäten und Räume von Home Assistant auswählen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/main-entity-picker-dark.png"
+        },
+        {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/widget-window-light.png",
           "caption": "Ein Klick: Werte, Kurve, Details und Schnellaktionen",
           "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/widget-window-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/main-widget-light.png",
-          "caption": "Ein Widget anlegen – mit Live-Vorschau",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/main-widget-dark.png"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/main-templates-light.png",
@@ -366,7 +376,7 @@
       "shortName": "flash",
       "name": "ThixFlash",
       "tagline": "USB-Sticks und SD-Karten erstellen",
-      "description": "So einfach wie Rufus: ein Image auf USB-Stick, SD-Karte oder externes Laufwerk – Windows- und Linux-Installer, Raspberry Pi OS mit Einrichtung (Benutzer, WLAN, SSH), jedes .img, auch gepackt. Images gleich in ThixFlash herunterladen – immer die neuesten Versionen mit Prüfsumme, auch ältere zur Wahl: Windows 11 von Microsoft, Ubuntu, Debian, Fedora, Linux Mint, Kali, Arch und Tails, Proxmox, TrueNAS, OPNsense und Home Assistant, Werkzeuge wie ShredOS zum sicheren Löschen, GParted, Clonezilla und Memtest86+, die Systeme für den Raspberry Pi. Windows-Sticks mit den Optionen von Rufus (ohne TPM-Prüfung, lokales Konto …) und Windows To Go, eigene Dateien mit auf den Stick, Sticks sichern und wiederherstellen, prüfen und formatieren; mit der MatCloud sind die Profile auf allen Computern gleich.",
+      "description": "So einfach wie Rufus: ein Image auf USB-Stick, SD-Karte oder externes Laufwerk – Windows- und Linux-Installer, Raspberry Pi OS mit Einrichtung (Benutzer, WLAN, SSH), jedes .img, auch gepackt. Images gleich in ThixFlash herunterladen – immer die neuesten Versionen mit Prüfsumme, auch ältere zur Wahl: Windows 11 von Microsoft, Windows Server und Windows 11 Enterprise als Testversion, Ubuntu, Debian, Fedora, Linux Mint, Kali, Arch und Tails, Proxmox, TrueNAS, Unraid, OPNsense und Home Assistant, Werkzeuge wie ShredOS zum sicheren Löschen, GParted, Clonezilla und Memtest86+, die Systeme für den Raspberry Pi. Windows-Sticks mit den Optionen von Rufus (ohne TPM-Prüfung, lokales Konto …) und Windows To Go, Unraid-Sticks wie mit Unraids USB Creator – Servername und feste IP-Adresse gleich mit –, eigene Dateien mit auf den Stick, Sticks sichern und wiederherstellen, prüfen und formatieren; mit der MatCloud sind die Profile auf allen Computern gleich.",
       "repository": "Real-TTX/ThixFlash",
       "manifest": "https://github.com/Real-TTX/ThixFlash/releases/download/release-channel/thixflash-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixflash.png",
@@ -392,8 +402,13 @@
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/download-server-light.png",
-          "caption": "Proxmox, TrueNAS & Co. – die neuesten Versionen zur Wahl",
+          "caption": "Proxmox, TrueNAS, Unraid & Co. – die neuesten Versionen zur Wahl",
           "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/download-server-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-write-unraid-light.png",
+          "caption": "Unraid-Stick mit Servername und fester IP-Adresse",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/main-write-unraid-dark.png"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixFlash/main/docs/images/download-tools-light.png",

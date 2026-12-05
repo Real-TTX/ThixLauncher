@@ -57,10 +57,13 @@ public static class AppCatalog
             Name = "ThixBar",
             Tagline = "Widgets für Taskleiste und Menüleiste",
             Description = "Werte auf einen Blick in der Taskleiste von Windows und der Menüleiste des Mac: CPU-Last und -Temperatur, " +
-                          "Arbeitsspeicher, Netzwerk, Akku, Home Assistant (Zustände, Lichter an, Leistung), UniFi (WAN-Bandbreite, Geräte, " +
-                          "Internet-Status), REST-APIs per JSON-Pfad und eigene Skripte in PowerShell oder Shell – mit Farben, Schwellen und kleiner " +
-                          "Kurve. Ein Klick öffnet das Fenster des Widgets mit Verlauf, Details und Schnellaktionen; Vorlagen für alles. Mit der " +
-                          "MatCloud sind Widgets und Datenquellen auf allen Computern gleich – Token und Passwörter bleiben auf jedem Gerät.",
+                          "Arbeitsspeicher, Netzwerk, Laufwerke, Akku, Home Assistant (Zustände, Räume, Lichter, Schalter, Dimmer und Thermostate), " +
+                          "der Energiefluss aus dem Energie-Dashboard von Home Assistant mit dem Verlauf des Tages wie bei einer Solaranlage, UniFi " +
+                          "(WAN-Bandbreite, Geräte, Internet-Status), REST-APIs per JSON-Pfad und eigene Skripte in PowerShell oder Shell – mehrere " +
+                          "Werte je Widget als Text, Kurve, Balken oder Ring, in eigenen Farben. Entitäten und Räume wählst du mit Suche aus; die Widgets " +
+                          "weichen den Knöpfen der Taskleiste aus und lassen sich mit der Maus verschieben. Ein Klick öffnet das Fenster des Widgets mit " +
+                          "Verlauf, Details und Schnellaktionen; Vorlagen für alles. Mit der MatCloud sind Widgets und Datenquellen auf allen Computern " +
+                          "gleich – Token und Passwörter bleiben auf jedem Gerät.",
             Icon = "dashboard",
             Repository = "Real-TTX/ThixBar",
             Feed = FeedKind.ChannelManifest,
@@ -74,8 +77,10 @@ public static class AppCatalog
             Screenshots =
             [
                 new AppScreenshot("main-widgets-light.png", "Deine Widgets mit Live-Wert"),
+                new AppScreenshot("widget-energy-light.png", "Energiefluss aus Home Assistant – mit dem Verlauf des Tages"),
+                new AppScreenshot("widget-energy-hours-light.png", "Energie je Stunde: woher der Strom kam, wohin er ging"),
+                new AppScreenshot("main-entity-picker-light.png", "Entitäten und Räume von Home Assistant auswählen"),
                 new AppScreenshot("widget-window-light.png", "Ein Klick: Werte, Kurve, Details und Schnellaktionen"),
-                new AppScreenshot("main-widget-light.png", "Ein Widget anlegen – mit Live-Vorschau"),
                 new AppScreenshot("main-templates-light.png", "Vorlagen für Computer, Home Assistant, UniFi, REST und Skripte"),
                 new AppScreenshot("bar-preview-light.png", "In der Taskleiste und in der Menüleiste"),
             ],
@@ -280,11 +285,12 @@ public static class AppCatalog
             Tagline = "USB-Sticks und SD-Karten erstellen",
             Description = "So einfach wie Rufus: ein Image auf USB-Stick, SD-Karte oder externes Laufwerk – Windows- und Linux-Installer, Raspberry Pi OS " +
                           "mit Einrichtung (Benutzer, WLAN, SSH), jedes .img, auch gepackt. Images gleich in ThixFlash herunterladen – immer die neuesten " +
-                          "Versionen mit Prüfsumme, auch ältere zur Wahl: Windows 11 von Microsoft, Ubuntu, Debian, Fedora, Linux Mint, Kali, Arch und Tails, " +
-                          "Proxmox, TrueNAS, OPNsense und Home Assistant, Werkzeuge wie ShredOS zum sicheren Löschen, GParted, Clonezilla und Memtest86+, " +
-                          "die Systeme für den Raspberry Pi. Windows-Sticks mit den Optionen von Rufus (ohne TPM-Prüfung, lokales Konto …) und Windows To " +
-                          "Go, eigene Dateien mit auf den Stick, Sticks sichern und wiederherstellen, prüfen und formatieren; mit der MatCloud sind die " +
-                          "Profile auf allen Computern gleich.",
+                          "Versionen mit Prüfsumme, auch ältere zur Wahl: Windows 11 von Microsoft, Windows Server und Windows 11 Enterprise als " +
+                          "Testversion, Ubuntu, Debian, Fedora, Linux Mint, Kali, Arch und Tails, Proxmox, TrueNAS, Unraid, OPNsense und Home Assistant, " +
+                          "Werkzeuge wie ShredOS zum sicheren Löschen, GParted, Clonezilla und Memtest86+, die Systeme für den Raspberry Pi. " +
+                          "Windows-Sticks mit den Optionen von Rufus (ohne TPM-Prüfung, lokales Konto …) und Windows To Go, Unraid-Sticks wie mit Unraids " +
+                          "USB Creator – Servername und feste IP-Adresse gleich mit –, eigene Dateien mit auf den Stick, Sticks sichern und " +
+                          "wiederherstellen, prüfen und formatieren; mit der MatCloud sind die Profile auf allen Computern gleich.",
             Icon = "hard-drive",
             Repository = "Real-TTX/ThixFlash",
             Feed = FeedKind.ChannelManifest,
@@ -299,7 +305,8 @@ public static class AppCatalog
             [
                 new AppScreenshot("main-write-windows-light.png", "Stick erstellen: Image, Laufwerk, Optionen"),
                 new AppScreenshot("download-windows-light.png", "Images herunterladen: Windows, Linux, Server & NAS, Werkzeuge, Raspberry Pi"),
-                new AppScreenshot("download-server-light.png", "Proxmox, TrueNAS & Co. – die neuesten Versionen zur Wahl"),
+                new AppScreenshot("download-server-light.png", "Proxmox, TrueNAS, Unraid & Co. – die neuesten Versionen zur Wahl"),
+                new AppScreenshot("main-write-unraid-light.png", "Unraid-Stick mit Servername und fester IP-Adresse"),
                 new AppScreenshot("download-tools-light.png", "Werkzeuge: Festplatten sicher löschen, partitionieren, klonen, RAM prüfen"),
                 new AppScreenshot("main-write-windows-options-light.png", "Windows-Optionen wie bei Rufus"),
                 new AppScreenshot("main-write-pi-light.png", "Raspberry Pi einrichten: Benutzer, WLAN, SSH"),
