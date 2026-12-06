@@ -73,6 +73,7 @@ public sealed class UiTests
         var favorite = Assert.Single(window.FavoriteButtons);
         Assert.Equal("ThixClip starten", ToolTip.GetTip(favorite));
         favorite.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        (await UpdateQuestion(window)).Choose(Dialogs.UpdateBeforeStartChoice.StartWithoutUpdate); // its update waits: asked first
         await WaitUntil(window, () => data.System.Launched.Count == 1); // the start runs on a worker thread
         Assert.Equal(["thixclip"], data.System.Launched);
 
@@ -481,6 +482,7 @@ public sealed class UiTests
         // a click on the icon starts, like the picture of a big tile; Tab has no buttons to go through
         Assert.True(clip.CanStart);
         Click(window, clip.PictureArea);
+        (await UpdateQuestion(window)).Choose(Dialogs.UpdateBeforeStartChoice.StartWithoutUpdate); // its update waits: asked first
         await WaitUntil(window, () => data.System.Launched.Count == 1);
         Assert.Equal(["thixclip"], data.System.Launched);
         Assert.Equal("thixclip", window.Apps.Selected?.App.Id);
@@ -716,6 +718,7 @@ public sealed class UiTests
         Assert.NotNull(libraryFred.PictureArea.Cursor);
 
         Click(window, libraryClip.PictureArea);
+        (await UpdateQuestion(window)).Choose(Dialogs.UpdateBeforeStartChoice.StartWithoutUpdate); // its update waits: asked first
         await WaitUntil(window, () => data.System.Launched.Count == 1); // the start runs on a worker thread
         Assert.Equal(["thixclip"], data.System.Launched);
         Assert.Equal("0.1.9-20261110", AppService.Get("thixclip").Installed!.VersionText); // the installed version: the update waits
@@ -960,6 +963,8 @@ public sealed class UiTests
         Click(a, a.Apps.Cards.Single(card => card.App.Id == "thixfred").PictureArea);
         await WaitUntil(a, () => data.System.Launched.Count == 1);
         Click(b, clipB.PictureArea);
+        (await UpdateQuestion(b)).Choose(Dialogs.UpdateBeforeStartChoice.StartWithoutUpdate); // on the window it was started from
+        Assert.Empty(a.OwnedWindows);
         await WaitUntil(b, () => data.System.Launched.Count == 2);
         Assert.Equal(["thixfred", "thixclip"], data.System.Launched);
         b.Close();
@@ -1018,8 +1023,9 @@ public sealed class UiTests
         Assert.Equal(["ThixFred starten", "ThixClip starten"], window.FavoriteButtons.Select(button => ToolTip.GetTip(button)));
         Assert.Equal([new Tray.TrayStartItem("thixfred", "ThixFred starten", true), new Tray.TrayStartItem("thixclip", "ThixClip starten", true)], Tray.TrayIcon.StartItems());
 
-        // one click on a favourite starts the installed version (also while its update waits)
+        // one click on a favourite starts – while its update waits it asks first, "Ohne Update starten" starts the installed version
         Click(window, window.FavoriteButtons[1]);
+        (await UpdateQuestion(window)).Choose(Dialogs.UpdateBeforeStartChoice.StartWithoutUpdate);
         await WaitUntil(window, () => data.System.Launched.Count == 1);
         Assert.Equal(["thixclip"], data.System.Launched);
         Assert.Equal("0.1.9-20261110", AppService.Get("thixclip").Installed!.VersionText);
@@ -1103,10 +1109,11 @@ public sealed class UiTests
         window.ShowStore();
         Settle(window);
 
-        // ThixClip's update waits: its picture still starts the installed version, the store stays
+        // ThixClip's update waits: its picture asks, and "Ohne Update starten" starts the installed version, the store stays
         Assert.True(window.Store.Select("thixclip"));
         Settle(window);
         Click(window, clip.PictureArea);
+        (await UpdateQuestion(window)).Choose(Dialogs.UpdateBeforeStartChoice.StartWithoutUpdate);
         await WaitUntil(window, () => data.System.Launched.Count == 2);
         Assert.Equal(["thixfred", "thixclip"], data.System.Launched);
         Assert.Equal("0.1.9-20261110", AppService.Get("thixclip").Installed!.VersionText);
@@ -1225,6 +1232,135 @@ public sealed class UiTests
     }
 
     [AvaloniaFact]
+    public async Task Starting_an_app_whose_update_waits_asks_first_to_update_and_start_to_start_without_or_to_cancel()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.Add(AppCatalog.Find("thixfred")!, "0.1.1-20261117");
+        await AppService.RefreshAsync();
+        var window = Open();
+        var clip = window.Apps.Cards.Single(card => card.App.Id == "thixclip");
+        var fred = window.Apps.Cards.Single(card => card.App.Id == "thixfred");
+
+        // an app without an update starts at once
+        Click(window, fred.PictureArea);
+        await WaitUntil(window, () => data.System.Launched.Count == 1);
+        Assert.Empty(window.OwnedWindows.OfType<Dialogs.UpdateBeforeStartDialog>());
+
+        // ThixClip's update waits: the question names both versions; Abbrechen starts nothing
+        Click(window, clip.PictureArea);
+        var question = await UpdateQuestion(window);
+        Assert.Equal("ThixClip 0.1.12 ist bereit, installiert ist 0.1.9. Möchtest du vor dem Start aktualisieren?", question.MessageText);
+        Assert.True(question.DontAskAgainBox.IsVisible);
+        question.Choose(Dialogs.UpdateBeforeStartChoice.Cancel);
+        Settle(window);
+        await Task.Delay(50);
+        Settle(window);
+        Assert.Equal(["thixfred"], data.System.Launched);
+
+        // Space on the chosen tile asks too (a second click on the picture now would be a double click); Esc is Abbrechen
+        window.Apps.FocusList();
+        window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        question = await UpdateQuestion(window);
+        question.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        await WaitUntil(window, () => !window.OwnedWindows.OfType<Dialogs.UpdateBeforeStartDialog>().Any());
+        Assert.Equal(Dialogs.UpdateBeforeStartChoice.Cancel, question.Choice);
+        Assert.Single(data.System.Launched);
+
+        // "Öffnen" beside "Aktualisieren" below the list is that choice already: it starts without asking
+        window.Apps.Select("thixclip");
+        Settle(window);
+        window.Apps.SecondaryButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        await WaitUntil(window, () => data.System.Launched.Count == 2);
+        Assert.Empty(window.OwnedWindows.OfType<Dialogs.UpdateBeforeStartDialog>());
+        Assert.Equal("0.1.9-20261110", AppService.Get("thixclip").Installed!.VersionText);
+
+        // Aktualisieren und starten: the update first, then the new version starts
+        Click(window, clip.PictureArea, new Point(24, 24));
+        (await UpdateQuestion(window)).Choose(Dialogs.UpdateBeforeStartChoice.UpdateAndStart);
+        await WaitUntil(window, () => data.System.Launched.Count == 3);
+        Assert.Equal(["thixfred", "thixclip", "thixclip"], data.System.Launched);
+        Assert.Equal("0.1.12-20261115", AppService.Get("thixclip").Installed!.VersionText);
+        Assert.Contains(data.System.Setups, setup => setup.AppId == "thixclip");
+        await WaitUntil(window, () => window.Apps.PageMessage.Text is not null);
+        Assert.Equal("ThixClip wurde auf 0.1.12-20261115 aktualisiert und gestartet.", window.Apps.PageMessage.Text);
+        Assert.True(SettingsService.Get().AskForUpdateBeforeStart); // asked, not turned off
+
+        // up to date it starts at once again
+        await WaitUntil(window, () => clip.Status is { HasUpdate: false, IsBusy: false });
+        Click(window, clip.PictureArea);
+        await WaitUntil(window, () => data.System.Launched.Count == 4);
+        Assert.Empty(window.OwnedWindows.OfType<Dialogs.UpdateBeforeStartDialog>());
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Nicht_mehr_fragen_turns_the_question_before_the_start_off_and_Einstellungen_Apps_turns_it_on_again()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        await AppService.RefreshAsync();
+        var window = Open();
+        var clip = window.Apps.Cards.Single(card => card.App.Id == "thixclip");
+
+        // under LockConfiguration the choice cannot be saved: no "Nicht mehr fragen"
+        data.Policies.Add("LockConfiguration");
+        Click(window, clip.PictureArea);
+        var question = await UpdateQuestion(window);
+        Assert.False(question.DontAskAgainBox.IsVisible);
+        question.Choose(Dialogs.UpdateBeforeStartChoice.Cancel);
+        Settle(window);
+        data.Policies.Remove("LockConfiguration");
+
+        // ticked, the start goes on and the next one does not ask (Space: a second click on the picture now would be a double click) –
+        // also under DisableUpdates, which holds the launcher's own updates (on by default) and not this choice
+        data.Policies.Add("DisableUpdates");
+        Assert.True(SettingsService.Get().InstallUpdatesAutomatically);
+        window.Apps.FocusList();
+        window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        question = await UpdateQuestion(window);
+        question.DontAskAgainBox.IsChecked = true;
+        question.Choose(Dialogs.UpdateBeforeStartChoice.StartWithoutUpdate);
+        await WaitUntil(window, () => data.System.Launched.Count == 1);
+        Assert.False(SettingsService.Get().AskForUpdateBeforeStart);
+        data.Policies.Remove("DisableUpdates");
+        Assert.True(AppService.Get("thixclip").HasUpdate);
+
+        Click(window, clip.PictureArea, new Point(24, 24));
+        await WaitUntil(window, () => data.System.Launched.Count == 2);
+        Assert.Empty(window.OwnedWindows.OfType<Dialogs.UpdateBeforeStartDialog>());
+
+        // Einstellungen › Apps shows it off and turns it on again
+        window.ShowSettings(SettingsPage.AppsTab);
+        Settle(window);
+        var page = (SettingsPage)window.PageHost.Content!;
+        Assert.False(page.AskBeforeStartSwitch.IsChecked);
+        Assert.True(page.AskBeforeStartSwitch.IsEnabled);
+        page.AskBeforeStartSwitch.IsChecked = true;
+        Settle(window);
+        Assert.True(SettingsService.Get().AskForUpdateBeforeStart);
+
+        window.ShowApps();
+        Settle(window);
+        clip = window.Apps.Cards.Single(card => card.App.Id == "thixclip");
+        Click(window, clip.PictureArea);
+        question = await UpdateQuestion(window);
+
+        // a second start of the same app while its question is open (the tray and the window) asks nothing more: the open one answers
+        Assert.Null(await AppActions.StartAsync(AppService.Get("thixclip"), window));
+        Assert.Single(window.OwnedWindows.OfType<Dialogs.UpdateBeforeStartDialog>());
+        Assert.Equal(2, data.System.Launched.Count);
+
+        // updated while the question was open: "Aktualisieren und starten" just starts the new version
+        await AppService.InstallAsync("thixclip");
+        question.Choose(Dialogs.UpdateBeforeStartChoice.UpdateAndStart);
+        await WaitUntil(window, () => data.System.Launched.Count == 3);
+        Assert.Equal("0.1.12-20261115", AppService.Get("thixclip").Installed!.VersionText);
+        Assert.False(window.Apps.PageMessage.IsVisible); // no error
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task Under_the_policy_the_buttons_that_change_apps_are_off()
     {
         using var data = new TestData();
@@ -1240,11 +1376,14 @@ public sealed class UiTests
         Settle(window);
         Assert.False(window.Apps.UninstallButton.IsEnabled);
 
-        // starting is no change: the picture still starts the app; the store offers no install button
+        // starting is no change: the picture still starts the app – without asking about the update it may not install; the store offers
+        // no install button
         var clip = window.Apps.Cards.Single(card => card.App.Id == "thixclip");
         Assert.True(clip.CanStart);
+        Assert.True(AppService.Get("thixclip").HasUpdate);
         Click(window, clip.PictureArea);
         await WaitUntil(window, () => data.System.Launched.Count == 1);
+        Assert.Empty(window.OwnedWindows.OfType<Dialogs.UpdateBeforeStartDialog>());
         Assert.False(window.Store.Cards.Single(card => card.App.Id == "thixnote").HasInstallButton);
         window.Close();
     }
@@ -1547,6 +1686,15 @@ public sealed class UiTests
         window.UpdateLayout();
         return control.TranslatePoint(at ?? new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)
                ?? throw new InvalidOperationException($"{control} is not on the window");
+    }
+
+    /// <summary>The question before starting an app whose update waits, once it is open on the window.</summary>
+    private static async Task<Dialogs.UpdateBeforeStartDialog> UpdateQuestion(Window window)
+    {
+        await WaitUntil(window, () => window.OwnedWindows.OfType<Dialogs.UpdateBeforeStartDialog>().Any());
+        var dialog = window.OwnedWindows.OfType<Dialogs.UpdateBeforeStartDialog>().Single();
+        Settle(dialog);
+        return dialog;
     }
 
     private static MainWindow Open()

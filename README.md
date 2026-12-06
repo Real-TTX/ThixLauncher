@@ -31,6 +31,10 @@ installierten Apps, der **Store** mit allen Apps – mit ihren Screenshots und �
 |---|---|
 | ![Zwölf installierte Apps als kleine Kacheln](docs/images/main-apps-small-dark.png) | ![Unter dem Mauszeiger der Start-Knopf auf ThixFred](docs/images/main-apps-small-hover-light.png) |
 
+| Vor dem Start: ein Update wartet | Deinstallieren fragt vorher |
+|---|---|
+| ![Update für ThixClip verfügbar: Aktualisieren und starten, Ohne Update starten, Abbrechen](docs/images/dialog-update-before-start-light.png) | ![ThixClip deinstallieren?](docs/images/dialog-uninstall-dark.png) |
+
 | Einstellungen › Apps | Setup (Windows) |
 |---|---|
 | ![Kanal und automatische Updates](docs/images/main-settings-light.png) | ![Willkommen im Setup](docs/images/setup-welcome-light.png) |
@@ -99,8 +103,8 @@ Nightlies aus dem Branch `dev` stehen im Pre-Release `nightly-channel`.
   (auch Strg+U und das Tray-Menü) jede dieser Apps nacheinander auf den neuesten Stand; was nicht ging, steht danach mit Grund über
   den Apps. Wartet ein Update von ThixLauncher selbst, zeigt „Updates“ es darüber an.
 - **Kacheln:** Ein Klick auf das **Bild** einer installierten App **startet** sie – unter dem Mauszeiger steht dort ein runder
-  Start-Knopf in der Mitte; auch ein Doppelklick auf die Kachel und die **Leertaste** starten. Wartet ein Update, startet der Klick
-  die installierte Version (das Update bringt „Aktualisieren“ unten oder „Alle aktualisieren“). Ein Klick auf Name und Text wählt die
+  Start-Knopf in der Mitte; auch ein Doppelklick auf die Kachel und die **Leertaste** starten. Wartet ein Update, fragt ThixLauncher
+  vorher (siehe **Starten**). Ein Klick auf Name und Text wählt die
   Kachel nur. Oben rechts in der Ecke (unter dem Mauszeiger, auf der gewählten Kachel): **Info** – die Seite der App, wie Enter –
   und der **Stern** für die Favoriten; die Tab-Taste erreicht beide auf der gewählten Kachel. Der Stern eines Favoriten bleibt
   immer zu sehen. Der Zustand steht als Plakette oben links („Update auf 0.1.12“, „Wird installiert“),
@@ -126,7 +130,10 @@ Nightlies aus dem Branch `dev` stehen im Pre-Release `nightly-channel`.
   höchstens einmal am Tag neu gefragt (mit ETag: unverändert = nichts geladen); ohne Verbindung zeigt der Store die gespeicherten.
   Welche Bilder eine App zeigt, steht im Katalog (`ThixApp.Screenshots`).
 - **Starten:** mit einem Klick auf das Bild in der Bibliothek (oder im Store), über die Favoriten oben in der Titelleiste oder aus
-  dem Menü des Tray-Symbols (ebenfalls die Favoriten).
+  dem Menü des Tray-Symbols (ebenfalls die Favoriten). **Wartet für die App ein Update, fragt ThixLauncher vor dem Start:**
+  „Aktualisieren und starten“ (installiert erst das Update, dann startet die neue Version), „Ohne Update starten“ oder „Abbrechen“.
+  „Nicht mehr fragen“ schaltet die Frage ab, Einstellungen › Apps › „Vor dem Start nach Updates fragen“ wieder an. „Öffnen“ neben
+  „Aktualisieren“ startet ohne Frage – die Wahl ist dort schon getroffen; unter der Richtlinie DisableAppChanges fragt er nicht.
 - **Updates von ThixLauncher selbst (OTA):** aus dem eigenen Kanal (`thixlauncher-update.json`), optional als
   **Full-Auto-Update** ohne Rückfrage. Lokale Builds aktualisieren sich nicht. Danach startet ThixLauncher wieder: mit seinem
   Fenster, wenn das Update dort mit „Update installieren“ angestoßen wurde oder das Fenster offen war, sonst still im Tray bzw.

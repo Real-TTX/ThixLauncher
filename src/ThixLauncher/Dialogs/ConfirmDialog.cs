@@ -58,21 +58,7 @@ public sealed class ConfirmDialog : MatWindow
 
     private static async Task<bool> ShowAsync(ConfirmDialog dialog, Window? owner)
     {
-        if (owner is { IsVisible: true })
-        {
-            await dialog.ShowDialog(owner);
-            return dialog._confirmed;
-        }
-
-        // No visible window (tray): an own window in the middle of the screen.
-        var closed = new TaskCompletionSource();
-        dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        dialog.Topmost = true;
-        dialog.ShowInTaskbar = true;
-        dialog.Closed += (_, _) => closed.TrySetResult();
-        dialog.Show();
-        dialog.Activate();
-        await closed.Task;
+        await DialogHost.ShowAsync(dialog, owner);
         return dialog._confirmed;
     }
 }

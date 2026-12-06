@@ -21,17 +21,26 @@ public static class SettingsService
 
         // Built from the settings as the store holds them under its lock: a favourite or the cloud saved meanwhile on another
         // thread is kept (neither is the user's choice on the settings page).
-        return Save(current =>
+        try
         {
-            var next = change(current) with { Cloud = current.Cloud, FavoriteApps = current.FavoriteApps };
-            Validate(next);
-            if (next.AppChannel != current.AppChannel)
+            return Save(current =>
             {
-                Log.Info($"Channel of the apps: {next.AppChannel}");
-            }
+                var next = change(current) with { Cloud = current.Cloud, FavoriteApps = current.FavoriteApps };
+                Validate(next, current);
+                if (next.AppChannel != current.AppChannel)
+                {
+                    Log.Info($"Channel of the apps: {next.AppChannel}");
+                }
 
-            return next;
-        });
+                return next;
+            });
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // settings.json held by another program (a sync tool, a virus scanner): the settings stay as they were, the page says so
+            Log.Warning($"Settings not saved: {exception.Message}");
+            throw new BusinessException("Die Einstellung konnte nicht gespeichert werden.");
+        }
     }
 
     /// <summary>The modes of the main window that are remembered (MatDesktop's MatWindowMode): never minimised.</summary>
@@ -123,7 +132,11 @@ public static class SettingsService
         (ids ?? []).Select(id => AppService.Find(id)?.Id ?? (id is { Length: >= 2 and <= 32 } && id.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9')) ? id : null))
             .OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
-    private static void Validate(AppSettings settings)
+    /// <summary>
+    /// Checks the settings to save. A policy refuses only what is turned ON now: a value set before the policy came stays and does not
+    /// block saving another setting (the policy itself stops what it holds).
+    /// </summary>
+    private static void Validate(AppSettings settings, AppSettings current)
     {
         if (!Enum.IsDefined(settings.Theme))
         {
@@ -135,12 +148,12 @@ public static class SettingsService
             throw new BusinessException("Diesen Kanal gibt es nicht.", nameof(AppSettings.AppChannel));
         }
 
-        if (settings.InstallUpdatesAutomatically && AccessPolicy.AreUpdatesDisabled)
+        if (settings.InstallUpdatesAutomatically && !current.InstallUpdatesAutomatically && AccessPolicy.AreUpdatesDisabled)
         {
             throw new BusinessException("Updates wurden von einem Administrator deaktiviert (Richtlinie DisableUpdates).", nameof(AppSettings.InstallUpdatesAutomatically));
         }
 
-        if (settings.UpdateAppsAutomatically && AccessPolicy.AreAppChangesDisabled)
+        if (settings.UpdateAppsAutomatically && !current.UpdateAppsAutomatically && AccessPolicy.AreAppChangesDisabled)
         {
             throw new BusinessException("Apps dürfen auf diesem Computer nicht geändert werden (Richtlinie DisableAppChanges).", nameof(AppSettings.UpdateAppsAutomatically));
         }

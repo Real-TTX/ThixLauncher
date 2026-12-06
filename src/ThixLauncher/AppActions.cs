@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using ThixLauncher.Core.Business;
+using ThixLauncher.Core.Infrastructure;
 using ThixLauncher.Core.Models;
 using ThixLauncher.Dialogs;
 
@@ -66,17 +67,71 @@ internal static class AppActions
     public static bool CanUninstall(AppStatus status) => status.IsInstalled && !status.IsBusy && !AccessPolicy.AreAppChangesDisabled && AppService.IsSupported;
 
     /// <summary>
-    /// Runs the action; returns the sentence of what happened (null: nothing to say, e.g. after a start, or the user did not confirm).
-    /// Throws <see cref="BusinessException"/> when the business layer refuses or the action failed.
+    /// Whether starting the app asks about its waiting update first (<see cref="StartAsync"/>): an update waits, nothing runs on the app,
+    /// the policy lets apps change and the user did not turn the question off (Einstellungen › Apps).
     /// </summary>
-    public static async Task<string?> RunAsync(AppAction action, AppStatus status, Window? owner)
+    public static bool AsksForUpdateBeforeStart(AppStatus status) =>
+        status is { HasUpdate: true, IsBusy: false } && !AccessPolicy.AreAppChangesDisabled && AppService.IsSupported
+        && SettingsService.Get().AskForUpdateBeforeStart;
+
+    /// <summary>
+    /// Starts an installed app – every way of starting (tiles, rows, the menu, Space, the favourites in the title bar, the tray) comes
+    /// here. While an update waits it asks first (<see cref="UpdateBeforeStartDialog"/>, unless <paramref name="askForUpdate"/> is false:
+    /// the "Öffnen" beside "Aktualisieren" is that choice already): updated first, it then starts the new version. Returns the sentence of
+    /// what happened (null: started as it was, or cancelled); throws <see cref="BusinessException"/> when the update or the start failed –
+    /// after a failed update nothing starts.
+    /// </summary>
+    public static async Task<string?> StartAsync(AppStatus status, Window? owner, bool askForUpdate = true)
+    {
+        status = AppService.Get(status.App.Id); // a card's status may be a moment old
+        var app = status.App;
+        if (askForUpdate && AsksForUpdateBeforeStart(status))
+        {
+            // null: the question for this app is open already (another start of it, e.g. the tray and the window) – it was brought to the front
+            var dialog = await UpdateBeforeStartDialog.AskAsync(owner, status);
+            if (dialog is null || dialog.Choice == UpdateBeforeStartChoice.Cancel)
+            {
+                return null;
+            }
+
+            if (dialog.DontAskAgain)
+            {
+                try
+                {
+                    SettingsService.Update(settings => settings with { AskForUpdateBeforeStart = false });
+                }
+                catch (BusinessException exception)
+                {
+                    // the choice to start stands: not asking again is only a wish – it is asked again next time
+                    Log.Warning($"\"Nicht mehr fragen\" not saved: {exception.Message}");
+                }
+            }
+
+            // what happened while the question was open (an update from the tray or the window): updated already, it just starts
+            if (dialog.Choice == UpdateBeforeStartChoice.UpdateAndStart && AppService.Get(app.Id).HasUpdate)
+            {
+                await AppService.InstallAsync(app.Id, null);
+                await AppService.LaunchAsync(app.Id);
+                return $"{app.Name} wurde auf {AppService.Get(app.Id).Installed?.VersionText} aktualisiert und gestartet.";
+            }
+        }
+
+        await AppService.LaunchAsync(app.Id);
+        return null;
+    }
+
+    /// <summary>
+    /// Runs the action; returns the sentence of what happened (null: nothing to say, e.g. after a start, or the user did not confirm).
+    /// Throws <see cref="BusinessException"/> when the business layer refuses or the action failed. <paramref name="askForUpdate"/>: see
+    /// <see cref="StartAsync"/>.
+    /// </summary>
+    public static async Task<string?> RunAsync(AppAction action, AppStatus status, Window? owner, bool askForUpdate = true)
     {
         var app = status.App;
         switch (action)
         {
             case AppAction.Open:
-                await AppService.LaunchAsync(app.Id);
-                return null;
+                return await StartAsync(status, owner, askForUpdate);
 
             case AppAction.Install:
             case AppAction.Update:

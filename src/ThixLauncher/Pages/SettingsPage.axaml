@@ -45,6 +45,11 @@
                 <ToggleSwitch x:Name="AutoUpdateAppsSwitch" OnContent="" OffContent="" AutomationProperties.Name="Apps automatisch aktualisieren" />
               </mat:MatSettingRow>
               <mat:MatFormField controls:FormErrors.Field="UpdateAppsAutomatically" Margin="0" />
+              <mat:MatSettingRow Title="Vor dem Start nach Updates fragen"
+                                 Description="Wartet für eine App ein Update, fragt ThixLauncher beim Start, ob es vorher installiert werden soll.">
+                <ToggleSwitch x:Name="AskBeforeStartSwitch" OnContent="" OffContent="" AutomationProperties.Name="Vor dem Start nach Updates fragen" />
+              </mat:MatSettingRow>
+              <mat:MatFormField controls:FormErrors.Field="AskForUpdateBeforeStart" Margin="0" />
               <mat:MatSettingRow Title="Über Updates benachrichtigen" BorderThickness="0"
                                  Description="Eine kurze Mitteilung, wenn es für eine installierte App eine neue Version gibt.">
                 <ToggleSwitch x:Name="NotifySwitch" OnContent="" OffContent="" AutomationProperties.Name="Über Updates benachrichtigen" />

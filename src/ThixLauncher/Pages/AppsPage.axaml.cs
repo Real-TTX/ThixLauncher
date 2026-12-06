@@ -420,13 +420,13 @@ public partial class AppsPage : UserControl
         ToolTip.SetTip(UninstallButton, AccessPolicy.AreAppChangesDisabled ? "Von deiner Organisation festgelegt" : $"{status.App.Name} entfernen – deine Daten bleiben");
     }
 
-    private async Task RunAsync(AppAction action, AppStatus status)
+    private async Task RunAsync(AppAction action, AppStatus status, bool askForUpdate = true)
     {
         PageMessage.Hide();
         Select(status.App.Id);
         try
         {
-            if (await AppActions.RunAsync(action, status, Ui.WindowOf(this)) is { } message)
+            if (await AppActions.RunAsync(action, status, Ui.WindowOf(this), askForUpdate) is { } message)
             {
                 PageMessage.Show(message, InfoSeverity.Success);
             }
@@ -529,7 +529,7 @@ public partial class AppsPage : UserControl
     {
         if (Selected is { } status && AppActions.Secondary(status)?.Action is { } action)
         {
-            await RunAsync(action, status);
+            await RunAsync(action, status, askForUpdate: false); // "Öffnen" beside "Aktualisieren": the choice is made
         }
     }
 

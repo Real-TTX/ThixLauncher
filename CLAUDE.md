@@ -44,8 +44,8 @@ apps is read from the system and GitHub; settings are `settings.json`.
   http; the default is https://thixapps.de).
 - **Snapshots:** `dotnet run --project src/ThixLauncher -- --snapshot docs/images` draws every window headless from sample
   data (ThixClip 0.1.9 installed with 0.1.12 waiting and a favourite – in the title bar –, ThixFred 0.1.1 installed, ThixNote 1.1.1 offered, pinned clock 16.11.2026 14:32, version 1.0.0,
-  ANNA-PC) in light and dark: `setup-*`, `main-{apps,apps-hover,list,list-hover,apps-small,apps-small-hover,store,installing,store-tiles,store-hover,updating,detail,detail-changes,settings,settings-cloud-code,settings-cloud,store-personal,detail-personal-revoked,about,folded}` (`apps-hover`: the pointer on ThixClip's picture – the play mark in its middle, Info and its filled star beside the badge – with ThixFred chosen – Info and its empty star –, the headless `MouseMove`; `list-hover`: the same in the list, the pointer on ThixClip's logo; `apps-small`: the library as small tiles with ten more apps installed for the picture – ThixClip's update dot and favourite star –, `apps-small-hover` the pointer on ThixFred's logo, then the sample is reset; `store-hover`: the pointer on ThixFred's cover – installed: the play mark – with ThixDock chosen – its link chip, Info and its round install button; the cloud tab against `SampleCloud`; `installing` and `store-tiles`: ThixNote's download held at 42 % – `SampleGitHub.HoldDownloads`, a fixed bar instead of a moving one –, in the store's big one and on its tile, ThixFred chosen with Info and its star; `updating`: the library while ThixClip's update downloads, called off again), `dialog-install-options` (ThixNote's), `dialog-uninstall`, `toast`,
-  `store-personal` and `detail-personal-revoked`: against `SampleStore`, ThixLab granted and big in the store, ThixBeta installed and taken away; `installing` and `store-tiles`: ThixNote's download held at 42 % – `SampleGitHub.HoldDownloads`, a fixed bar instead of a moving one –, in the store's big one and on its tile, ThixFred chosen with its play button; `updating`: the library while ThixClip's update downloads, called off again), `dialog-install-options` (ThixNote's), `dialog-uninstall`, `toast`,
+  ANNA-PC) in light and dark: `setup-*`, `main-{apps,apps-hover,list,list-hover,apps-small,apps-small-hover,store,installing,store-tiles,store-hover,updating,detail,detail-changes,settings,settings-cloud-code,settings-cloud,store-personal,detail-personal-revoked,about,folded}` (`apps-hover`: the pointer on ThixClip's picture – the play mark in its middle, Info and its filled star beside the badge – with ThixFred chosen – Info and its empty star –, the headless `MouseMove`; `list-hover`: the same in the list, the pointer on ThixClip's logo; `apps-small`: the library as small tiles with ten more apps installed for the picture – ThixClip's update dot and favourite star –, `apps-small-hover` the pointer on ThixFred's logo, then the sample is reset; `store-hover`: the pointer on ThixFred's cover – installed: the play mark – with ThixDock chosen – its link chip, Info and its round install button; the cloud tab against `SampleCloud`; `installing` and `store-tiles`: ThixNote's download held at 42 % – `SampleGitHub.HoldDownloads`, a fixed bar instead of a moving one –, in the store's big one and on its tile, ThixFred chosen with Info and its star; `updating`: the library while ThixClip's update downloads, called off again), `dialog-install-options` (ThixNote's), `dialog-uninstall`, `dialog-update-before-start` (ThixClip's), `toast`,
+  `store-personal` and `detail-personal-revoked`: against `SampleStore`, ThixLab granted and big in the store, ThixBeta installed and taken away; `installing` and `store-tiles`: ThixNote's download held at 42 % – `SampleGitHub.HoldDownloads`, a fixed bar instead of a moving one –, in the store's big one and on its tile, ThixFred chosen with its play button; `updating`: the library while ThixClip's update downloads, called off again), `dialog-install-options` (ThixNote's), `dialog-uninstall`, `dialog-update-before-start` (ThixClip's), `toast`,
   `tray-icon-{windows,macos}[-updates]`. The pictures of the store are the real screenshots of the apps when their
   repositories lie next to this one (`../ThixClip/docs/images` …), else plain sample pictures. A new window or page: add it to
   `Snapshot.cs` and look at the pictures.
@@ -81,7 +81,7 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
   Models/               ThixApp (catalog entry: feed kind, package patterns, Windows uninstall key or MSI upgrade code, mac bundle,
                         Screenshots = AppScreenshot(file in ScreenshotFolder, caption)), AppChange (a commit),
                         AppVersion (release / nightly / local, build number compare), AppRelease, InstalledApp, AppStatus + AppState,
-                        AppQuery (search, AppFilter, AppSort), AppSettings (theme, AppChannel, updates, AppsView tiles / list / small tiles, the main window WindowX / WindowY / WindowWidth / WindowHeight / WindowMode – MatDesktop's MatWindowPlacement, only SettingsService.Remember writes it –, Cloud = CloudSettings – only CloudService
+                        AppQuery (search, AppFilter, AppSort), AppSettings (theme, AppChannel, updates – AskForUpdateBeforeStart: the question before starting an app whose update waits –, AppsView tiles / list / small tiles, the main window WindowX / WindowY / WindowWidth / WindowHeight / WindowMode – MatDesktop's MatWindowPlacement, only SettingsService.Remember writes it –, Cloud = CloudSettings – only CloudService
                         writes it –, ConnectInstalledApps, FavoriteApps = app ids in the order they were starred – only SettingsService.SetFavorite
                         writes it, Update/Remember keep it), UpdateManifest (+ "installer"), BusinessException; ThixApp.CloudApp = its id at MatCloud;
                         ThixApp.Features = AppFeature (Cloud = it syncs through MatCloud, exactly the apps with a CloudApp; Mcp = AI assistants
@@ -102,7 +102,8 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
                         first detection –; DescribeActivity for the hang report),
                         CloudService (sign-in in the browser / with a password, CheckAsync in the background, HandOffAsync before the setup of a fresh
                         install: at most 8 s, never throws; ForgetHandoff after removing), SettingsService (Update = what the user chooses,
-                        under LockConfiguration; Remember = window, menu, tiles / list; Favorites / IsFavorite / SetFavorite(id, bool) – a new star
+                        under LockConfiguration – a policy refuses only a value turned ON now (a value from before the policy blocks
+                        nothing else), a file error is a BusinessException; Remember = window, menu, tiles / list; Favorites / IsFavorite / SetFavorite(id, bool) – a new star
                         goes to the end, the same value twice changes nothing, an id the launcher does not know (AppService.Find: built in or a
                         personal app of the account) is refused (BusinessException at FavoriteApps); Favorites leaves out an id it does not know
                         now, but settings.json keeps any id of the form of an app id – a personal app's star survives a start before its catalog
@@ -187,7 +188,12 @@ src/ThixLauncher        (Avalonia app)
   AppActions            the actions of an app for every page and the tray: main button (Aktualisieren / Öffnen / Installieren),
                         second button, Start (the installed version – also while an update waits; null while busy / not installed / no program
                         file: the click on a picture, a double click, Space), FavoriteTip ("Zu Favoriten hinzufügen" / "Aus Favoriten entfernen"),
-                        may it be removed, RunAsync (asks the install options before a first install, asks before removing)
+                        may it be removed, RunAsync (asks the install options before a first install, asks before removing), StartAsync = EVERY
+                        start (tiles, rows, menu, Space, title bar favourites, tray; RunAsync's Open): while an update waits it asks first
+                        (AsksForUpdateBeforeStart: an update, not busy, no DisableAppChanges, the setting on; UpdateBeforeStartDialog) – updated
+                        first, the new version starts (updated meanwhile: it just starts); a failed update starts nothing; "Nicht mehr fragen" that
+                        cannot be saved does not stop the start; askForUpdate false only for the "Öffnen" beside "Aktualisieren" (the choice
+                        is made there); from the tray on the window while it is shown, else a window of its own and a notification when done
   MainWindow            starts where it was (MatWindow.RestorePlacement: off the screens connected now centred in its default size, maximised or full screen again
                         on the screen where it was – else the primary one – with normal bounds that fit; PlacementChanged → SettingsService.Remember);
                         MatTitleBar (logo, word mark, then after a hairline "Favoriten" with the INSTALLED FAVOURITES to start – in the order
@@ -276,7 +282,10 @@ src/ThixLauncher        (Avalonia app)
                         Nach Updates suchen, Alle Apps aktualisieren; the tool tip counts the installed apps; amber dot while updates wait)
   Setup/                ThixLauncherSetup (MatSetupWindow: install, update, uninstall; the Options switches from installer.json)
   Dialogs/              ConfirmDialog, InstallOptionsDialog (SETUP-08: a switch per offered option, the app's defaults; Installieren /
-                        Abbrechen), ProblemReportDialog
+                        Abbrechen), UpdateBeforeStartDialog (logo, both versions, "Aktualisieren und starten" / "Ohne Update starten" /
+                        "Abbrechen" = Esc in one row, "Nicht mehr fragen" – hidden under LockConfiguration, on again in Einstellungen › Apps; one
+                        question per app: a second start of it brings the open one to the front),
+                        ProblemReportDialog; DialogHost (every dialog: modal on a visible owner, else – the tray – a window of its own, centred, on top)
   SelfTest, Snapshot, Ui
   UiWatchdog            knocks on the UI thread every second (HangDetector: a hang = the oldest knock not run for 8 s, so a late
                         watchdog is no hang); the report says what the UI thread did (UiThreadProbe: CPU time over the hang, whether it

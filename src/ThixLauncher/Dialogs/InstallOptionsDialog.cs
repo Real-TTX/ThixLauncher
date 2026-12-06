@@ -106,23 +106,7 @@ public sealed class InstallOptionsDialog : MatWindow
     public static async Task<InstallChoices?> AskAsync(Window? owner, ThixApp app, InstallerConfig config)
     {
         var dialog = new InstallOptionsDialog(app, config);
-        if (owner is { IsVisible: true })
-        {
-            await dialog.ShowDialog(owner);
-        }
-        else
-        {
-            // No visible window (tray): an own window in the middle of the screen.
-            var closed = new TaskCompletionSource();
-            dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            dialog.Topmost = true;
-            dialog.ShowInTaskbar = true;
-            dialog.Closed += (_, _) => closed.TrySetResult();
-            dialog.Show();
-            dialog.Activate();
-            await closed.Task;
-        }
-
+        await DialogHost.ShowAsync(dialog, owner);
         return dialog._confirmed ? dialog.Choices : null;
     }
 

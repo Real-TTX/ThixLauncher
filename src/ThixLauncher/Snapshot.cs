@@ -47,7 +47,7 @@ internal static class Snapshot
     private static readonly string[] ThemedPictures =
     [
         "setup-welcome", "setup-options", "setup-progress", "setup-finish", "setup-update", "setup-uninstall",
-        "main-apps", "main-apps-hover", "main-list", "main-list-hover", "main-apps-small", "main-apps-small-hover", "main-store", "main-installing", "main-store-tiles", "main-store-hover", "main-updating", "main-detail", "main-detail-changes", "main-settings", "main-settings-cloud-code", "main-settings-cloud", "main-store-personal", "main-detail-personal-revoked", "main-about", "main-folded", "dialog-install-options", "dialog-uninstall", "toast",
+        "main-apps", "main-apps-hover", "main-list", "main-list-hover", "main-apps-small", "main-apps-small-hover", "main-store", "main-installing", "main-store-tiles", "main-store-hover", "main-updating", "main-detail", "main-detail-changes", "main-settings", "main-settings-cloud-code", "main-settings-cloud", "main-store-personal", "main-detail-personal-revoked", "main-about", "main-folded", "dialog-install-options", "dialog-uninstall", "dialog-update-before-start", "toast",
     ];
 
     /// <summary>Every file a snapshot writes (the tray icons are the same in both themes).</summary>
@@ -448,6 +448,15 @@ internal static class Snapshot
         Settle(dialog);
         Save(dialog, folder, $"dialog-uninstall-{theme}.png", report);
         dialog.Close();
+        Settle(window);
+
+        // The question before starting an app whose update waits (ThixClip 0.1.9, 0.1.12 waiting); cancelled, nothing starts.
+        _ = AppActions.StartAsync(AppService.Get("thixclip"), window);
+        Settle(window);
+        var question = window.OwnedWindows.OfType<Dialogs.UpdateBeforeStartDialog>().Single();
+        Settle(question);
+        Save(question, folder, $"dialog-update-before-start-{theme}.png", report);
+        question.Close();
         Settle(window);
 
         RenderSmallTiles(window, folder, theme, report, system);
