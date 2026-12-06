@@ -46,6 +46,7 @@ public partial class SettingsPage : UserControl
         ThemeChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { Theme = (ThemeChoice)Math.Max(0, ThemeChoice.SelectedIndex) }));
         ChannelChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { AppChannel = (AppChannel)Math.Max(0, ChannelChoice.SelectedIndex) }));
         AutoUpdateAppsSwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { UpdateAppsAutomatically = AutoUpdateAppsSwitch.IsChecked == true }));
+        AskBeforeStartSwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { AskForUpdateBeforeStart = AskBeforeStartSwitch.IsChecked == true }));
         NotifySwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { NotifyAboutAppUpdates = NotifySwitch.IsChecked == true }));
         CheckUpdatesSwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { CheckForUpdates = CheckUpdatesSwitch.IsChecked == true }));
         AutoInstallSwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { InstallUpdatesAutomatically = AutoInstallSwitch.IsChecked == true }));
@@ -87,8 +88,9 @@ public partial class SettingsPage : UserControl
             ChannelChoice.SelectedIndex = (int)settings.AppChannel;
             AutoUpdateAppsSwitch.IsChecked = settings.UpdateAppsAutomatically;
             NotifySwitch.IsChecked = settings.NotifyAboutAppUpdates;
+            AskBeforeStartSwitch.IsChecked = settings.AskForUpdateBeforeStart;
             ThemeChoice.IsEnabled = ChannelChoice.IsEnabled = NotifySwitch.IsEnabled = !locked;
-            AutoUpdateAppsSwitch.IsEnabled = !locked && !AccessPolicy.AreAppChangesDisabled && AppService.IsSupported;
+            AutoUpdateAppsSwitch.IsEnabled = AskBeforeStartSwitch.IsEnabled = !locked && !AccessPolicy.AreAppChangesDisabled && AppService.IsSupported;
 
             CheckUpdatesSwitch.IsChecked = settings.CheckForUpdates;
             AutoInstallSwitch.IsChecked = settings.InstallUpdatesAutomatically;

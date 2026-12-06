@@ -351,7 +351,7 @@ public partial class AppDetailPage : UserControl
         });
     }
 
-    private async Task RunAsync(AppAction action)
+    private async Task RunAsync(AppAction action, bool askForUpdate = true)
     {
         if (Status is not { } status)
         {
@@ -361,7 +361,7 @@ public partial class AppDetailPage : UserControl
         PageMessage.Hide();
         try
         {
-            if (await AppActions.RunAsync(action, status, Ui.WindowOf(this)) is { } message)
+            if (await AppActions.RunAsync(action, status, Ui.WindowOf(this), askForUpdate) is { } message)
             {
                 PageMessage.Show(message, InfoSeverity.Success);
             }
@@ -382,7 +382,8 @@ public partial class AppDetailPage : UserControl
         }
     }
 
-    private async void OnSecondaryClick(object? sender, RoutedEventArgs e) => await RunAsync(AppAction.Open);
+    // "Öffnen" beside "Aktualisieren": the choice is made, no question
+    private async void OnSecondaryClick(object? sender, RoutedEventArgs e) => await RunAsync(AppAction.Open, askForUpdate: false);
 
     private async void OnUninstallClick(object? sender, RoutedEventArgs e) => await RunAsync(AppAction.Uninstall);
 

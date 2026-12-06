@@ -50,6 +50,9 @@ public sealed record AppSettings
     /// <summary>A notification when an app has an update (only when it is not updated automatically).</summary>
     public bool NotifyAboutAppUpdates { get; init; } = true;
 
+    /// <summary>Starting an installed app whose update waits asks first: "Aktualisieren und starten" or "Ohne Update starten".</summary>
+    public bool AskForUpdateBeforeStart { get; init; } = true;
+
     /// <summary>The normal size of the main window (device-independent pixels; also while it is maximised: the size it goes back to).</summary>
     public double WindowWidth { get; init; } = 1180;
 

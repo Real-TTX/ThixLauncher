@@ -136,7 +136,13 @@ internal sealed class TrayIcon : IDisposable
     {
         try
         {
-            await AppService.LaunchAsync(appId);
+            // asks first while an update waits, like every start: on the window while it is shown, else as a window of its own; with the
+            // window hidden nothing else shows the update, so the tray tells when it is done
+            var shown = _app.IsMainWindowShown;
+            if (await AppActions.StartAsync(AppService.Get(appId), shown ? _app.MainWindow : null) is { } message && !_app.IsMainWindowShown)
+            {
+                _app.Notify("App aktualisiert", message);
+            }
         }
         catch (BusinessException exception)
         {

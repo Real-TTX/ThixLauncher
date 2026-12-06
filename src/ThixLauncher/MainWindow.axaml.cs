@@ -371,7 +371,11 @@ public partial class MainWindow : MatWindow
         {
             try
             {
-                await AppService.LaunchAsync(app.Id);
+                // asks first while an update waits, like every start
+                if (await AppActions.StartAsync(AppService.Get(app.Id), this) is { } message && ReferenceEquals(PageHost.Content, _apps))
+                {
+                    _apps.ShowMessage(message, InfoSeverity.Success); // on another page the app that opens says it
+                }
             }
             catch (BusinessException exception)
             {
