@@ -278,6 +278,38 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "thixdata",
+            ShortName = "data",
+            Name = "ThixData",
+            Tagline = "Datenbanken mit Tabellen, Abfragen und Beziehungen",
+            Description = "Datenbanken wie in Access: Tabellen im Datenblatt und in der Entwurfsansicht, Abfragen in Access-SQL mit " +
+                          "Kreuztabellen und Parametern, Beziehungen mit referentieller Integrität, Import und Export als CSV. " +
+                          "Access-Datenbanken (.accdb, .mdb) und SQLite-Dateien öffnet und speichert ThixData direkt – ohne Access.",
+            Icon = "database",
+            // ThixOffice publishes every app of the suite (ThixWrite, ThixCalc, ThixShow, ThixContacts, ThixMail, ThixData) into the same
+            // rolling releases; the manifest and the package names tell them apart. ThixData has no cloud (yet).
+            Repository = "Real-TTX/ThixOffice",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "thixdata-update.json",
+            WindowsExecutable = "ThixData.exe",
+            WindowsUninstallKey = "ThixData",
+            // ThixDataSetup.exe (the program itself, the same install code as the other ThixOffice apps) --update installs or updates
+            // without a window: a fresh install takes the default choices (Start menu, "Öffnen mit" for .accdb, .mdb and SQLite files,
+            // no desktop shortcut, no default program taken); a running ThixData keeps its unsaved changes as recovery files and ends,
+            // it is not started again (that would take "--restart").
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "ThixData.app",
+            MacBundleId = "info.schmoldt.thixdata",
+            Screenshots =
+            [
+                new AppScreenshot("thixdata-main-light.png", "Tabellen im Datenblatt, alle Objekte im Navigationsbereich"),
+                new AppScreenshot("thixdata-main-design-light.png", "Die Entwurfsansicht mit den Feldeigenschaften"),
+                new AppScreenshot("thixdata-main-relationships-light.png", "Beziehungen mit referentieller Integrität"),
+                new AppScreenshot("thixdata-main-sql-light.png", "Abfragen in Access-SQL"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixdock",
             ShortName = "dock",
             CloudApp = CloudApps.Dock,

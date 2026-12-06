@@ -372,6 +372,41 @@
       ]
     },
     {
+      "id": "thixdata",
+      "shortName": "data",
+      "name": "ThixData",
+      "tagline": "Datenbanken mit Tabellen, Abfragen und Beziehungen",
+      "description": "Datenbanken wie in Access: Tabellen im Datenblatt und in der Entwurfsansicht, Abfragen in Access-SQL mit Kreuztabellen und Parametern, Beziehungen mit referentieller Integrität, Import und Export als CSV. Access-Datenbanken (.accdb, .mdb) und SQLite-Dateien öffnet und speichert ThixData direkt – ohne Access.",
+      "repository": "Real-TTX/ThixOffice",
+      "manifest": "https://github.com/Real-TTX/ThixOffice/releases/download/release-channel/thixdata-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixdata.png",
+      "project": "https://github.com/Real-TTX/ThixOffice",
+      "cloud": false,
+      "features": [],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-light.png",
+          "caption": "Tabellen im Datenblatt, alle Objekte im Navigationsbereich",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-design-light.png",
+          "caption": "Die Entwurfsansicht mit den Feldeigenschaften",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-design-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-relationships-light.png",
+          "caption": "Beziehungen mit referentieller Integrität",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-relationships-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-sql-light.png",
+          "caption": "Abfragen in Access-SQL",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-sql-dark.png"
+        }
+      ]
+    },
+    {
       "id": "thixdock",
       "shortName": "dock",
       "name": "ThixDock",
