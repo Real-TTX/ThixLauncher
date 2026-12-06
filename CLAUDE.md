@@ -81,12 +81,13 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
   Models/               ThixApp (catalog entry: feed kind, package patterns, Windows uninstall key or MSI upgrade code, mac bundle,
                         Screenshots = AppScreenshot(file in ScreenshotFolder, caption)), AppChange (a commit),
                         AppVersion (release / nightly / local, build number compare), AppRelease, InstalledApp, AppStatus + AppState,
-                        AppQuery (search, AppFilter, AppSort), AppSettings (theme, AppChannel, updates – AskForUpdateBeforeStart: the question before starting an app whose update waits –, AppsView tiles / list / small tiles, the main window WindowX / WindowY / WindowWidth / WindowHeight / WindowMode – MatDesktop's MatWindowPlacement, only SettingsService.Remember writes it –, Cloud = CloudSettings – only CloudService
+                        AppQuery (search, AppFilter, AppSort), AppSettings (theme, AppChannel, updates – AskForUpdateBeforeStart: the question before starting an app whose update waits –, MinimizeToTray = "Anwendung ins Tray minimieren" (TrayBehavior) –, AppsView tiles / list / small tiles, the main window WindowX / WindowY / WindowWidth / WindowHeight / WindowMode – MatDesktop's MatWindowPlacement, only SettingsService.Remember writes it –, Cloud = CloudSettings – only CloudService
                         writes it –, ConnectInstalledApps, FavoriteApps = app ids in the order they were starred – only SettingsService.SetFavorite
                         writes it, Update/Remember keep it), UpdateManifest (+ "installer"), BusinessException; ThixApp.CloudApp = its id at MatCloud;
                         ThixApp.Features = AppFeature (Cloud = it syncs through MatCloud, exactly the apps with a CloudApp; Mcp = AI assistants
                         use it over the Model Context Protocol, no app yet) with AppFeatures (Key for the website, Name, Description = tool tip, Icon);
-                        InstallerConfig (SETUP-08: InstallerSwitch, InstallerFileType, InstallChoices, SetupAction, SetupRequest,
+                        InstallerConfig (SETUP-08: desktopShortcut, autostart, automaticUpdates, minimizeToTray – every Thix app offers the
+                        last one –, fileTypes; InstallerSwitch, InstallerFileType, InstallChoices, SetupAction, SetupRequest,
                         AppSetupCommand = how a platform runs an app's package); FeedKind.Store + ThixApp.IsPersonal / LogoSha256 (a personal
                         app: Repository "", no MSI code, no screenshots, its patterns from the store); AppStatus.Access = AppAccess
                         (Public | Granted | NoLongerGranted | Unverified)
@@ -117,9 +118,9 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
                         the restart says "--tray", asked for in the window or with the window open a marker "show-window-after-update"
                         in the update folder brings the window back once),
                         InstallerOptions (SETUP-08 of MatDesign for the launcher itself: installer.json – embedded, and as "installer"
-                        in its update manifest – offers desktop shortcut, autostart, automatic updates, no file types; the command line
+                        in its update manifest – offers desktop shortcut, autostart, automatic updates, the tray, no file types; the command line
                         --quiet / --update / --configure [--desktop-shortcut=yes|no --autostart=yes|no --automatic-updates=yes|no
-                        --file-types=…] [--start], a wrong value = exit code 2; Current/Apply), AppInstallOptions (SETUP-08 for the
+                        --minimize-to-tray=yes|no --file-types=…] [--start], a wrong value = exit code 2; Current/Apply), AppInstallOptions (SETUP-08 for the
                         apps: the block "installer" of their manifests → what to ask (ForThisSystem) and the setup's arguments
                         (SetupFor: first install "--quiet" + every offered option [+ "--start" with autostart], macOS "--configure …";
                         updates and builds without the block keep WindowsQuietInstallArguments); AppService.InstallOptionsOf),
@@ -194,6 +195,10 @@ src/ThixLauncher        (Avalonia app)
                         first, the new version starts (updated meanwhile: it just starts); a failed update starts nothing; "Nicht mehr fragen" that
                         cannot be saved does not stop the start; askForUpdate false only for the "Öffnen" beside "Aktualisieren" (the choice
                         is made there); from the tray on the window while it is shown, else a window of its own and a notification when done
+  TrayBehavior          "Anwendung ins Tray minimieren" (AppSettings.MinimizeToTray, installer.json, Einstellungen › Allgemein): on – the tray
+                        icon, the X / Esc hide the window, a start in the background stays hidden, macOS: in the Dock only while the window is
+                        open (NSApplication activation policy, objc) –; off – no tray icon, closing ends ThixLauncher (MainWindow.ExitRequested →
+                        App.ExitApplication), every start shows the window, an ordinary Dock app; ApplyTrayIcon on SettingsService.Changed
   MainWindow            starts where it was (MatWindow.RestorePlacement: off the screens connected now centred in its default size, maximised or full screen again
                         on the screen where it was – else the primary one – with normal bounds that fit; PlacementChanged → SettingsService.Remember);
                         MatTitleBar (logo, word mark, then after a hairline "Favoriten" with the INSTALLED FAVOURITES to start – in the order
@@ -281,7 +286,8 @@ src/ThixLauncher        (Avalonia app)
   Tray/                 TrayIcon (TRAY-01 order; own items: start each installed FAVOURITE in its order – StartItems(), none: no such part –,
                         Nach Updates suchen, Alle Apps aktualisieren; the tool tip counts the installed apps; amber dot while updates wait)
   Setup/                ThixLauncherSetup (MatSetupWindow: install, update, uninstall; the Options switches from installer.json)
-  Dialogs/              ConfirmDialog, InstallOptionsDialog (SETUP-08: a switch per offered option, the app's defaults; Installieren /
+  Dialogs/              ConfirmDialog, InstallOptionsDialog (SETUP-08: a switch per offered option, the app's defaults – "Anwendung ins Tray minimieren"
+                        after the autostart, TrayTitle / TrayDescription shared with the setup and Einstellungen; Installieren /
                         Abbrechen), UpdateBeforeStartDialog (logo, both versions, "Aktualisieren und starten" / "Ohne Update starten" /
                         "Abbrechen" = Esc in one row, "Nicht mehr fragen" – hidden under LockConfiguration, on again in Einstellungen › Apps; one
                         question per app: a second start of it brings the open one to the front),

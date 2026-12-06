@@ -97,6 +97,7 @@ public sealed class UiTests
         Assert.True(options.Switches["type:.md"].IsChecked);
         Assert.False(options.Switches["type:.txt"].IsChecked);
         Assert.False(options.Switches["autostart"].IsChecked);
+        Assert.False(options.Switches["tray"].IsChecked); // the sample ThixNote closes like a program: not into the tray
         options.Switches["autostart"].IsChecked = true;
         options.Switches["type:.txt"].IsChecked = true;
         options.InstallButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
@@ -112,6 +113,65 @@ public sealed class UiTests
         Assert.Empty(window.FavoriteButtons); // a new app is no favourite by itself
         Assert.Equal(["ThixNote"], window.Apps.Cards.Select(card => card.App.Name));
         window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Anwendung_ins_Tray_minimieren_turned_off_takes_the_tray_icon_away_and_closing_ends_the_launcher()
+    {
+        using var data = new TestData();
+        var icon = new Avalonia.Controls.TrayIcon();
+        Avalonia.Controls.TrayIcon.SetIcons(Application.Current!, [icon]);
+        var window = Open();
+        var exits = 0;
+        window.ExitRequested += (_, _) => exits++;
+        try
+        {
+            // on by default: the icon is there, the X only hides
+            Assert.True(SettingsService.Get().MinimizeToTray);
+            TrayBehavior.ApplyTrayIcon();
+            Assert.True(icon.IsVisible);
+            window.CloseToTrayOrExit();
+            Settle(window);
+            Assert.False(window.IsVisible);
+            Assert.Equal(0, exits);
+
+            // turned off in Einstellungen › Allgemein: no icon, the X ends ThixLauncher, Esc on the library does nothing
+            window.ShowWindow();
+            window.ShowSettings();
+            Settle(window);
+            var page = (SettingsPage)window.PageHost.Content!;
+            Assert.True(page.TraySwitch.IsChecked);
+            Assert.Contains("Schließen beendet ThixLauncher", page.TrayRow.Description);
+            page.TraySwitch.IsChecked = false;
+            Settle(window);
+            Assert.False(SettingsService.Get().MinimizeToTray);
+            TrayBehavior.ApplyTrayIcon();
+            Assert.False(icon.IsVisible);
+            window.Close();
+            Settle(window);
+            Assert.Equal(1, exits);
+            Assert.True(window.IsVisible); // App ends it – the window never hides into a tray that is not there
+            window.ShowApps();
+            Settle(window);
+            window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+            Settle(window);
+            Assert.True(window.IsVisible);
+
+            // on again: the icon comes back, the X hides
+            page.TraySwitch.IsChecked = true;
+            Settle(window);
+            TrayBehavior.ApplyTrayIcon();
+            Assert.True(icon.IsVisible);
+            window.Close();
+            Settle(window);
+            Assert.False(window.IsVisible);
+            Assert.Equal(1, exits);
+        }
+        finally
+        {
+            Avalonia.Controls.TrayIcon.SetIcons(Application.Current!, []);
+            icon.Dispose();
+        }
     }
 
     [AvaloniaFact]

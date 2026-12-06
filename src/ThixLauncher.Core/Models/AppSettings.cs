@@ -53,6 +53,12 @@ public sealed record AppSettings
     /// <summary>Starting an installed app whose update waits asks first: "Aktualisieren und starten" or "Ohne Update starten".</summary>
     public bool AskForUpdateBeforeStart { get; init; } = true;
 
+    /// <summary>
+    /// "Anwendung ins Tray minimieren": on, ThixLauncher has its icon in the tray (macOS: the menu bar, in the Dock only while its window
+    /// is open) and closing the window only hides it; off, no tray icon, closing the window ends it and a start in the background shows it.
+    /// </summary>
+    public bool MinimizeToTray { get; init; } = true;
+
     /// <summary>The normal size of the main window (device-independent pixels; also while it is maximised: the size it goes back to).</summary>
     public double WindowWidth { get; init; } = 1180;
 

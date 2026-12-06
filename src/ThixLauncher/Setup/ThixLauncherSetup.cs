@@ -119,6 +119,12 @@ internal static class ThixLauncherSetup
             yield return MatSetupOption.Autostart("Im Infobereich, ohne Fenster – hält die Apps aktuell") with { IsOn = autostart.Default };
         }
 
+        if (config.MinimizeToTray is { } tray)
+        {
+            yield return new MatSetupOption(Dialogs.InstallOptionsDialog.TrayKey, Dialogs.InstallOptionsDialog.TrayTitle,
+                Dialogs.InstallOptionsDialog.TrayDescription("ThixLauncher"), tray.Default);
+        }
+
         if (config.DesktopShortcut is { } shortcut)
         {
             yield return MatSetupOption.DesktopShortcut("Ein Startmenü-Eintrag wird immer angelegt") with { IsOn = shortcut.Default };
@@ -134,7 +140,8 @@ internal static class ThixLauncherSetup
     internal static InstallChoices Choices(IReadOnlyDictionary<string, bool> options) => new(
         options.TryGetValue("shortcut", out var shortcut) ? shortcut : null,
         options.TryGetValue("autostart", out var autostart) ? autostart : null,
-        options.TryGetValue("updates", out var updates) ? updates : null);
+        options.TryGetValue("updates", out var updates) ? updates : null,
+        MinimizeToTray: options.TryGetValue(Dialogs.InstallOptionsDialog.TrayKey, out var tray) ? tray : null);
 
     /// <summary>The word mark of the title bar ("Thix" and "Launcher" in the accent text) for the header of the setup.</summary>
     private static TextBlock WordMark()

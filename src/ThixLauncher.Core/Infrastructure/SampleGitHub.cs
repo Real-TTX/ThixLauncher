@@ -84,12 +84,13 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
     /// <summary>The block "installer" of an app's manifests (SETUP-08); an app without one publishes manifests without it (an older build).</summary>
     public Dictionary<string, InstallerConfig> Installers { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>The install options of the sample ThixNote: no desktop shortcut, no autostart, automatic updates, Markdown on, text off.</summary>
+    /// <summary>The install options of the sample ThixNote: no desktop shortcut, no autostart, automatic updates, not into the tray, Markdown on, text off.</summary>
     public static InstallerConfig SampleNoteInstaller { get; } = new()
     {
         DesktopShortcut = new InstallerSwitch { Default = false },
         Autostart = new InstallerSwitch { Default = false },
         AutomaticUpdates = new InstallerSwitch { Default = true },
+        MinimizeToTray = new InstallerSwitch { Default = false },
         FileTypes =
         [
             new InstallerFileType { Extension = ".md", Name = "Markdown-Notiz", Default = true },
