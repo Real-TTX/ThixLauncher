@@ -115,6 +115,102 @@ public sealed class UiTests
     }
 
     [AvaloniaFact]
+    public async Task The_launchers_own_update_waits_for_an_open_question_and_a_running_install_and_then_refuses_new_ones()
+    {
+        using var data = new TestData();
+        await AppService.RefreshAsync();
+        var window = Open();
+        try
+        {
+            // ThixNote's install options are open: the update waits for the answer
+            var asking = AppActions.RunAsync(AppAction.Install, AppService.Get("thixnote"), window);
+            Settle(window);
+            var options = window.OwnedWindows.OfType<Dialogs.InstallOptionsDialog>().Single();
+            var pausing = UpdateCoordinator.PauseAppActionsAsync();
+            await Task.Delay(1500);
+            Settle(window);
+            Assert.False(pausing.IsCompleted);
+
+            // answered, ThixNote installs: the update still waits – until it is installed
+            data.System.Hold = new TaskCompletionSource();
+            options.InstallButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            await WaitUntil(window, () => AppService.Get("thixnote").IsBusy);
+            await Task.Delay(1500);
+            Settle(window);
+            Assert.False(pausing.IsCompleted);
+            data.System.Hold.TrySetResult();
+            Assert.Equal("ThixNote 1.1.1-20261116 ist installiert.", await asking);
+            await WaitUntil(window, () => pausing.IsCompleted);
+
+            // paused: a new install says so at once, before any question
+            var refused = await Assert.ThrowsAsync<BusinessException>(() => AppActions.RunAsync(AppAction.Install, AppService.Get("thixcalc"), window));
+            Assert.StartsWith("ThixLauncher wird gerade aktualisiert", refused.Message);
+            Settle(window);
+            Assert.Empty(window.OwnedWindows.OfType<Dialogs.InstallOptionsDialog>());
+            window.Close();
+        }
+        finally
+        {
+            AppService.ResumeActions();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task A_failed_install_is_said_where_it_can_be_seen_above_the_store_and_as_a_notification_once_its_page_is_gone()
+    {
+        using var data = new TestData();
+        await AppService.RefreshAsync();
+        var notified = new List<(string Title, string Text)>();
+        App.NotifiedForTests = (title, text) => notified.Add((title, text));
+        try
+        {
+            var window = Open();
+            window.ShowStore();
+            Settle(window);
+            var store = window.Store;
+            data.GitHub.BreakChecksums = true;
+
+            // the install button of a tile far down, the store scrolled to its end: the message stands above the scrolling part, in sight
+            store.Scroller.Offset = new Vector(0, store.Scroller.Extent.Height);
+            Settle(window);
+            Assert.True(store.Scroller.Offset.Y > 300);
+            var calc = store.Cards.Single(card => card.App.Id == "thixcalc");
+            Assert.True(store.Select("thixcalc"));
+            Settle(window);
+            calc.InstallButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            await WaitUntil(window, () => store.PageMessage.IsVisible);
+            Settle(window);
+            Assert.Contains("Prüfsumme", store.PageMessage.Text);
+            var top = store.PageMessage.TranslatePoint(new Point(0, 0), window)!.Value.Y;
+            Assert.InRange(top, 0, window.Bounds.Height - store.PageMessage.Bounds.Height);
+            Assert.True(store.Scroller.Offset.Y > 300); // the tiles stay where they were
+            Assert.Empty(notified); // seen on its page: no notification as well
+
+            // gone to the library while it downloads: the failure comes as a notification, and the store keeps it for the way back
+            data.GitHub.HoldDownloads = new TaskCompletionSource();
+            calc.InstallButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            await WaitUntil(window, () => AppService.Get("thixcalc").IsBusy);
+            Assert.False(store.PageMessage.IsVisible); // a new action hides the last word
+            window.ShowApps();
+            Settle(window);
+            data.GitHub.HoldDownloads.TrySetResult();
+            await WaitUntil(window, () => notified.Count == 1);
+            Assert.Equal("ThixCalc nicht installiert", notified[0].Title);
+            Assert.Contains("Prüfsumme", notified[0].Text);
+            Assert.False(AppService.Get("thixcalc").IsInstalled);
+            window.ShowStore();
+            Settle(window);
+            Assert.Contains("Prüfsumme", store.PageMessage.Text);
+            Assert.True(store.PageMessage.IsEffectivelyVisible);
+            window.Close();
+        }
+        finally
+        {
+            App.NotifiedForTests = null;
+        }
+    }
+
+    [AvaloniaFact]
     public async Task Cancelling_the_install_options_installs_nothing_and_an_app_without_them_asks_nothing()
     {
         using var data = new TestData();

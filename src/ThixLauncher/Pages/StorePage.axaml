@@ -20,7 +20,7 @@
   </UserControl.Styles>
 
   <Border Background="{DynamicResource Mat.Surface}">
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,Auto,*">
       <Grid Margin="28,20,28,0" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
         <TextBlock x:Name="TitleText" Text="Store" Theme="{StaticResource MatText.PageTitle}" VerticalAlignment="Center" />
         <TextBox Grid.Column="1" x:Name="SearchBox" Theme="{StaticResource MatSearchBox}" Width="260" VerticalAlignment="Center"
@@ -29,10 +29,11 @@
                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
       </Grid>
 
-      <ScrollViewer Grid.Row="1" x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="28,16,28,24" Spacing="18">
-          <controls:InfoBar x:Name="PageMessage" />
+      <!-- The result of an action stays above the scrolling part: an app installed from a tile far down says it where it can be seen -->
+      <controls:InfoBar Grid.Row="1" x:Name="PageMessage" Margin="28,16,28,0" />
 
+      <ScrollViewer Grid.Row="2" x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,16,28,24" Spacing="18">
           <!-- One app big: the picture at the left, what it is and the action at the right -->
           <Border x:Name="Hero" Theme="{StaticResource MatCard}" Padding="0" ClipToBounds="True" Height="318" MaxWidth="1100" HorizontalAlignment="Stretch">
             <!-- The picture takes what the text leaves (a screenshot's shape at the usual widths), the text a fixed column -->

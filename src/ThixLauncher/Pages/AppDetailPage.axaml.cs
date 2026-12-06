@@ -363,12 +363,12 @@ public partial class AppDetailPage : UserControl
         {
             if (await AppActions.RunAsync(action, status, Ui.WindowOf(this), askForUpdate) is { } message)
             {
-                PageMessage.Show(message, InfoSeverity.Success);
+                Ui.ShowOutcome(PageMessage, AppActions.OutcomeTitle(action, status.App, failed: false), message, InfoSeverity.Success);
             }
         }
         catch (BusinessException exception)
         {
-            PageMessage.Show(exception.Message, InfoSeverity.Error);
+            Ui.ShowOutcome(PageMessage, AppActions.OutcomeTitle(action, status.App, failed: true), exception.Message, InfoSeverity.Error);
         }
 
         Refresh();

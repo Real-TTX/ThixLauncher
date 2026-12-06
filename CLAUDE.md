@@ -99,7 +99,9 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
                         ChecksumMismatchException when a newer build replaced the package meanwhile; the same build again = damaged), UninstallAsync, LaunchAsync, UpdateAllAsync, InstalledFavorites = the favourites that are
                         installed, in their order – title bar and tray –; one action per app; all checks; every
                         call to the system on a worker thread, the state read by the UI never asks the system – HasDetected after the
-                        first detection –; DescribeActivity for the hang report),
+                        first detection –; DescribeActivity for the hang report; every install that ends without the app is in the log with the sentence the user
+                        is shown – also a refusal before the download; TryPauseActions / ResumeActions / EnsureActionsAllowed: the launcher's own update pauses
+                        the actions only while none runs – an install, update, removal or "Alle aktualisieren" – and then refuses new ones with a sentence),
                         CloudService (sign-in in the browser / with a password, CheckAsync in the background, HandOffAsync before the setup of a fresh
                         install: at most 8 s, never throws; ForgetHandoff after removing), SettingsService (Update = what the user chooses,
                         under LockConfiguration – a policy refuses only a value turned ON now (a value from before the policy blocks
@@ -184,7 +186,9 @@ src/ThixLauncher        (Avalonia app)
   AppCoordinator        at start the cache of the personal apps, then the detection; reads the apps at start / every 6 h / after a channel
                         change (the catalog of the personal apps first); after a sign-in or sign-out the catalog at once
                         (RefreshPersonalAppsAsync, also "Jetzt abrufen"); automatic app updates; announces new updates once
-  UpdateCoordinator     the launcher's own updates (check, full auto update)
+  UpdateCoordinator     the launcher's own updates (check, full auto update); between the download and the start it waits until no app is
+                        being changed and no dialog is open (PauseAppActionsAsync: DialogHost.IsAnyOpen + AppService.TryPauseActions on the UI
+                        thread) – ending the launcher would cut an app's install off without a word
   AppActions            the actions of an app for every page and the tray: main button (Aktualisieren / Öffnen / Installieren),
                         second button, Start (the installed version – also while an update waits; null while busy / not installed / no program
                         file: the click on a picture, a double click, Space), FavoriteTip ("Zu Favoriten hinzufügen" / "Aus Favoriten entfernen"),
@@ -285,8 +289,10 @@ src/ThixLauncher        (Avalonia app)
                         Abbrechen), UpdateBeforeStartDialog (logo, both versions, "Aktualisieren und starten" / "Ohne Update starten" /
                         "Abbrechen" = Esc in one row, "Nicht mehr fragen" – hidden under LockConfiguration, on again in Einstellungen › Apps; one
                         question per app: a second start of it brings the open one to the front),
-                        ProblemReportDialog; DialogHost (every dialog: modal on a visible owner, else – the tray – a window of its own, centred, on top)
-  SelfTest, Snapshot, Ui
+                        ProblemReportDialog; DialogHost (every dialog: modal on a visible owner, else – the tray – a window of its own, centred, on top;
+                        IsAnyOpen)
+  SelfTest, Snapshot, Ui (ShowOutcome: the result of an action on an app in its page's InfoBar, scrolled into view – and as a notification
+                        when that page is no longer on the screen, AppActions.OutcomeTitle; the store's InfoBar stands above its scrolling part)
   UiWatchdog            knocks on the UI thread every second (HangDetector: a hang = the oldest knock not run for 8 s, so a late
                         watchdog is no hang); the report says what the UI thread did (UiThreadProbe: CPU time over the hang, whether it
                         takes a WM_NULL – waiting in a message loop or not –, IsHungAppWindow), what ran (AppService.DescribeActivity),
