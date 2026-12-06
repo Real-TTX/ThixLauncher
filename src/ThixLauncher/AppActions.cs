@@ -60,6 +60,19 @@ internal static class AppActions
     public static AppButton? Start(AppStatus status) =>
         status.CanLaunch ? new AppButton(AppAction.Open, "Starten", "play", $"{status.App.Name} starten") : null;
 
+    /// <summary>The title of an action's outcome when it comes as a notification (<see cref="Ui.ShowOutcome"/>): "ThixPaper nicht installiert".</summary>
+    public static string OutcomeTitle(AppAction action, ThixApp app, bool failed) => (action, failed) switch
+    {
+        (AppAction.Install, false) => $"{app.Name} installiert",
+        (AppAction.Install, true) => $"{app.Name} nicht installiert",
+        (AppAction.Update, false) => $"{app.Name} aktualisiert",
+        (AppAction.Update, true) => $"{app.Name} nicht aktualisiert",
+        (AppAction.Uninstall, false) => $"{app.Name} entfernt",
+        (AppAction.Uninstall, true) => $"{app.Name} nicht entfernt",
+        (_, false) => $"{app.Name} gestartet",
+        _ => $"{app.Name} nicht gestartet",
+    };
+
     /// <summary>The words of the star: "Zu Favoriten hinzufügen" or "Aus Favoriten entfernen".</summary>
     public static string FavoriteTip(bool isFavorite) => isFavorite ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen";
 
@@ -135,6 +148,7 @@ internal static class AppActions
 
             case AppAction.Install:
             case AppAction.Update:
+                AppService.EnsureActionsAllowed(); // ThixLauncher's own update is about to end it: said now, not after the questions
                 // a first install of an app that offers install options (SETUP-08) asks them first
                 InstallChoices? choices = null;
                 if (action == AppAction.Install && AppService.InstallOptionsOf(app.Id) is { } offered)
@@ -158,6 +172,7 @@ internal static class AppActions
                     : $"{app.Name} {now.Installed?.VersionText} ist installiert und meldet sich beim ersten Start bei der MatCloud an ({cloudAccount}).";
 
             case AppAction.Uninstall:
+                AppService.EnsureActionsAllowed();
                 if (!await ConfirmDialog.AskAsync(owner, $"{app.Name} deinstallieren?",
                         $"{app.Name} wird von diesem Computer entfernt. Deine Daten und Einstellungen der App bleiben erhalten – eine spätere Installation findet sie wieder.",
                         "Deinstallieren", isDestructive: true))

@@ -79,13 +79,18 @@ public static class UpdateService
 
     /// <summary>
     /// Downloads the new version, checks its SHA-256 and starts its installation. The caller ends the application right
-    /// afterwards (Windows: the update would end it anyway; macOS: the bundle is replaced once it has ended).
+    /// afterwards (Windows: the update would end it anyway; macOS: the bundle is replaced once it has ended). <paramref name="beforeStart"/>
+    /// runs between the download and the start: there the launcher waits until no app is being installed (UpdateCoordinator, AppService.TryPauseActions).
     /// </summary>
     public static async Task DownloadAndStartInstallerAsync(UpdateManifest manifest, IProgress<double>? progress = null,
-        CancellationToken cancellationToken = default, bool showWindowAfter = false)
+        CancellationToken cancellationToken = default, bool showWindowAfter = false, Func<Task>? beforeStart = null)
     {
         AccessPolicy.EnsureUpdatesAllowed();
         var (version, packagePath) = await DownloadUpdateAsync(manifest, progress, cancellationToken);
+        if (beforeStart is not null)
+        {
+            await beforeStart();
+        }
 
         Log.Info($"Starting update to {version}");
         // Before the new program starts: on Windows it ends this one at once.

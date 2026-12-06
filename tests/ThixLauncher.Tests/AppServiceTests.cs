@@ -165,6 +165,52 @@ public sealed class AppServiceTests
         Assert.Contains("Prüfsumme", refused.Message);
         Assert.False(AppService.Get("thixclip").IsInstalled);
         Assert.False(AppService.Get("thixclip").IsBusy);
+        Assert.Contains(Log.Recent(40), line => line.Contains("WARN  thixclip was not installed or updated: " + refused.Message, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task The_launchers_own_update_pauses_the_apps_only_when_nothing_runs_and_a_paused_action_is_refused_with_a_sentence()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        await AppService.RefreshAsync();
+
+        // an install runs: no pause – ending the launcher now would cut it off
+        data.System.Hold = new TaskCompletionSource();
+        var installing = AppService.InstallAsync("thixfred");
+        await WaitUntil(() => AppService.Get("thixfred").IsBusy);
+        Assert.False(AppService.TryPauseActions());
+        data.System.Hold.TrySetResult();
+        await installing;
+        Assert.True(AppService.Get("thixfred").IsInstalled);
+
+        // nothing runs: paused; every new action is refused with a sentence the user sees, the apps stay as they are
+        Assert.True(AppService.TryPauseActions());
+        var install = await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("thixnote"));
+        Assert.Equal("ThixLauncher wird gerade aktualisiert und startet gleich neu – bitte danach noch einmal.", install.Message);
+        await Assert.ThrowsAsync<BusinessException>(() => AppService.UninstallAsync("thixfred"));
+        await Assert.ThrowsAsync<BusinessException>(() => AppService.UpdateAllAsync(quietOnly: false));
+        Assert.Throws<BusinessException>(AppService.EnsureActionsAllowed);
+        Assert.False(AppService.Get("thixnote").IsInstalled);
+        Assert.True(AppService.Get("thixfred").IsInstalled);
+        Assert.Equal("0.1.9-20261110", AppService.Get("thixclip").Installed!.VersionText);
+
+        // the update did not start: the apps can be changed again
+        AppService.ResumeActions();
+        await AppService.InstallAsync("thixnote");
+        Assert.True(AppService.Get("thixnote").IsInstalled);
+    }
+
+    [Fact]
+    public async Task A_refusal_before_the_download_is_in_the_log_too()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixfred")!, "0.1.1-20261117");
+        await AppService.RefreshAsync();
+
+        var refused = await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("thixfred"));
+        Assert.Contains("schon aktuell", refused.Message);
+        Assert.Contains(Log.Recent(40), line => line.Contains("WARN  thixfred was not installed or updated: " + refused.Message, StringComparison.Ordinal));
     }
 
     [Fact]

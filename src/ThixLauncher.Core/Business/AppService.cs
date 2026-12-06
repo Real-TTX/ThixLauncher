@@ -22,7 +22,10 @@ public static class AppService
     private static Task? _detection;
     private static bool _hasDetected;
     private static bool _isUpdatingAll;
+    private static bool _actionsPaused;
     private static IReadOnlyList<ThixApp> _lastApps = AppCatalog.Apps;
+
+    private const string PausedMessage = "ThixLauncher wird gerade aktualisiert und startet gleich neu – bitte danach noch einmal.";
 
     /// <summary>Counts <see cref="ResetForTests"/>: a detection of an earlier test does not write into the next one.</summary>
     private static int _generation;
@@ -106,6 +109,47 @@ public static class AppService
             lock (Gate)
             {
                 return _isUpdatingAll;
+            }
+        }
+    }
+
+    /// <summary>
+    /// ThixLauncher's own update ends this process, so it pauses the actions on the apps first – and only while none runs (an install,
+    /// update or removal, "Alle aktualisieren"): an app's install is never cut off without a word (else the launcher ends during the app's
+    /// download, comes back with its window, and the app is simply not there – no message, nothing in the log). From then on a new action is
+    /// refused with a sentence the user sees until <see cref="ResumeActions"/> (the update did not start). False while an action runs.
+    /// </summary>
+    public static bool TryPauseActions()
+    {
+        lock (Gate)
+        {
+            if (_isUpdatingAll || Entries.Values.Any(entry => entry.Busy is not null))
+            {
+                return false;
+            }
+
+            _actionsPaused = true;
+            return true;
+        }
+    }
+
+    /// <summary>Lets actions on the apps run again after <see cref="TryPauseActions"/> (the update of the launcher did not start).</summary>
+    public static void ResumeActions()
+    {
+        lock (Gate)
+        {
+            _actionsPaused = false;
+        }
+    }
+
+    /// <summary>Throws while ThixLauncher's own update has paused the actions on the apps (<see cref="TryPauseActions"/>).</summary>
+    public static void EnsureActionsAllowed()
+    {
+        lock (Gate)
+        {
+            if (_actionsPaused)
+            {
+                throw new BusinessException(PausedMessage);
             }
         }
     }
@@ -263,10 +307,22 @@ public static class AppService
     /// <paramref name="choices"/> are the answers to the install options of the app (<see cref="InstallOptionsOf"/>, SETUP-08): a
     /// first install passes them to the setup of the app, what is left open takes the default of the app; an update ignores
     /// them (the app keeps what it has), and so does an app without install options.
-    /// Runs on a worker thread from the start (detection, download, the package check and the setup ask the system).
+    /// Runs on a worker thread from the start (detection, download, the package check and the setup ask the system). Every refusal
+    /// and failure is in the log with the sentence the user is shown – also the checks before the download.
     /// </summary>
     public static Task<string?> InstallAsync(string appId, InstallChoices? choices = null, CancellationToken cancellationToken = default) =>
-        Task.Run(() => InstallOnWorkerAsync(appId, choices, cancellationToken), CancellationToken.None);
+        Task.Run(async () =>
+        {
+            try
+            {
+                return await InstallOnWorkerAsync(appId, choices, cancellationToken);
+            }
+            catch (BusinessException exception)
+            {
+                Log.Warning($"{appId} was not installed or updated: {exception.Message}");
+                throw;
+            }
+        }, CancellationToken.None);
 
     /// <summary>Removes the app with its own uninstaller (the quiet one when it has one). Its user data stays. Runs on a worker thread.</summary>
     public static Task UninstallAsync(string appId, CancellationToken cancellationToken = default) =>
@@ -485,6 +541,11 @@ public static class AppService
         EnsureSupported();
         lock (Gate)
         {
+            if (_actionsPaused)
+            {
+                throw new BusinessException(PausedMessage);
+            }
+
             if (_isUpdatingAll)
             {
                 throw new BusinessException("Die Apps werden gerade aktualisiert – bitte warten, bis das fertig ist.");
@@ -534,6 +595,7 @@ public static class AppService
             _detection = null;
             _hasDetected = false;
             _isUpdatingAll = false;
+            _actionsPaused = false;
             _lastApps = AppCatalog.Apps;
             LastRefresh = null;
         }
@@ -966,6 +1028,11 @@ public static class AppService
     {
         lock (Gate)
         {
+            if (_actionsPaused)
+            {
+                throw new BusinessException(PausedMessage);
+            }
+
             var entry = EntryOf(app);
             if (entry.Busy is not null)
             {

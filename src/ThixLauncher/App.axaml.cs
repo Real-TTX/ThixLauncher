@@ -99,9 +99,18 @@ public partial class App : Application
         navigate?.Invoke(_mainWindow);
     }
 
-    /// <summary>A notification of ThixLauncher's own (TRAY-04: only for what the user did not cause); a click opens the window.</summary>
-    public void Notify(string title, string text, bool isWarning = false, Action<MainWindow>? navigate = null) =>
+    /// <summary>
+    /// A notification of ThixLauncher's own (TRAY-04: only for what the user did not cause – or caused, but can no longer see on its page:
+    /// <see cref="Ui.ShowOutcome"/>); a click opens the window.
+    /// </summary>
+    public void Notify(string title, string text, bool isWarning = false, Action<MainWindow>? navigate = null)
+    {
+        NotifiedForTests?.Invoke(title, text);
         MatNotification.Show(title, text, isWarning, () => ShowMainWindow(navigate));
+    }
+
+    /// <summary>Tests: told the title and the sentence of every notification.</summary>
+    internal static Action<string, string>? NotifiedForTests { get; set; }
 
     /// <summary>The setting "Erscheinungsbild": Wie das System, Hell, Dunkel (DESK-02).</summary>
     public static void ApplyTheme(ThemeChoice theme) => MatTheme.SetAppearance(theme switch

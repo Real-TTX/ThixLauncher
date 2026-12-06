@@ -39,12 +39,48 @@ internal static class UpdateCoordinator
 
     /// <summary>
     /// Downloads and starts the installation, then ends ThixLauncher; the update starts it again - with its window when the update was asked
-    /// for there (<paramref name="showWindow"/>) or the window was open, else quietly in the tray.
+    /// for there (<paramref name="showWindow"/>) or the window was open, else quietly in the tray. Between the download and the start it
+    /// waits until no app is being installed, updated or removed and no dialog is open (<see cref="PauseAppActionsAsync"/>): ending the
+    /// launcher would cut such an install off without a word.
     /// </summary>
     public static async Task InstallAsync(UpdateManifest manifest, IProgress<double>? progress = null, bool showWindow = false)
     {
-        await UpdateService.DownloadAndStartInstallerAsync(manifest, progress, showWindowAfter: showWindow || App.Instance.IsMainWindowShown);
+        try
+        {
+            await UpdateService.DownloadAndStartInstallerAsync(manifest, progress, showWindowAfter: showWindow || App.Instance.IsMainWindowShown,
+                beforeStart: PauseAppActionsAsync);
+        }
+        catch
+        {
+            AppService.ResumeActions(); // the update did not start: the apps can be changed again
+            throw;
+        }
+
         App.Instance.ExitApplication();
+    }
+
+    /// <summary>
+    /// Waits until nothing runs on an app and no dialog (install options, a question before a start or a removal) is open, then pauses the
+    /// actions on the apps (<see cref="AppService.TryPauseActions"/>) – checked together on the UI thread, where a click starts an action.
+    /// </summary>
+    internal static async Task PauseAppActionsAsync()
+    {
+        var waited = false;
+        while (!await Dispatcher.UIThread.InvokeAsync(() => !Dialogs.DialogHost.IsAnyOpen && AppService.TryPauseActions()))
+        {
+            if (!waited)
+            {
+                Log.Info("The update of ThixLauncher waits until the apps are installed and the open questions answered");
+                waited = true;
+            }
+
+            await Task.Delay(TimeSpan.FromSeconds(1));
+        }
+
+        if (waited)
+        {
+            Log.Info("The apps are done: the update of ThixLauncher goes on");
+        }
     }
 
     private static async Task CheckInBackgroundAsync()
