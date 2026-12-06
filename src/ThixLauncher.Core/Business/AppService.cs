@@ -288,7 +288,7 @@ public static class AppService
         // A personal app: only while it is granted, and always a fresh answer of the store with the short-lived address (never the one of a refresh).
         var latest = app.IsPersonal
             ? await FreshPersonalReleaseAsync(app, installed, cancellationToken)
-            : LatestOf(app) ?? await ReadLatestAsync(app, cancellationToken);
+            : await ReleaseToInstallAsync(app, cancellationToken);
         if (latest is null)
         {
             throw new BusinessException($"Für {app.Name} gibt es im Kanal {ChannelName} noch keinen Build für dieses System.");
@@ -335,7 +335,25 @@ public static class AppService
             }
             else
             {
-                await ReleaseFeed.DownloadAsync(latest.DownloadUrl, packageFile, latest.Sha256, downloadProgress, cancellationToken);
+                try
+                {
+                    await ReleaseFeed.DownloadAsync(latest.DownloadUrl, packageFile, latest.Sha256, downloadProgress, cancellationToken);
+                }
+                catch (ChecksumMismatchException) when (app.Feed == FeedKind.ChannelManifest)
+                {
+                    // A newer build replaced the package between its manifest and the download: once more with the manifest of that build.
+                    var again = await ReadLatestAsync(app, cancellationToken);
+                    if (again is not { Sha256.Length: 64 } || string.Equals(again.Sha256, latest.Sha256, StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw; // the same build: the download is damaged
+                    }
+
+                    Log.Warning($"{app.Id} {latest.Version.Text} was replaced by {again.Version.Text} during the download: installing that one");
+                    latest = again;
+                    setup = AppInstallOptions.SetupFor(app, latest.Installer, choices, isUpdate);
+                    packageFile = Path.Combine(folder, latest.PackageFile);
+                    await ReleaseFeed.DownloadAsync(latest.DownloadUrl, packageFile, latest.Sha256!, downloadProgress, cancellationToken);
+                }
             }
 
             if (!isUpdate && app.CloudApp is not null && CloudService.IsConnected)
@@ -812,6 +830,31 @@ public static class AppService
     /// <summary>A detection may write the app's state: no action changed it since the detection began, and none runs now (under <see cref="Gate"/>).</summary>
     private static bool IsCurrent(ThixApp app, Entry entry, Stamps stamps) =>
         stamps.Generation == _generation && entry.Busy is null && entry.Stamp == stamps.ByApp.GetValueOrDefault(app.Id);
+
+    /// <summary>
+    /// The build an install or update downloads. A rolling channel (<see cref="FeedKind.ChannelManifest"/>) puts every build under the same
+    /// address and replaces the package there, so its manifest is read again right before: the answer of the last refresh may be hours old
+    /// and name the build before – whose checksum no longer matches the package (ThixGlide, 6 December 2026: every install "beschädigt" until the
+    /// next refresh). A manifest that cannot be read now leaves the last answer; single GitHub releases never change.
+    /// </summary>
+    private static async Task<AppRelease?> ReleaseToInstallAsync(ThixApp app, CancellationToken cancellationToken)
+    {
+        var known = LatestOf(app);
+        if (known is null || app.Feed != FeedKind.ChannelManifest)
+        {
+            return known ?? await ReadLatestAsync(app, cancellationToken);
+        }
+
+        try
+        {
+            return await ReadLatestAsync(app, cancellationToken);
+        }
+        catch (BusinessException exception)
+        {
+            Log.Warning($"The manifest of {app.Id} could not be read again ({exception.Message}): installing {known.Version.Text} as read before");
+            return known;
+        }
+    }
 
     private static async Task<AppRelease?> ReadLatestAsync(ThixApp app, CancellationToken cancellationToken)
     {

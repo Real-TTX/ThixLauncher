@@ -85,25 +85,9 @@ public static class UpdateService
         CancellationToken cancellationToken = default, bool showWindowAfter = false)
     {
         AccessPolicy.EnsureUpdatesAllowed();
-        var package = manifest.PackageFor(PlatformKey);
-        if (package is null || !ReleaseFeed.IsSafeFileName(package.File) || package.Sha256.Length != 64)
-        {
-            throw new BusinessException("Die Update-Information ist ungültig.");
-        }
+        var (version, packagePath) = await DownloadUpdateAsync(manifest, progress, cancellationToken);
 
-        var packagePath = Path.Combine(AppPaths.UpdateDirectory, package.File);
-        var url = $"https://github.com/{AppInfo.Repository}/releases/download/{manifest.Channel}-channel/{package.File}";
-        try
-        {
-            // on a worker thread: creating and closing a freshly written program can wait for the virus scanner
-            await Task.Run(() => ReleaseFeed.DownloadAsync(url, packagePath, package.Sha256, progress, cancellationToken), CancellationToken.None);
-        }
-        catch (FeedException exception)
-        {
-            throw new BusinessException(exception.Message);
-        }
-
-        Log.Info($"Starting update to {manifest.Version}");
+        Log.Info($"Starting update to {version}");
         // Before the new program starts: on Windows it ends this one at once.
         if (showWindowAfter)
         {
@@ -129,6 +113,70 @@ public static class UpdateService
             UseShellExecute = false,
             WorkingDirectory = AppPaths.UpdateDirectory,
         })?.Dispose(), cancellationToken);
+    }
+
+    /// <summary>
+    /// Downloads the update into the update folder and checks its SHA-256; returns the version it holds and its path. The check that found
+    /// <paramref name="manifest"/> may be hours old and a newer build may have replaced the package of the rolling channel since: then once
+    /// more with the manifest of now. A package that does not match its own manifest is damaged (BusinessException).
+    /// </summary>
+    internal static async Task<(string Version, string PackagePath)> DownloadUpdateAsync(UpdateManifest manifest, IProgress<double>? progress,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            try
+            {
+                return (manifest.Version, await DownloadPackageAsync(manifest, progress, cancellationToken));
+            }
+            catch (ChecksumMismatchException)
+            {
+                var fresh = await ReadFreshManifestAsync(cancellationToken);
+                if (fresh is null || !IsNewer(fresh, AppInfo.Channel, AppInfo.BuildNumber) ||
+                    string.Equals(fresh.PackageFor(PlatformKey)?.Sha256, manifest.PackageFor(PlatformKey)?.Sha256, StringComparison.OrdinalIgnoreCase))
+                {
+                    throw; // the same build: the download is damaged
+                }
+
+                Log.Warning($"Update {manifest.Version} was replaced by {fresh.Version} since the check: downloading that one");
+                return (fresh.Version, await DownloadPackageAsync(fresh, progress, cancellationToken));
+            }
+        }
+        catch (FeedException exception)
+        {
+            throw new BusinessException(exception.Message);
+        }
+    }
+
+    /// <summary>Downloads the package of <paramref name="manifest"/> for this system into the update folder and checks it; returns its path.</summary>
+    private static async Task<string> DownloadPackageAsync(UpdateManifest manifest, IProgress<double>? progress, CancellationToken cancellationToken)
+    {
+        var package = manifest.PackageFor(PlatformKey);
+        if (package is null || !ReleaseFeed.IsSafeFileName(package.File) || package.Sha256.Length != 64)
+        {
+            throw new BusinessException("Die Update-Information ist ungültig.");
+        }
+
+        var packagePath = Path.Combine(AppPaths.UpdateDirectory, package.File);
+        var url = $"https://github.com/{AppInfo.Repository}/releases/download/{manifest.Channel}-channel/{package.File}";
+        // on a worker thread: creating and closing a freshly written program can wait for the virus scanner
+        await Task.Run(() => ReleaseFeed.DownloadAsync(url, packagePath, package.Sha256, progress, cancellationToken), CancellationToken.None);
+        return packagePath;
+    }
+
+    /// <summary>The manifest of the channel as it is now; null when it cannot be read (the first error then stands).</summary>
+    private static async Task<UpdateManifest?> ReadFreshManifestAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await ReleaseFeed.ReadManifestAsync(AppInfo.Repository, AppInfo.Channel, ManifestFileName, cancellationToken);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or System.Text.Json.JsonException ||
+                                          exception is TaskCanceledException && !cancellationToken.IsCancellationRequested)
+        {
+            Log.Warning($"The update manifest could not be read again: {exception.Message}");
+            return null;
+        }
     }
 
     /// <summary>

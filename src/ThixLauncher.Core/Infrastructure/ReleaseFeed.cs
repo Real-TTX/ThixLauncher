@@ -27,6 +27,12 @@ public sealed class StoreAnswerException(string message, int status, string? cod
     public bool IsTicketRefused => Status == 401 && Code is "ticket_invalid" or "ticket_expired";
 }
 
+/// <summary>
+/// A downloaded package does not have the checksum its feed named (it was deleted). Damaged – or, in a rolling channel, the package of a
+/// newer build that replaced the one the feed was read for.
+/// </summary>
+public sealed class ChecksumMismatchException() : FeedException("Die heruntergeladene Datei ist beschädigt (Prüfsumme stimmt nicht).");
+
 /// <summary>A download answered with another status than 200 (<see cref="IsExpiredUrl"/>: the signed address of a personal app ran out).</summary>
 public sealed class DownloadException(string message, int statusCode, Exception? inner = null) : FeedException(message, inner)
 {
@@ -170,7 +176,7 @@ internal static class ReleaseFeed
             if (!string.Equals(hash, expectedSha256, StringComparison.OrdinalIgnoreCase))
             {
                 File.Delete(targetFile);
-                throw new FeedException("Die heruntergeladene Datei ist beschädigt (Prüfsumme stimmt nicht).");
+                throw new ChecksumMismatchException();
             }
         }
         catch (HttpRequestException exception)

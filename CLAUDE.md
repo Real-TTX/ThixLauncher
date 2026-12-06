@@ -94,7 +94,9 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
                         /<repo>/main/<ScreenshotFolder>/<file>, kept in <data>/store/<app>/, asked again once a day with the ETag, "-dark" first in
                         the dark theme, only PNG, safe names –, ChangesAsync – github.com/<repo>/commits/<main|dev>.atom, first line of the
                         whole message, 6 h in memory –, Featured = the first app not installed; WebPageUrl = the app's page thixapps.de/apps/<short name> to share – null for a personal app –, CheckWebPageAsync = whether that page is there for everybody: StoreApi.WebPageExistsAsync, 200 Public / 404 NotPublic – the store hides the app from visitors – / else Unknown, kept 1 h), AppService (state per app in memory, Query/Count, RefreshAsync, DetectInstalledAsync, InstallAsync = install or
-                        update with download + SHA-256, UninstallAsync, LaunchAsync, UpdateAllAsync, InstalledFavorites = the favourites that are
+                        update with download + SHA-256 (a rolling channel puts every build under the same address: its manifest is read again
+                        right before – ReleaseToInstallAsync, the last answer when it cannot be read –, and once more after a
+                        ChecksumMismatchException when a newer build replaced the package meanwhile; the same build again = damaged), UninstallAsync, LaunchAsync, UpdateAllAsync, InstalledFavorites = the favourites that are
                         installed, in their order – title bar and tray –; one action per app; all checks; every
                         call to the system on a worker thread, the state read by the UI never asks the system – HasDetected after the
                         first detection –; DescribeActivity for the hang report),
@@ -110,6 +112,7 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
                         tells every window, page and the tray), AccessPolicy (LockConfiguration,
                         DisableAppChanges, DisableUpdates, DisableCloud), AutostartService
                         (HKCU Run / LaunchAgent), InstallService (Windows self-installing exe), UpdateService + MacAppBundle (own OTA;
+                        DownloadUpdateAsync: a package replaced since the check – ChecksumMismatchException – once more with the manifest of now;
                         the restart says "--tray", asked for in the window or with the window open a marker "show-window-after-update"
                         in the update folder brings the window back once),
                         InstallerOptions (SETUP-08 of MatDesign for the launcher itself: installer.json – embedded, and as "installer"
@@ -140,7 +143,7 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
                         "Update verfügbar" otherwise), installed only Granted and always with a fresh "/release" (download: true) right
                         before the download – StoreApi.DownloadAsync, once more after a 403/404 –; removing and starting work always
   Infrastructure/       ReleaseFeed (manifest of a rolling channel, GitHub release list, download with checksum – another status throws
-                        DownloadException –; FeedKind.Store through StoreApi with the ticket the business layer gives: file name against the
+                        DownloadException, a wrong checksum ChecksumMismatchException –; FeedKind.Store through StoreApi with the ticket the business layer gives: file name against the
                         app's pattern without IgnoreCase, the release signature, the address; HandlerForTests),
                         StoreApi (thixapps.de /thix-store/api/v1/{issuers,catalog,release}, and WebPageUrl / WebPageExistsAsync for an app's page on the website: its own client, no redirect, no decompression,
                         no Authorization; JSON with JsonDocument / Utf8JsonWriter; the release's "installer" block by hand and checked –
@@ -154,7 +157,8 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
                         SampleGitHub (GitHub in memory: tests, self test, snapshots; the store's pictures – Pictures, else SamplePicture
                         PNGs, with ETag/304 – and commit feeds – Commits –; apps of one repository – ThixOffice – told apart
                         by the manifest's and the package's file name; a test may give its own apps; Installers = the "installer" block per
-                        app, the sample ThixNote has one; HoldDownloads holds every package download at 42 % until released), SampleCloud (MatCloud in memory;
+                        app, the sample ThixNote has one; HoldDownloads holds every package download at 42 % until released; BeforeAnswer runs before each answer – a test publishes a
+                        new build right when its package is asked for), SampleCloud (MatCloud in memory;
                         a really signed store ticket, TrustedEntry for the store, TicketsSupported, TicketFailure (429, 502 …), UntrustedIssuer, AccountId, a new device
                         id at every sign-in), TokenStore (DPAPI / Keychain),
                         SettingsStore, AppPaths, AppInfo, AppClock, Log (+ Recent: the newest lines in memory), ProblemReports (crash and hang

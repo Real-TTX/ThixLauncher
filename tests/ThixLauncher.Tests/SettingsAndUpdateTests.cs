@@ -170,6 +170,34 @@ public sealed class SettingsAndUpdateTests
     }
 
     [Fact]
+    public async Task An_own_update_replaced_since_the_check_downloads_the_newer_build_and_a_damaged_one_is_refused()
+    {
+        using var data = new TestData();
+        data.GitHub.Versions[("thixlauncher", AppVersion.Release)] = "0.1.7-20261116";
+        try
+        {
+            AppInfo.Pin("0.1.5-20261115", AppVersion.Release, buildNumber: 5);
+            var checkedManifest = (await UpdateService.CheckAsync()).Manifest!;
+
+            // hours later the rolling channel holds the next build under the same address
+            data.GitHub.Versions[("thixlauncher", AppVersion.Release)] = "0.1.8-20261117";
+            var (version, packagePath) = await UpdateService.DownloadUpdateAsync(checkedManifest, null, CancellationToken.None);
+            Assert.Equal("0.1.8-20261117", version);
+            Assert.Equal(("thixlauncher", "0.1.8-20261117"), SampleGitHub.ReadPackage(packagePath));
+
+            // a package that does not match its own manifest stays refused
+            data.GitHub.BreakChecksums = true;
+            var damaged = (await UpdateService.CheckAsync()).Manifest!;
+            var refused = await Assert.ThrowsAsync<BusinessException>(() => UpdateService.DownloadUpdateAsync(damaged, null, CancellationToken.None));
+            Assert.Contains("Prüfsumme", refused.Message);
+        }
+        finally
+        {
+            AppInfo.Pin(null);
+        }
+    }
+
+    [Fact]
     public async Task The_launcher_finds_its_own_update_in_its_channel()
     {
         using var data = new TestData();

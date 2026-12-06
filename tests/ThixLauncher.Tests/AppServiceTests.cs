@@ -168,6 +168,45 @@ public sealed class AppServiceTests
     }
 
     [Fact]
+    public async Task A_build_published_after_the_last_refresh_is_installed_instead_of_refused_as_damaged()
+    {
+        using var data = new TestData();
+        await AppService.RefreshAsync();
+        Assert.Equal("0.1.12-20261115", AppService.Get("thixclip").Latest!.Version.Text);
+
+        // the rolling release channel holds the next build now – its package under the same address as the one before
+        data.GitHub.Versions[("thixclip", AppVersion.Release)] = "0.1.13-20261206";
+        await AppService.InstallAsync("thixclip");
+
+        var clip = AppService.Get("thixclip");
+        Assert.Equal("0.1.13-20261206", clip.Installed!.VersionText);
+        Assert.Equal("0.1.13-20261206", clip.Latest!.Version.Text);
+        Assert.Equal(AppState.Installed, clip.State);
+    }
+
+    [Fact]
+    public async Task A_build_published_during_the_download_is_downloaded_once_more_with_its_manifest()
+    {
+        using var data = new TestData();
+        await AppService.RefreshAsync();
+        var published = false;
+        data.GitHub.BeforeAnswer = url =>
+        {
+            // the package (ThixClipSetup.exe, ThixClip-macOS-…) is replaced right when it is asked for, after its manifest was read
+            if (!published && url.Contains("/release-channel/ThixClip", StringComparison.Ordinal))
+            {
+                published = true;
+                data.GitHub.Versions[("thixclip", AppVersion.Release)] = "0.1.13-20261206";
+            }
+        };
+
+        await AppService.InstallAsync("thixclip");
+
+        Assert.Equal("0.1.13-20261206", AppService.Get("thixclip").Installed!.VersionText);
+        Assert.Equal(2, data.GitHub.Requests.Count(url => url.Contains("/release-channel/ThixClip", StringComparison.Ordinal)));
+    }
+
+    [Fact]
     public async Task A_package_without_a_checksum_is_never_installed()
     {
         using var data = new TestData();

@@ -43,6 +43,9 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
     /// <summary>The time every release was published.</summary>
     public DateTimeOffset PublishedAt { get; set; } = new(2026, 11, 15, 21, 51, 0, TimeSpan.Zero);
 
+    /// <summary>Runs before each answer with the URL asked for (a test publishes a new build right then: <see cref="Versions"/>).</summary>
+    public Action<string>? BeforeAnswer { get; set; }
+
     /// <summary>Answer every request with this status instead (GitHub down, the rate limit).</summary>
     public HttpStatusCode? FailWith { get; set; }
 
@@ -177,6 +180,7 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
             Requests.Add(url);
         }
 
+        BeforeAnswer?.Invoke(url);
         if (FailWith is { } status)
         {
             return Task.FromResult(new HttpResponseMessage(status));
