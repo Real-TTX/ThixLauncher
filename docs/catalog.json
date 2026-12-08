@@ -407,6 +407,50 @@
       ]
     },
     {
+      "id": "thixdesk",
+      "shortName": "desk",
+      "name": "ThixDesk",
+      "tagline": "Fernwartung: einen anderen PC sehen und steuern",
+      "description": "Fernwartung wie TeamViewer, über deinen eigenen Server: den PC eines anderen mit seiner Desk-ID und seinem Kennwort sehen und steuern – mit Maus, Tastatur und Strg+Alt+Entf; wer unterstützt wird, muss jeden Zugriff am eigenen PC erlauben. Verbunden wird über Matgate, MatDesk oder MatRemote (die Desk-API), die Anmeldung läuft im Browser. Wartende PCs mit QuickDesk-Einladung stehen in einer Liste, oft gesteuerte Computer als Favoriten. Mit der MatCloud kennen alle Computer deines Kontos dieselben Server und Favoriten – Anmeldungen und Kennwörter bleiben auf jedem Gerät.",
+      "repository": "Real-TTX/ThixDesk",
+      "manifest": "https://github.com/Real-TTX/ThixDesk/releases/download/release-channel/thixdesk-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixdesk.png",
+      "project": "https://github.com/Real-TTX/ThixDesk",
+      "cloud": true,
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDesk/main/docs/images/main-start-light.png",
+          "caption": "Anderen PC steuern: Server, Desk-ID, Favoriten und wartende Sitzungen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixDesk/main/docs/images/main-start-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDesk/main/docs/images/main-start-invite-light.png",
+          "caption": "QuickDesk erstellen: Code und Links für Windows und macOS",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixDesk/main/docs/images/main-start-invite-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDesk/main/docs/images/session-waiting.png",
+          "caption": "Warten auf die Bestätigung am anderen PC"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDesk/main/docs/images/session-picture.png",
+          "caption": "Die Sitzung mit Statusleiste"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDesk/main/docs/images/main-settings-servers-light.png",
+          "caption": "Die Server: Matgate, MatDesk oder MatRemote",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixDesk/main/docs/images/main-settings-servers-dark.png"
+        }
+      ]
+    },
+    {
       "id": "thixdock",
       "shortName": "dock",
       "name": "ThixDock",
