@@ -310,6 +310,39 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "thixdesk",
+            ShortName = "desk",
+            CloudApp = CloudApps.Desk,
+            Features = [AppFeature.Cloud],
+            Name = "ThixDesk",
+            Tagline = "Fernwartung: einen anderen PC sehen und steuern",
+            Description = "Fernwartung wie TeamViewer, über deinen eigenen Server: den PC eines anderen mit seiner Desk-ID und seinem Kennwort " +
+                          "sehen und steuern – mit Maus, Tastatur und Strg+Alt+Entf; wer unterstützt wird, muss jeden Zugriff am eigenen PC erlauben. " +
+                          "Verbunden wird über Matgate, MatDesk oder MatRemote (die Desk-API), die Anmeldung läuft im Browser. Wartende PCs mit " +
+                          "QuickDesk-Einladung stehen in einer Liste, oft gesteuerte Computer als Favoriten. Mit der MatCloud kennen alle Computer " +
+                          "deines Kontos dieselben Server und Favoriten – Anmeldungen und Kennwörter bleiben auf jedem Gerät.",
+            Icon = "monitor",
+            Repository = "Real-TTX/ThixDesk",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "thixdesk-update.json",
+            WindowsExecutable = "ThixDesk.exe",
+            WindowsUninstallKey = "ThixDesk",
+            // ThixDeskSetup.exe (the program itself) --update installs or updates without a window; a running ThixDesk closes its
+            // sessions and ends, the installed one starts in the tray.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "ThixDesk.app",
+            MacBundleId = "info.schmoldt.thixdesk",
+            Screenshots =
+            [
+                new AppScreenshot("main-start-light.png", "Anderen PC steuern: Server, Desk-ID, Favoriten und wartende Sitzungen"),
+                new AppScreenshot("main-start-invite-light.png", "QuickDesk erstellen: Code und Links für Windows und macOS"),
+                new AppScreenshot("session-waiting.png", "Warten auf die Bestätigung am anderen PC"),
+                new AppScreenshot("session-picture.png", "Die Sitzung mit Statusleiste"),
+                new AppScreenshot("main-settings-servers-light.png", "Die Server: Matgate, MatDesk oder MatRemote"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixdock",
             ShortName = "dock",
             CloudApp = CloudApps.Dock,
