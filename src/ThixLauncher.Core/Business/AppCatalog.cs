@@ -343,6 +343,38 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "thixdo",
+            ShortName = "do",
+            CloudApp = CloudApps.Do,
+            Features = [AppFeature.Cloud],
+            Name = "ThixDo",
+            Tagline = "Aufgaben, Projekte und Labels",
+            Description = "Die Desktop-Schwester von MatDo: Aufgaben mit einer Schnelleingabe in einer Zeile – „Angebot schreiben übermorgen " +
+                          "9:30 #Kunde @wichtig p1“ wird Datum, Uhrzeit, Projekt, Label und Priorität. Eingang, Heute, Demnächst, Projekte mit " +
+                          "Abschnitten und Unteraufgaben, Wiederholungen, Fristen und Erinnerungen. Eine Liste liegt als lesbare Dateien im Ordner " +
+                          "oder auf der NAS – mehrere Computer zugleich –, in der MatCloud auf allen Geräten (auch mit ThixDo fürs iPhone) oder auf " +
+                          "dem eigenen MatDo-Server, angemeldet im Browser.",
+            Icon = "check-square",
+            Repository = "Real-TTX/ThixDo",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "thixdo-update.json",
+            WindowsExecutable = "ThixDo.exe",
+            WindowsUninstallKey = "ThixDo",
+            // ThixDoSetup.exe (the program itself) --update installs or updates without a window and starts ThixDo in the tray.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "ThixDo.app",
+            MacBundleId = "info.schmoldt.thixdo",
+            Screenshots =
+            [
+                new AppScreenshot("main-today-light.png", "Heute: Überfälliges und die Aufgaben des Tages"),
+                new AppScreenshot("main-quick-add-light.png", "Die Schnelleingabe erkennt Datum, Projekt, Label und Priorität"),
+                new AppScreenshot("main-project-light.png", "Ein Projekt mit Abschnitten und Unteraufgaben"),
+                new AppScreenshot("main-task-light.png", "Eine Aufgabe mit Wiederholung, Frist und Labels"),
+                new AppScreenshot("main-library-matdo-light.png", "Eine Liste auf dem eigenen MatDo-Server"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixdock",
             ShortName = "dock",
             CloudApp = CloudApps.Dock,
