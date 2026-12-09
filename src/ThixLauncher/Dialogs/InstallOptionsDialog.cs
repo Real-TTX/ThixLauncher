@@ -11,8 +11,8 @@ namespace ThixLauncher.Dialogs;
 
 /// <summary>
 /// The questions of an app's setup before its first install (SETUP-08): one switch per option the app offers on this system
-/// (<see cref="Core.Business.AppService.InstallOptionsOf"/>) – Desktop-Verknüpfung, Beim Anmelden starten, Updates automatisch
-/// installieren, and "&lt;.ext&gt;-Dateien mit &lt;App&gt; öffnen" per file type –, each set to the app's default. Installieren / Abbrechen;
+/// (<see cref="Core.Business.AppService.InstallOptionsOf"/>) – Desktop-Verknüpfung, Beim Anmelden starten, Anwendung ins Tray minimieren,
+/// Updates automatisch installieren, and "&lt;.ext&gt;-Dateien mit &lt;App&gt; öffnen" per file type –, each set to the app's default. Installieren / Abbrechen;
 /// Esc cancels. The dialog only asks: the business layer turns the answers into the setup's arguments.
 /// </summary>
 public sealed class InstallOptionsDialog : MatWindow
@@ -20,7 +20,16 @@ public sealed class InstallOptionsDialog : MatWindow
     public const string ShortcutKey = "shortcut";
     public const string AutostartKey = "autostart";
     public const string UpdatesKey = "updates";
+    public const string TrayKey = "tray";
     public const string FileTypeKey = "type:";
+
+    /// <summary>The words of the option "Anwendung ins Tray minimieren" – the same in this dialog, the setup and Einstellungen.</summary>
+    public const string TrayTitle = "Anwendung ins Tray minimieren";
+
+    /// <summary>What "Anwendung ins Tray minimieren" does for <paramref name="appName"/> on this system.</summary>
+    public static string TrayDescription(string appName) => OperatingSystem.IsMacOS()
+        ? $"Beim Schließen läuft {appName} in der Menüleiste weiter, ohne Symbol im Dock – aus: Schließen beendet {appName}"
+        : $"Beim Schließen läuft {appName} im Infobereich der Taskleiste weiter – aus: kein Symbol dort, Schließen beendet {appName}";
 
     private readonly Dictionary<string, ToggleSwitch> _switches = new(StringComparer.Ordinal);
     private readonly InstallerConfig _config;
@@ -88,7 +97,7 @@ public sealed class InstallOptionsDialog : MatWindow
         Opened += (_, _) => InstallButton.Focus();
     }
 
-    /// <summary>The switches by their key ("shortcut", "autostart", "updates", "type:.md").</summary>
+    /// <summary>The switches by their key ("shortcut", "autostart", "tray", "updates", "type:.md").</summary>
     internal IReadOnlyDictionary<string, ToggleSwitch> Switches => _switches;
 
     internal Button InstallButton { get; }
@@ -100,7 +109,8 @@ public sealed class InstallOptionsDialog : MatWindow
         Answer(UpdatesKey),
         _config.FileTypes.Count == 0
             ? null
-            : _config.FileTypes.Where(type => Answer(FileTypeKey + type.Extension) == true).Select(type => type.Extension).ToList());
+            : _config.FileTypes.Where(type => Answer(FileTypeKey + type.Extension) == true).Select(type => type.Extension).ToList(),
+        Answer(TrayKey));
 
     /// <summary>Asks the questions; the answers, or null when the user cancelled.</summary>
     public static async Task<InstallChoices?> AskAsync(Window? owner, ThixApp app, InstallerConfig config)
@@ -121,6 +131,11 @@ public sealed class InstallOptionsDialog : MatWindow
         if (config.Autostart is { } autostart)
         {
             yield return (AutostartKey, "Beim Anmelden starten", $"{app.Name} startet mit deiner Anmeldung im Hintergrund", autostart.Default);
+        }
+
+        if (config.MinimizeToTray is { } tray)
+        {
+            yield return (TrayKey, TrayTitle, TrayDescription(app.Name), tray.Default);
         }
 
         if (config.AutomaticUpdates is { } updates)

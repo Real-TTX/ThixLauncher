@@ -421,6 +421,14 @@ internal static partial class StoreApi
 
                     config = config with { AutomaticUpdates = updates };
                     break;
+                case "minimizetotray":
+                    if (!TryReadSwitch(property.Value, out var tray))
+                    {
+                        return null;
+                    }
+
+                    config = config with { MinimizeToTray = tray };
+                    break;
                 case "filetypes":
                     if (ReadFileTypes(property.Value) is not { } types)
                     {

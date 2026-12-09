@@ -24,7 +24,7 @@ public static class AppInstallOptions
     public static InstallerConfig? ForThisSystem(InstallerConfig config)
     {
         var offered = OperatingSystem.IsWindows() ? config : config with { DesktopShortcut = null };
-        return offered is { DesktopShortcut: null, Autostart: null, AutomaticUpdates: null, FileTypes.Count: 0 } ? null : offered;
+        return offered is { DesktopShortcut: null, Autostart: null, AutomaticUpdates: null, MinimizeToTray: null, FileTypes.Count: 0 } ? null : offered;
     }
 
     /// <summary>
@@ -65,7 +65,8 @@ public static class AppInstallOptions
             : installer.FileTypes
                 .Where(type => choices.FileTypes.Any(wanted => Same(wanted, type.Extension)))
                 .Select(type => type.Extension)
-                .ToList());
+                .ToList(),
+        installer.MinimizeToTray is null ? null : choices.MinimizeToTray);
 
     private static bool Same(string wanted, string extension) =>
         string.Equals(wanted.StartsWith('.') ? wanted : "." + wanted, extension, StringComparison.OrdinalIgnoreCase);

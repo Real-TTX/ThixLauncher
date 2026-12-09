@@ -20,7 +20,7 @@ public sealed class InstallOptionsTests
         Assert.True(config.Autostart!.Default);
         Assert.True(config.AutomaticUpdates!.Default);
         Assert.Empty(config.FileTypes);
-        Assert.Equal(new InstallChoices(false, true, true), InstallerOptions.Defaults);
+        Assert.Equal(new InstallChoices(false, true, true, MinimizeToTray: true), InstallerOptions.Defaults);
 
         // the file in the repository is the one CI puts into the manifest
         var file = Path.Combine(Repository.Root, "src", "ThixLauncher.Core", "installer.json");
@@ -38,6 +38,8 @@ public sealed class InstallOptionsTests
         Assert.Equal(new SetupRequest(SetupAction.Update, new InstallChoices()), InstallerOptions.Parse(["--update"]));
         Assert.Equal(SetupAction.Configure, InstallerOptions.Parse(["--configure", "--autostart=ja"]).Action);
         Assert.Equal(new InstallChoices(FileTypes: []), InstallerOptions.Parse(["--quiet", "--file-types=none"]).Choices);
+        Assert.Equal(new InstallChoices(MinimizeToTray: false), InstallerOptions.Parse(["--configure", "--minimize-to-tray=no"]).Choices);
+        Assert.Equal(["--minimize-to-tray=yes"], InstallerOptions.ToArguments(new InstallChoices(MinimizeToTray: true)));
         Assert.Equal(new SetupRequest(SetupAction.Uninstall, new InstallChoices(), Quiet: true), InstallerOptions.Parse(["--uninstall", "--quiet"]));
 
         // the start at sign-in ("--autostart" without a value) and the other arguments of the program are no options
@@ -81,13 +83,13 @@ public sealed class InstallOptionsTests
             Assert.True(File.Exists(InstallService.DesktopShortcut));
             Assert.True(AutostartService.IsEnabled());
             Assert.False(SettingsService.Get().InstallUpdatesAutomatically);
-            Assert.Equal(new InstallChoices(true, true, false), InstallerOptions.Current());
+            Assert.Equal(new InstallChoices(true, true, false, MinimizeToTray: true), InstallerOptions.Current());
             Assert.Contains("Desktop-Verknüpfung angelegt", steps);
 
             // what is not given stays as it is
             InstallerOptions.Apply(new InstallChoices(DesktopShortcut: false), Path.Combine(data.Folder, "ThixLauncher.exe"), steps.Add);
             Assert.False(File.Exists(InstallService.DesktopShortcut));
-            Assert.Equal(new InstallChoices(false, true, false), InstallerOptions.Current());
+            Assert.Equal(new InstallChoices(false, true, false, MinimizeToTray: true), InstallerOptions.Current());
         }
         finally
         {
@@ -121,14 +123,14 @@ public sealed class InstallOptionsTests
     {
         var defaults = AppInstallOptions.SetupFor(Note, SampleGitHub.SampleNoteInstaller, choices: null, isUpdate: false);
         Assert.True(defaults.WindowsQuiet);
-        Assert.Equal(["--quiet", "--desktop-shortcut=no", "--autostart=no", "--automatic-updates=yes", "--file-types=.md"], defaults.WindowsArguments);
-        Assert.Equal(["--configure", "--autostart=no", "--automatic-updates=yes", "--file-types=.md"], defaults.MacConfigureArguments);
+        Assert.Equal(["--quiet", "--desktop-shortcut=no", "--autostart=no", "--automatic-updates=yes", "--minimize-to-tray=no", "--file-types=.md"], defaults.WindowsArguments);
+        Assert.Equal(["--configure", "--autostart=no", "--automatic-updates=yes", "--minimize-to-tray=no", "--file-types=.md"], defaults.MacConfigureArguments);
 
         // autostart chosen: the app starts right away ("--start"); file types as the block spells them, each once
         var chosen = AppInstallOptions.SetupFor(Note, SampleGitHub.SampleNoteInstaller,
             new InstallChoices(DesktopShortcut: true, Autostart: true, FileTypes: ["TXT", ".md", ".txt"]), isUpdate: false);
-        Assert.Equal(["--quiet", "--desktop-shortcut=yes", "--autostart=yes", "--automatic-updates=yes", "--file-types=.md,.txt", "--start"], chosen.WindowsArguments);
-        Assert.Equal(["--configure", "--autostart=yes", "--automatic-updates=yes", "--file-types=.md,.txt"], chosen.MacConfigureArguments);
+        Assert.Equal(["--quiet", "--desktop-shortcut=yes", "--autostart=yes", "--automatic-updates=yes", "--minimize-to-tray=no", "--file-types=.md,.txt", "--start"], chosen.WindowsArguments);
+        Assert.Equal(["--configure", "--autostart=yes", "--automatic-updates=yes", "--minimize-to-tray=no", "--file-types=.md,.txt"], chosen.MacConfigureArguments);
 
         // no file types at all: "none"
         var none = AppInstallOptions.SetupFor(Note, SampleGitHub.SampleNoteInstaller, new InstallChoices(FileTypes: []), isUpdate: false);
@@ -140,7 +142,7 @@ public sealed class InstallOptionsTests
     {
         // an app that offers only the autostart refuses every other option (exit code 2): they are never passed
         var installer = new InstallerConfig { Autostart = new InstallerSwitch { Default = true } };
-        var setup = AppInstallOptions.SetupFor(Note, installer, new InstallChoices(true, false, true, [".md", ".exe"]), isUpdate: false);
+        var setup = AppInstallOptions.SetupFor(Note, installer, new InstallChoices(true, false, true, [".md", ".exe"], MinimizeToTray: true), isUpdate: false);
         Assert.Equal(["--quiet", "--autostart=no"], setup.WindowsArguments);
         Assert.Equal(["--configure", "--autostart=no"], setup.MacConfigureArguments);
 
@@ -182,7 +184,7 @@ public sealed class InstallOptionsTests
         await AppService.InstallAsync("thixnote", new InstallChoices(Autostart: true, FileTypes: [".txt"]));
         var (appId, setup) = Assert.Single(data.System.Setups);
         Assert.Equal("thixnote", appId);
-        Assert.Equal(["--quiet", "--desktop-shortcut=no", "--autostart=yes", "--automatic-updates=yes", "--file-types=.txt", "--start"], setup.WindowsArguments);
+        Assert.Equal(["--quiet", "--desktop-shortcut=no", "--autostart=yes", "--automatic-updates=yes", "--minimize-to-tray=no", "--file-types=.txt", "--start"], setup.WindowsArguments);
 
         // ThixClip has no block (an older build): the old way, whatever was answered
         await AppService.InstallAsync("thixclip", new InstallChoices(Autostart: false));

@@ -19,6 +19,10 @@
               <mat:MatSettingRow Title="Bei der Anmeldung starten" Description="ThixLauncher startet unsichtbar im Infobereich / in der Menüleiste und hält die Apps aktuell.">
                 <ToggleSwitch x:Name="AutostartSwitch" OnContent="" OffContent="" AutomationProperties.Name="Bei der Anmeldung starten" />
               </mat:MatSettingRow>
+              <!-- The description says what it does on this system (InstallOptionsDialog.TrayDescription) -->
+              <mat:MatSettingRow x:Name="TrayRow" Title="Anwendung ins Tray minimieren">
+                <ToggleSwitch x:Name="TraySwitch" OnContent="" OffContent="" AutomationProperties.Name="Anwendung ins Tray minimieren" />
+              </mat:MatSettingRow>
               <mat:MatSettingRow Title="Erscheinungsbild" BorderThickness="0">
                 <ComboBox x:Name="ThemeChoice" MinWidth="170" AutomationProperties.Name="Erscheinungsbild">
                   <ComboBoxItem Content="Wie das System" />

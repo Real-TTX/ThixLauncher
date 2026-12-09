@@ -59,7 +59,7 @@ public partial class MainWindow : MatWindow
         TitleBar.CloseRequested += (_, e) =>
         {
             e.Handled = true;
-            Hide();
+            CloseToTrayOrExit();
         };
 
         var command = Ui.CommandKey.Name;
@@ -161,8 +161,31 @@ public partial class MainWindow : MatWindow
     /// <summary>Shows the window (tray, second start, Dock) and brings it to the front.</summary>
     public void ShowWindow()
     {
+        TrayBehavior.ApplyDock(windowShown: true);
         BringToFront();
         _ = AppService.DetectInstalledAsync(); // an app installed or removed by hand meanwhile (on a worker thread)
+    }
+
+    /// <summary>
+    /// Raised when closing the window should end ThixLauncher ("Anwendung ins Tray minimieren" is off); App ends it. Tests listen here
+    /// instead of ending the test host.
+    /// </summary>
+    public event EventHandler? ExitRequested;
+
+    /// <summary>
+    /// The X, Alt+F4 and Cmd+W: into the tray when "Anwendung ins Tray minimieren" is on (DESK-06; macOS: out of the Dock as well), else
+    /// ThixLauncher ends.
+    /// </summary>
+    public void CloseToTrayOrExit()
+    {
+        if (!TrayBehavior.MinimizeToTray)
+        {
+            ExitRequested?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        Hide();
+        TrayBehavior.ApplyDock(windowShown: false);
     }
 
     /// <summary>The library with a filter (Installed – every installed app – or Updates); optionally an app chosen.</summary>
@@ -225,11 +248,11 @@ public partial class MainWindow : MatWindow
     /// <inheritdoc />
     protected override void OnClosing(WindowClosingEventArgs e)
     {
-        // DESK-06: closing hides; ThixLauncher keeps running in the tray / menu bar.
+        // DESK-06: closing hides; ThixLauncher keeps running in the tray / menu bar – unless "Anwendung ins Tray minimieren" is off: then it ends.
         if (!IsExiting)
         {
             e.Cancel = true;
-            Hide();
+            CloseToTrayOrExit();
         }
 
         base.OnClosing(e);
@@ -466,9 +489,9 @@ public partial class MainWindow : MatWindow
             {
                 ShowApps();
             }
-            else
+            else if (TrayBehavior.MinimizeToTray)
             {
-                Hide();
+                CloseToTrayOrExit(); // into the tray; without the tray Esc never ends ThixLauncher
             }
 
             e.Handled = true;

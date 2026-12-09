@@ -127,11 +127,12 @@ public sealed class PersonalAppsRobustnessTests
         Assert.Equal((null, null, null, 0), (empty.DesktopShortcut, empty.Autostart, empty.AutomaticUpdates, empty.FileTypes.Count));
         Assert.Empty(Read("""{"fileTypes":null}""")!.FileTypes); // never a null list (InstallerOptions.DefaultsOf counts it)
         Assert.Equal(new InstallerSwitch { Default = false }, Read("""{"autostart":{}}""")!.Autostart);
+        Assert.Equal(new InstallerSwitch { Default = true }, Read("""{"minimizeToTray":{"default":true}}""")!.MinimizeToTray);
 
         string[] refused =
         [
             "[]", "true", "\"installer\"",
-            """{"autostart":true}""", """{"autostart":{"default":"true"}}""", """{"autostart":[]}""",
+            """{"autostart":true}""", """{"autostart":{"default":"true"}}""", """{"autostart":[]}""", """{"minimizeToTray":"yes"}""",
             """{"fileTypes":".md"}""", """{"fileTypes":[".md"]}""", """{"fileTypes":[{"name":"ohne Endung"}]}""",
             """{"fileTypes":[{"extension":"md"}]}""", """{"fileTypes":[{"extension":".m,d"}]}""", """{"fileTypes":[{"extension":".a b"}]}""",
             """{"fileTypes":[{"extension":".md","name":5}]}""", """{"fileTypes":[{"extension":".md","default":1}]}""",
