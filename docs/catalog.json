@@ -455,7 +455,7 @@
       "shortName": "do",
       "name": "ThixDo",
       "tagline": "Aufgaben, Projekte und Labels",
-      "description": "Die Desktop-Schwester von MatDo: Aufgaben mit einer Schnelleingabe in einer Zeile – „Angebot schreiben übermorgen 9:30 #Kunde @wichtig p1“ wird Datum, Uhrzeit, Projekt, Label und Priorität. Eingang, Heute, Demnächst, Projekte mit Abschnitten und Unteraufgaben, Wiederholungen, Fristen und Erinnerungen. Eine Liste liegt als lesbare Dateien im Ordner oder auf der NAS – mehrere Computer zugleich –, in der MatCloud auf allen Geräten (auch mit ThixDo fürs iPhone) oder auf dem eigenen MatDo-Server, angemeldet im Browser.",
+      "description": "Die Desktop-Schwester von MatDo: Aufgaben mit einer Schnelleingabe in einer Zeile – „Angebot schreiben übermorgen 9:30 #Kunde @wichtig p1“ wird Datum, Uhrzeit, Projekt, Label und Priorität. Eingang, Heute, Demnächst, Projekte mit Abschnitten und Unteraufgaben, Wiederholungen, Fristen und Erinnerungen. Eine Liste liegt als lesbare Dateien im Ordner oder auf der NAS – mehrere Computer zugleich –, in der MatCloud auf allen Geräten (auch mit MatDo fürs iPhone) oder auf dem eigenen MatDo-Server, angemeldet im Browser.",
       "repository": "Real-TTX/ThixDo",
       "manifest": "https://github.com/Real-TTX/ThixDo/releases/download/release-channel/thixdo-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixdo.png",

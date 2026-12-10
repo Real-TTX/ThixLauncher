@@ -352,7 +352,7 @@ public static class AppCatalog
             Description = "Die Desktop-Schwester von MatDo: Aufgaben mit einer Schnelleingabe in einer Zeile – „Angebot schreiben übermorgen " +
                           "9:30 #Kunde @wichtig p1“ wird Datum, Uhrzeit, Projekt, Label und Priorität. Eingang, Heute, Demnächst, Projekte mit " +
                           "Abschnitten und Unteraufgaben, Wiederholungen, Fristen und Erinnerungen. Eine Liste liegt als lesbare Dateien im Ordner " +
-                          "oder auf der NAS – mehrere Computer zugleich –, in der MatCloud auf allen Geräten (auch mit ThixDo fürs iPhone) oder auf " +
+                          "oder auf der NAS – mehrere Computer zugleich –, in der MatCloud auf allen Geräten (auch mit MatDo fürs iPhone) oder auf " +
                           "dem eigenen MatDo-Server, angemeldet im Browser.",
             Icon = "check-square",
             Repository = "Real-TTX/ThixDo",
