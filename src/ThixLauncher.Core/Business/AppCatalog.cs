@@ -93,15 +93,15 @@ public static class AppCatalog
             ShortName = "bill",
             CloudApp = CloudApps.Bill,
             Features = [AppFeature.Cloud],
-            Name = "ThixBill",
+            Name = "MatBill",
             Tagline = "Rechnungen, Angebote und Ausgaben",
-            Description = "Die Desktop-Schwester von MatBill: Rechnungen und Angebote mit Vorschau wie das PDF, E-Rechnung nach ZUGFeRD und " +
+            Description = "MatBill für Windows und macOS: Rechnungen und Angebote mit Vorschau wie das PDF, E-Rechnung nach ZUGFeRD und " +
                           "XRechnung, Storno, Zahlungen, Serien und Ausgaben mit Belegen – eine E-Rechnung des Lieferanten füllt sie selbst. Alles liegt " +
                           "als lesbare Dateien statt in einer Datenbank: jede Rechnung als JSON mit ihrem PDF daneben, sortiert nach Jahren. Die Ablage " +
                           "darf auf der NAS liegen – mehrere Computer sehen sie zugleich, eine Nummer gibt es nie doppelt –, in der MatCloud auf allen " +
-                          "Geräten oder in MatBill.",
+                          "Geräten oder auf dem MatBill-Server.",
             Icon = "file-text",
-            Repository = "Real-TTX/ThixBill",
+            Repository = "Real-TTX/MatBillDesktop",
             Feed = FeedKind.ChannelManifest,
             ManifestFileName = "thixbill-update.json",
             WindowsExecutable = "ThixBill.exe",
@@ -314,15 +314,15 @@ public static class AppCatalog
             ShortName = "desk",
             CloudApp = CloudApps.Desk,
             Features = [AppFeature.Cloud],
-            Name = "ThixDesk",
+            Name = "MatDesk",
             Tagline = "Fernwartung: einen anderen PC sehen und steuern",
             Description = "Fernwartung wie TeamViewer, über deinen eigenen Server: den PC eines anderen mit seiner Desk-ID und seinem Kennwort " +
                           "sehen und steuern – mit Maus, Tastatur und Strg+Alt+Entf; wer unterstützt wird, muss jeden Zugriff am eigenen PC erlauben. " +
-                          "Verbunden wird über Matgate, MatDesk oder MatRemote (die Desk-API), die Anmeldung läuft im Browser. Wartende PCs mit " +
+                          "Verbunden wird über einen MatDesk- oder MatGate-Server (die Desk-API), die Anmeldung läuft im Browser. Wartende PCs mit " +
                           "QuickDesk-Einladung stehen in einer Liste, oft gesteuerte Computer als Favoriten. Mit der MatCloud kennen alle Computer " +
                           "deines Kontos dieselben Server und Favoriten – Anmeldungen und Kennwörter bleiben auf jedem Gerät.",
             Icon = "monitor",
-            Repository = "Real-TTX/ThixDesk",
+            Repository = "Real-TTX/MatDeskDesktop",
             Feed = FeedKind.ChannelManifest,
             ManifestFileName = "thixdesk-update.json",
             WindowsExecutable = "ThixDesk.exe",
@@ -347,15 +347,15 @@ public static class AppCatalog
             ShortName = "do",
             CloudApp = CloudApps.Do,
             Features = [AppFeature.Cloud],
-            Name = "ThixDo",
+            Name = "MatDo",
             Tagline = "Aufgaben, Projekte und Labels",
-            Description = "Die Desktop-Schwester von MatDo: Aufgaben mit einer Schnelleingabe in einer Zeile – „Angebot schreiben übermorgen " +
+            Description = "MatDo für Windows und macOS: Aufgaben mit einer Schnelleingabe in einer Zeile – „Angebot schreiben übermorgen " +
                           "9:30 #Kunde @wichtig p1“ wird Datum, Uhrzeit, Projekt, Label und Priorität. Eingang, Heute, Demnächst, Projekte mit " +
                           "Abschnitten und Unteraufgaben, Wiederholungen, Fristen und Erinnerungen. Eine Liste liegt als lesbare Dateien im Ordner " +
                           "oder auf der NAS – mehrere Computer zugleich –, in der MatCloud auf allen Geräten (auch mit MatDo fürs iPhone) oder auf " +
                           "dem eigenen MatDo-Server, angemeldet im Browser.",
             Icon = "check-square",
-            Repository = "Real-TTX/ThixDo",
+            Repository = "Real-TTX/MatDoDesktop",
             Feed = FeedKind.ChannelManifest,
             ManifestFileName = "thixdo-update.json",
             WindowsExecutable = "ThixDo.exe",
@@ -480,15 +480,15 @@ public static class AppCatalog
             ShortName = "gate",
             CloudApp = CloudApps.Gate,
             Features = [AppFeature.Cloud],
-            Name = "ThixGate",
+            Name = "MatGate",
             Tagline = "Remote-Verbindungen an einem Ort: Remote Desktop, VNC, SSH, Dateien und Datenbanken",
             Description = "Ordner, Verbindungen und gespeicherte Zugangsdaten in einer Bibliothek; jede Verbindung öffnet als Tab. " +
-                          "Remote Desktop und VNC mit der Engine von Matgate – mit Zwischenablage in beide Richtungen, eigenen Ordnern als " +
+                          "Remote Desktop und VNC mit der Engine von MatGate – mit Zwischenablage in beide Richtungen, eigenen Ordnern als " +
                           "Laufwerk, mehreren Monitoren, Ton und Statusleiste. SSH im eigenen Terminal, Dateien über SFTP, FTP, SMB und " +
                           "WebDAV, Datenbanken (SQL Server, MySQL, PostgreSQL) und Websites. Mit der MatCloud sind Ordner, Verbindungen und " +
-                          "Zugangsdaten auf all deinen Computern gleich (Passwörter nie); wer mag, verbindet sich über Matgate.",
+                          "Zugangsdaten auf all deinen Computern gleich (Passwörter nie); wer mag, verbindet sich über einen MatGate-Server.",
             Icon = "network",
-            Repository = "Real-TTX/ThixGate",
+            Repository = "Real-TTX/MatGateDesktop",
             Feed = FeedKind.ChannelManifest,
             ManifestFileName = "thixgate-update.json",
             WindowsExecutable = "ThixGate.exe",
@@ -610,14 +610,14 @@ public static class AppCatalog
             ShortName = "paper",
             CloudApp = CloudApps.Paper,
             Features = [AppFeature.Cloud],
-            Name = "ThixPaper",
+            Name = "MatPaper",
             Tagline = "Dokumente verwalten",
-            Description = "Die Dokumentenverwaltung für den Schreibtisch, wie MatPaper – ohne Datenbank, die nur ein Computer lesen kann: Die Dokumente liegen als " +
+            Description = "MatPaper für Windows und macOS – die Dokumentenverwaltung ohne Datenbank, die nur ein Computer lesen kann: Die Dokumente liegen als " +
                           "Dateien in lesbaren Ordnern (Korrespondent/Jahr/Typ/Datum Titel), ihre Angaben stehen in .matpaper.json daneben. Die Bibliothek darf auf " +
-                          "der NAS liegen – mehrere Computer sehen sie zugleich – oder in MatPaper. Eingang mit Texterkennung und Vorschlägen, Volltextsuche, " +
+                          "der NAS liegen – mehrere Computer sehen sie zugleich – oder auf dem MatPaper-Server. Eingang mit Texterkennung und Vorschlägen, Volltextsuche, " +
                           "Korrespondenten, Tags und Projekte; mit der MatCloud sind die Bibliotheken auf allen Computern gleich.",
             Icon = "file-text",
-            Repository = "Real-TTX/ThixPaper",
+            Repository = "Real-TTX/MatPaperDesktop",
             Feed = FeedKind.ChannelManifest,
             ManifestFileName = "thixpaper-update.json",
             WindowsExecutable = "ThixPaper.exe",
@@ -674,14 +674,14 @@ public static class AppCatalog
             ShortName = "photo",
             CloudApp = CloudApps.Photo,
             Features = [AppFeature.Cloud],
-            Name = "ThixPhoto",
+            Name = "MatPhoto",
             Tagline = "Fotos verwalten und entwickeln",
             Description = "Eine Alternative zu Lightroom ohne Katalog, den nur ein Computer lesen kann: Die Fotos liegen in lesbaren Album-Ordnern, " +
                           "Sterne, Favoriten, Farben, Stichwörter und Entwicklungen stehen in XMP-Dateien daneben. Die Bibliothek darf auf der NAS liegen – " +
-                          "mehrere Computer sehen sie zugleich – oder in MatPhoto. Entwickeln mit Histogramm und Vorgaben, RAW, Import von der Speicherkarte, " +
+                          "mehrere Computer sehen sie zugleich – oder auf dem MatPhoto-Server. Entwickeln mit Histogramm und Vorgaben, RAW, Import von der Speicherkarte, " +
                           "Export; mit der MatCloud sind Bibliotheken und Vorgaben auf allen Computern gleich.",
             Icon = "image",
-            Repository = "Real-TTX/ThixPhoto",
+            Repository = "Real-TTX/MatPhotoDesktop",
             Feed = FeedKind.ChannelManifest,
             ManifestFileName = "thixphoto-update.json",
             WindowsExecutable = "ThixPhoto.exe",

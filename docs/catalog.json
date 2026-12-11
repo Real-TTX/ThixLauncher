@@ -55,6 +55,276 @@
       ]
     },
     {
+      "id": "thixbill",
+      "shortName": "bill",
+      "name": "MatBill",
+      "tagline": "Rechnungen, Angebote und Ausgaben",
+      "description": "MatBill für Windows und macOS: Rechnungen und Angebote mit Vorschau wie das PDF, E-Rechnung nach ZUGFeRD und XRechnung, Storno, Zahlungen, Serien und Ausgaben mit Belegen – eine E-Rechnung des Lieferanten füllt sie selbst. Alles liegt als lesbare Dateien statt in einer Datenbank: jede Rechnung als JSON mit ihrem PDF daneben, sortiert nach Jahren. Die Ablage darf auf der NAS liegen – mehrere Computer sehen sie zugleich, eine Nummer gibt es nie doppelt –, in der MatCloud auf allen Geräten oder auf dem MatBill-Server.",
+      "repository": "Real-TTX/MatBillDesktop",
+      "manifest": "https://github.com/Real-TTX/MatBillDesktop/releases/download/release-channel/thixbill-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixbill.png",
+      "project": "https://github.com/Real-TTX/MatBillDesktop",
+      "cloud": true,
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatBillDesktop/main/docs/images/main-overview-light.png",
+          "caption": "Die Übersicht: offen, überfällig, Umsatz und Ausgaben",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatBillDesktop/main/docs/images/main-overview-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatBillDesktop/main/docs/images/main-invoice-draft-light.png",
+          "caption": "Eine Rechnung schreiben",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatBillDesktop/main/docs/images/main-invoice-draft-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatBillDesktop/main/docs/images/main-invoice-preview-light.png",
+          "caption": "Die Vorschau – so wird das PDF",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatBillDesktop/main/docs/images/main-invoice-preview-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatBillDesktop/main/docs/images/main-invoices-light.png",
+          "caption": "Rechnungen mit Stand und Storno",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatBillDesktop/main/docs/images/main-invoices-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatBillDesktop/main/docs/images/main-company-paper-light.png",
+          "caption": "Logo, Farbe und Gestaltung des Papiers",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatBillDesktop/main/docs/images/main-company-paper-dark.png"
+        }
+      ]
+    },
+    {
+      "id": "thixdesk",
+      "shortName": "desk",
+      "name": "MatDesk",
+      "tagline": "Fernwartung: einen anderen PC sehen und steuern",
+      "description": "Fernwartung wie TeamViewer, über deinen eigenen Server: den PC eines anderen mit seiner Desk-ID und seinem Kennwort sehen und steuern – mit Maus, Tastatur und Strg+Alt+Entf; wer unterstützt wird, muss jeden Zugriff am eigenen PC erlauben. Verbunden wird über einen MatDesk- oder MatGate-Server (die Desk-API), die Anmeldung läuft im Browser. Wartende PCs mit QuickDesk-Einladung stehen in einer Liste, oft gesteuerte Computer als Favoriten. Mit der MatCloud kennen alle Computer deines Kontos dieselben Server und Favoriten – Anmeldungen und Kennwörter bleiben auf jedem Gerät.",
+      "repository": "Real-TTX/MatDeskDesktop",
+      "manifest": "https://github.com/Real-TTX/MatDeskDesktop/releases/download/release-channel/thixdesk-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixdesk.png",
+      "project": "https://github.com/Real-TTX/MatDeskDesktop",
+      "cloud": true,
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatDeskDesktop/main/docs/images/main-start-light.png",
+          "caption": "Anderen PC steuern: Server, Desk-ID, Favoriten und wartende Sitzungen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatDeskDesktop/main/docs/images/main-start-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatDeskDesktop/main/docs/images/main-start-invite-light.png",
+          "caption": "QuickDesk erstellen: Code und Links für Windows und macOS",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatDeskDesktop/main/docs/images/main-start-invite-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatDeskDesktop/main/docs/images/session-waiting.png",
+          "caption": "Warten auf die Bestätigung am anderen PC"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatDeskDesktop/main/docs/images/session-picture.png",
+          "caption": "Die Sitzung mit Statusleiste"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatDeskDesktop/main/docs/images/main-settings-servers-light.png",
+          "caption": "Die Server: Matgate, MatDesk oder MatRemote",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatDeskDesktop/main/docs/images/main-settings-servers-dark.png"
+        }
+      ]
+    },
+    {
+      "id": "thixdo",
+      "shortName": "do",
+      "name": "MatDo",
+      "tagline": "Aufgaben, Projekte und Labels",
+      "description": "MatDo für Windows und macOS: Aufgaben mit einer Schnelleingabe in einer Zeile – „Angebot schreiben übermorgen 9:30 #Kunde @wichtig p1“ wird Datum, Uhrzeit, Projekt, Label und Priorität. Eingang, Heute, Demnächst, Projekte mit Abschnitten und Unteraufgaben, Wiederholungen, Fristen und Erinnerungen. Eine Liste liegt als lesbare Dateien im Ordner oder auf der NAS – mehrere Computer zugleich –, in der MatCloud auf allen Geräten (auch mit MatDo fürs iPhone) oder auf dem eigenen MatDo-Server, angemeldet im Browser.",
+      "repository": "Real-TTX/MatDoDesktop",
+      "manifest": "https://github.com/Real-TTX/MatDoDesktop/releases/download/release-channel/thixdo-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixdo.png",
+      "project": "https://github.com/Real-TTX/MatDoDesktop",
+      "cloud": true,
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatDoDesktop/main/docs/images/main-today-light.png",
+          "caption": "Heute: Überfälliges und die Aufgaben des Tages",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatDoDesktop/main/docs/images/main-today-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatDoDesktop/main/docs/images/main-quick-add-light.png",
+          "caption": "Die Schnelleingabe erkennt Datum, Projekt, Label und Priorität",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatDoDesktop/main/docs/images/main-quick-add-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatDoDesktop/main/docs/images/main-project-light.png",
+          "caption": "Ein Projekt mit Abschnitten und Unteraufgaben",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatDoDesktop/main/docs/images/main-project-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatDoDesktop/main/docs/images/main-task-light.png",
+          "caption": "Eine Aufgabe mit Wiederholung, Frist und Labels",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatDoDesktop/main/docs/images/main-task-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatDoDesktop/main/docs/images/main-library-matdo-light.png",
+          "caption": "Eine Liste auf dem eigenen MatDo-Server",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatDoDesktop/main/docs/images/main-library-matdo-dark.png"
+        }
+      ]
+    },
+    {
+      "id": "thixgate",
+      "shortName": "gate",
+      "name": "MatGate",
+      "tagline": "Remote-Verbindungen an einem Ort: Remote Desktop, VNC, SSH, Dateien und Datenbanken",
+      "description": "Ordner, Verbindungen und gespeicherte Zugangsdaten in einer Bibliothek; jede Verbindung öffnet als Tab. Remote Desktop und VNC mit der Engine von MatGate – mit Zwischenablage in beide Richtungen, eigenen Ordnern als Laufwerk, mehreren Monitoren, Ton und Statusleiste. SSH im eigenen Terminal, Dateien über SFTP, FTP, SMB und WebDAV, Datenbanken (SQL Server, MySQL, PostgreSQL) und Websites. Mit der MatCloud sind Ordner, Verbindungen und Zugangsdaten auf all deinen Computern gleich (Passwörter nie); wer mag, verbindet sich über einen MatGate-Server.",
+      "repository": "Real-TTX/MatGateDesktop",
+      "manifest": "https://github.com/Real-TTX/MatGateDesktop/releases/download/release-channel/thixgate-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixgate.png",
+      "project": "https://github.com/Real-TTX/MatGateDesktop",
+      "cloud": true,
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/main-connections-light.png",
+          "caption": "Alle Verbindungen mit Ordnern und Suche",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/main-connections-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/session-status.png",
+          "caption": "Remote Desktop im Tab mit Statusleiste"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/session-ssh.png",
+          "caption": "SSH im eigenen Terminal"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/session-files.png",
+          "caption": "Dateien über SFTP, FTP, SMB und WebDAV"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/session-database.png",
+          "caption": "Datenbanken abfragen und bearbeiten"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/main-connection-form-general-light.png",
+          "caption": "Eine Verbindung bearbeiten",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/main-connection-form-general-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/main-matgate-connections-light.png",
+          "caption": "Die Verbindungen aus Matgate",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/main-matgate-connections-dark.png"
+        }
+      ]
+    },
+    {
+      "id": "thixpaper",
+      "shortName": "paper",
+      "name": "MatPaper",
+      "tagline": "Dokumente verwalten",
+      "description": "MatPaper für Windows und macOS – die Dokumentenverwaltung ohne Datenbank, die nur ein Computer lesen kann: Die Dokumente liegen als Dateien in lesbaren Ordnern (Korrespondent/Jahr/Typ/Datum Titel), ihre Angaben stehen in .matpaper.json daneben. Die Bibliothek darf auf der NAS liegen – mehrere Computer sehen sie zugleich – oder auf dem MatPaper-Server. Eingang mit Texterkennung und Vorschlägen, Volltextsuche, Korrespondenten, Tags und Projekte; mit der MatCloud sind die Bibliotheken auf allen Computern gleich.",
+      "repository": "Real-TTX/MatPaperDesktop",
+      "manifest": "https://github.com/Real-TTX/MatPaperDesktop/releases/download/release-channel/thixpaper-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixpaper.png",
+      "project": "https://github.com/Real-TTX/MatPaperDesktop",
+      "cloud": true,
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatPaperDesktop/main/docs/images/main-documents-light.png",
+          "caption": "Alle Dokumente mit Korrespondenten, Tags und Beträgen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatPaperDesktop/main/docs/images/main-documents-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatPaperDesktop/main/docs/images/main-document-inbox-light.png",
+          "caption": "Der Eingang: was der Text eines Scans sagt",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatPaperDesktop/main/docs/images/main-document-inbox-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatPaperDesktop/main/docs/images/main-documents-list-light.png",
+          "caption": "Die Liste mit Volltextsuche und Filtern",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatPaperDesktop/main/docs/images/main-documents-list-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatPaperDesktop/main/docs/images/main-library-connection-light.png",
+          "caption": "Eine Bibliothek auf der NAS",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatPaperDesktop/main/docs/images/main-library-connection-dark.png"
+        }
+      ]
+    },
+    {
+      "id": "thixphoto",
+      "shortName": "photo",
+      "name": "MatPhoto",
+      "tagline": "Fotos verwalten und entwickeln",
+      "description": "Eine Alternative zu Lightroom ohne Katalog, den nur ein Computer lesen kann: Die Fotos liegen in lesbaren Album-Ordnern, Sterne, Favoriten, Farben, Stichwörter und Entwicklungen stehen in XMP-Dateien daneben. Die Bibliothek darf auf der NAS liegen – mehrere Computer sehen sie zugleich – oder auf dem MatPhoto-Server. Entwickeln mit Histogramm und Vorgaben, RAW, Import von der Speicherkarte, Export; mit der MatCloud sind Bibliotheken und Vorgaben auf allen Computern gleich.",
+      "repository": "Real-TTX/MatPhotoDesktop",
+      "manifest": "https://github.com/Real-TTX/MatPhotoDesktop/releases/download/release-channel/thixphoto-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixphoto.png",
+      "project": "https://github.com/Real-TTX/MatPhotoDesktop",
+      "cloud": true,
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatPhotoDesktop/main/docs/images/main-photos-light.png",
+          "caption": "Alle Fotos mit Sternen, Favoriten und Farben",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatPhotoDesktop/main/docs/images/main-photos-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatPhotoDesktop/main/docs/images/main-develop-light.png",
+          "caption": "Entwickeln mit Histogramm und Vorgaben",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatPhotoDesktop/main/docs/images/main-develop-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatPhotoDesktop/main/docs/images/main-albums-light.png",
+          "caption": "Alben als lesbare Ordner",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatPhotoDesktop/main/docs/images/main-albums-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatPhotoDesktop/main/docs/images/main-library-connection-light.png",
+          "caption": "Eine Bibliothek auf der NAS",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatPhotoDesktop/main/docs/images/main-library-connection-dark.png"
+        }
+      ]
+    },
+    {
       "id": "thixbar",
       "shortName": "bar",
       "name": "ThixBar",
@@ -112,52 +382,6 @@
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/bar-preview-light.png",
           "caption": "In der Taskleiste und in der Menüleiste",
           "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBar/main/docs/images/bar-preview-dark.png"
-        }
-      ]
-    },
-    {
-      "id": "thixbill",
-      "shortName": "bill",
-      "name": "ThixBill",
-      "tagline": "Rechnungen, Angebote und Ausgaben",
-      "description": "Die Desktop-Schwester von MatBill: Rechnungen und Angebote mit Vorschau wie das PDF, E-Rechnung nach ZUGFeRD und XRechnung, Storno, Zahlungen, Serien und Ausgaben mit Belegen – eine E-Rechnung des Lieferanten füllt sie selbst. Alles liegt als lesbare Dateien statt in einer Datenbank: jede Rechnung als JSON mit ihrem PDF daneben, sortiert nach Jahren. Die Ablage darf auf der NAS liegen – mehrere Computer sehen sie zugleich, eine Nummer gibt es nie doppelt –, in der MatCloud auf allen Geräten oder in MatBill.",
-      "repository": "Real-TTX/ThixBill",
-      "manifest": "https://github.com/Real-TTX/ThixBill/releases/download/release-channel/thixbill-update.json",
-      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixbill.png",
-      "project": "https://github.com/Real-TTX/ThixBill",
-      "cloud": true,
-      "features": [
-        {
-          "id": "cloud",
-          "name": "Cloud",
-          "description": "Synchronisiert über MatCloud auf allen Geräten"
-        }
-      ],
-      "screenshots": [
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-overview-light.png",
-          "caption": "Die Übersicht: offen, überfällig, Umsatz und Ausgaben",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-overview-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-invoice-draft-light.png",
-          "caption": "Eine Rechnung schreiben",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-invoice-draft-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-invoice-preview-light.png",
-          "caption": "Die Vorschau – so wird das PDF",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-invoice-preview-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-invoices-light.png",
-          "caption": "Rechnungen mit Stand und Storno",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-invoices-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-company-paper-light.png",
-          "caption": "Logo, Farbe und Gestaltung des Papiers",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixBill/main/docs/images/main-company-paper-dark.png"
         }
       ]
     },
@@ -407,96 +631,6 @@
       ]
     },
     {
-      "id": "thixdesk",
-      "shortName": "desk",
-      "name": "ThixDesk",
-      "tagline": "Fernwartung: einen anderen PC sehen und steuern",
-      "description": "Fernwartung wie TeamViewer, über deinen eigenen Server: den PC eines anderen mit seiner Desk-ID und seinem Kennwort sehen und steuern – mit Maus, Tastatur und Strg+Alt+Entf; wer unterstützt wird, muss jeden Zugriff am eigenen PC erlauben. Verbunden wird über Matgate, MatDesk oder MatRemote (die Desk-API), die Anmeldung läuft im Browser. Wartende PCs mit QuickDesk-Einladung stehen in einer Liste, oft gesteuerte Computer als Favoriten. Mit der MatCloud kennen alle Computer deines Kontos dieselben Server und Favoriten – Anmeldungen und Kennwörter bleiben auf jedem Gerät.",
-      "repository": "Real-TTX/ThixDesk",
-      "manifest": "https://github.com/Real-TTX/ThixDesk/releases/download/release-channel/thixdesk-update.json",
-      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixdesk.png",
-      "project": "https://github.com/Real-TTX/ThixDesk",
-      "cloud": true,
-      "features": [
-        {
-          "id": "cloud",
-          "name": "Cloud",
-          "description": "Synchronisiert über MatCloud auf allen Geräten"
-        }
-      ],
-      "screenshots": [
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDesk/main/docs/images/main-start-light.png",
-          "caption": "Anderen PC steuern: Server, Desk-ID, Favoriten und wartende Sitzungen",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixDesk/main/docs/images/main-start-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDesk/main/docs/images/main-start-invite-light.png",
-          "caption": "QuickDesk erstellen: Code und Links für Windows und macOS",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixDesk/main/docs/images/main-start-invite-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDesk/main/docs/images/session-waiting.png",
-          "caption": "Warten auf die Bestätigung am anderen PC"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDesk/main/docs/images/session-picture.png",
-          "caption": "Die Sitzung mit Statusleiste"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDesk/main/docs/images/main-settings-servers-light.png",
-          "caption": "Die Server: Matgate, MatDesk oder MatRemote",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixDesk/main/docs/images/main-settings-servers-dark.png"
-        }
-      ]
-    },
-    {
-      "id": "thixdo",
-      "shortName": "do",
-      "name": "ThixDo",
-      "tagline": "Aufgaben, Projekte und Labels",
-      "description": "Die Desktop-Schwester von MatDo: Aufgaben mit einer Schnelleingabe in einer Zeile – „Angebot schreiben übermorgen 9:30 #Kunde @wichtig p1“ wird Datum, Uhrzeit, Projekt, Label und Priorität. Eingang, Heute, Demnächst, Projekte mit Abschnitten und Unteraufgaben, Wiederholungen, Fristen und Erinnerungen. Eine Liste liegt als lesbare Dateien im Ordner oder auf der NAS – mehrere Computer zugleich –, in der MatCloud auf allen Geräten (auch mit MatDo fürs iPhone) oder auf dem eigenen MatDo-Server, angemeldet im Browser.",
-      "repository": "Real-TTX/ThixDo",
-      "manifest": "https://github.com/Real-TTX/ThixDo/releases/download/release-channel/thixdo-update.json",
-      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixdo.png",
-      "project": "https://github.com/Real-TTX/ThixDo",
-      "cloud": true,
-      "features": [
-        {
-          "id": "cloud",
-          "name": "Cloud",
-          "description": "Synchronisiert über MatCloud auf allen Geräten"
-        }
-      ],
-      "screenshots": [
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDo/main/docs/images/main-today-light.png",
-          "caption": "Heute: Überfälliges und die Aufgaben des Tages",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixDo/main/docs/images/main-today-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDo/main/docs/images/main-quick-add-light.png",
-          "caption": "Die Schnelleingabe erkennt Datum, Projekt, Label und Priorität",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixDo/main/docs/images/main-quick-add-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDo/main/docs/images/main-project-light.png",
-          "caption": "Ein Projekt mit Abschnitten und Unteraufgaben",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixDo/main/docs/images/main-project-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDo/main/docs/images/main-task-light.png",
-          "caption": "Eine Aufgabe mit Wiederholung, Frist und Labels",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixDo/main/docs/images/main-task-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixDo/main/docs/images/main-library-matdo-light.png",
-          "caption": "Eine Liste auf dem eigenen MatDo-Server",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixDo/main/docs/images/main-library-matdo-dark.png"
-        }
-      ]
-    },
-    {
       "id": "thixdock",
       "shortName": "dock",
       "name": "ThixDock",
@@ -660,58 +794,6 @@
       ]
     },
     {
-      "id": "thixgate",
-      "shortName": "gate",
-      "name": "ThixGate",
-      "tagline": "Remote-Verbindungen an einem Ort: Remote Desktop, VNC, SSH, Dateien und Datenbanken",
-      "description": "Ordner, Verbindungen und gespeicherte Zugangsdaten in einer Bibliothek; jede Verbindung öffnet als Tab. Remote Desktop und VNC mit der Engine von Matgate – mit Zwischenablage in beide Richtungen, eigenen Ordnern als Laufwerk, mehreren Monitoren, Ton und Statusleiste. SSH im eigenen Terminal, Dateien über SFTP, FTP, SMB und WebDAV, Datenbanken (SQL Server, MySQL, PostgreSQL) und Websites. Mit der MatCloud sind Ordner, Verbindungen und Zugangsdaten auf all deinen Computern gleich (Passwörter nie); wer mag, verbindet sich über Matgate.",
-      "repository": "Real-TTX/ThixGate",
-      "manifest": "https://github.com/Real-TTX/ThixGate/releases/download/release-channel/thixgate-update.json",
-      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixgate.png",
-      "project": "https://github.com/Real-TTX/ThixGate",
-      "cloud": true,
-      "features": [
-        {
-          "id": "cloud",
-          "name": "Cloud",
-          "description": "Synchronisiert über MatCloud auf allen Geräten"
-        }
-      ],
-      "screenshots": [
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixGate/main/docs/images/main-connections-light.png",
-          "caption": "Alle Verbindungen mit Ordnern und Suche",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixGate/main/docs/images/main-connections-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixGate/main/docs/images/session-status.png",
-          "caption": "Remote Desktop im Tab mit Statusleiste"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixGate/main/docs/images/session-ssh.png",
-          "caption": "SSH im eigenen Terminal"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixGate/main/docs/images/session-files.png",
-          "caption": "Dateien über SFTP, FTP, SMB und WebDAV"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixGate/main/docs/images/session-database.png",
-          "caption": "Datenbanken abfragen und bearbeiten"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixGate/main/docs/images/main-connection-form-general-light.png",
-          "caption": "Eine Verbindung bearbeiten",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixGate/main/docs/images/main-connection-form-general-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixGate/main/docs/images/main-matgate-connections-light.png",
-          "caption": "Die Verbindungen aus Matgate",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixGate/main/docs/images/main-matgate-connections-dark.png"
-        }
-      ]
-    },
-    {
       "id": "thixglide",
       "shortName": "glide",
       "name": "ThixGlide",
@@ -838,47 +920,6 @@
       ]
     },
     {
-      "id": "thixpaper",
-      "shortName": "paper",
-      "name": "ThixPaper",
-      "tagline": "Dokumente verwalten",
-      "description": "Die Dokumentenverwaltung für den Schreibtisch, wie MatPaper – ohne Datenbank, die nur ein Computer lesen kann: Die Dokumente liegen als Dateien in lesbaren Ordnern (Korrespondent/Jahr/Typ/Datum Titel), ihre Angaben stehen in .matpaper.json daneben. Die Bibliothek darf auf der NAS liegen – mehrere Computer sehen sie zugleich – oder in MatPaper. Eingang mit Texterkennung und Vorschlägen, Volltextsuche, Korrespondenten, Tags und Projekte; mit der MatCloud sind die Bibliotheken auf allen Computern gleich.",
-      "repository": "Real-TTX/ThixPaper",
-      "manifest": "https://github.com/Real-TTX/ThixPaper/releases/download/release-channel/thixpaper-update.json",
-      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixpaper.png",
-      "project": "https://github.com/Real-TTX/ThixPaper",
-      "cloud": true,
-      "features": [
-        {
-          "id": "cloud",
-          "name": "Cloud",
-          "description": "Synchronisiert über MatCloud auf allen Geräten"
-        }
-      ],
-      "screenshots": [
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPaper/main/docs/images/main-documents-light.png",
-          "caption": "Alle Dokumente mit Korrespondenten, Tags und Beträgen",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPaper/main/docs/images/main-documents-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPaper/main/docs/images/main-document-inbox-light.png",
-          "caption": "Der Eingang: was der Text eines Scans sagt",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPaper/main/docs/images/main-document-inbox-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPaper/main/docs/images/main-documents-list-light.png",
-          "caption": "Die Liste mit Volltextsuche und Filtern",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPaper/main/docs/images/main-documents-list-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPaper/main/docs/images/main-library-connection-light.png",
-          "caption": "Eine Bibliothek auf der NAS",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPaper/main/docs/images/main-library-connection-dark.png"
-        }
-      ]
-    },
-    {
       "id": "thixpdf",
       "shortName": "pdf",
       "name": "ThixPdf",
@@ -921,47 +962,6 @@
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixPdf/main/docs/images/thixpdf-main-pages-light.png",
           "caption": "Seiten ordnen",
           "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPdf/main/docs/images/thixpdf-main-pages-dark.png"
-        }
-      ]
-    },
-    {
-      "id": "thixphoto",
-      "shortName": "photo",
-      "name": "ThixPhoto",
-      "tagline": "Fotos verwalten und entwickeln",
-      "description": "Eine Alternative zu Lightroom ohne Katalog, den nur ein Computer lesen kann: Die Fotos liegen in lesbaren Album-Ordnern, Sterne, Favoriten, Farben, Stichwörter und Entwicklungen stehen in XMP-Dateien daneben. Die Bibliothek darf auf der NAS liegen – mehrere Computer sehen sie zugleich – oder in MatPhoto. Entwickeln mit Histogramm und Vorgaben, RAW, Import von der Speicherkarte, Export; mit der MatCloud sind Bibliotheken und Vorgaben auf allen Computern gleich.",
-      "repository": "Real-TTX/ThixPhoto",
-      "manifest": "https://github.com/Real-TTX/ThixPhoto/releases/download/release-channel/thixphoto-update.json",
-      "icon": "https://raw.githubusercontent.com/Real-TTX/ThixLauncher/main/src/ThixLauncher/Assets/apps/thixphoto.png",
-      "project": "https://github.com/Real-TTX/ThixPhoto",
-      "cloud": true,
-      "features": [
-        {
-          "id": "cloud",
-          "name": "Cloud",
-          "description": "Synchronisiert über MatCloud auf allen Geräten"
-        }
-      ],
-      "screenshots": [
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-photos-light.png",
-          "caption": "Alle Fotos mit Sternen, Favoriten und Farben",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-photos-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-develop-light.png",
-          "caption": "Entwickeln mit Histogramm und Vorgaben",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-develop-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-albums-light.png",
-          "caption": "Alben als lesbare Ordner",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-albums-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-library-connection-light.png",
-          "caption": "Eine Bibliothek auf der NAS",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixPhoto/main/docs/images/main-library-connection-dark.png"
         }
       ]
     },

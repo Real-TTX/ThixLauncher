@@ -34,7 +34,7 @@ public sealed class BuiltInRulesTests
 
         // not offered: installing it is refused
         var refused = await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("thixphoto"));
-        Assert.Equal("ThixPhoto wird auf diesem System gerade nicht angeboten.", refused.Message);
+        Assert.Equal("MatPhoto wird auf diesem System gerade nicht angeboten.", refused.Message);
 
         // kept on disk: after a restart the rules count before the store is asked again
         Assert.True(File.Exists(Path.Combine(AppPaths.DataDirectory, CatalogService.PublicRulesFileName)));
