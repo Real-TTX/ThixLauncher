@@ -89,7 +89,7 @@ public static class AppCatalog
         },
         new ThixApp
         {
-            Id = "thixbill",
+            Id = "matbill",
             ShortName = "bill",
             CloudApp = CloudApps.Bill,
             Features = [AppFeature.Cloud],
@@ -103,13 +103,13 @@ public static class AppCatalog
             Icon = "file-text",
             Repository = "Real-TTX/MatBillDesktop",
             Feed = FeedKind.ChannelManifest,
-            ManifestFileName = "thixbill-update.json",
-            WindowsExecutable = "ThixBill.exe",
-            WindowsUninstallKey = "ThixBill",
-            // ThixBillSetup.exe (the program itself) --update installs or updates without a window and starts ThixBill in the tray.
+            ManifestFileName = "matbill-update.json",
+            WindowsExecutable = "MatBill.exe",
+            WindowsUninstallKey = "MatBill",
+            // MatBillSetup.exe (the program itself) --update installs or updates without a window and starts MatBill in the tray.
             WindowsQuietInstallArguments = "--update",
-            MacBundleName = "ThixBill.app",
-            MacBundleId = "info.schmoldt.thixbill",
+            MacBundleName = "MatBill.app",
+            MacBundleId = "info.schmoldt.matbill.desktop",
             Screenshots =
             [
                 new AppScreenshot("main-overview-light.png", "Die Übersicht: offen, überfällig, Umsatz und Ausgaben"),
@@ -310,7 +310,7 @@ public static class AppCatalog
         },
         new ThixApp
         {
-            Id = "thixdesk",
+            Id = "matdesk",
             ShortName = "desk",
             CloudApp = CloudApps.Desk,
             Features = [AppFeature.Cloud],
@@ -324,14 +324,14 @@ public static class AppCatalog
             Icon = "monitor",
             Repository = "Real-TTX/MatDeskDesktop",
             Feed = FeedKind.ChannelManifest,
-            ManifestFileName = "thixdesk-update.json",
-            WindowsExecutable = "ThixDesk.exe",
-            WindowsUninstallKey = "ThixDesk",
-            // ThixDeskSetup.exe (the program itself) --update installs or updates without a window; a running ThixDesk closes its
+            ManifestFileName = "matdesk-update.json",
+            WindowsExecutable = "MatDesk.exe",
+            WindowsUninstallKey = "MatDesk",
+            // MatDeskSetup.exe (the program itself) --update installs or updates without a window; a running MatDesk closes its
             // sessions and ends, the installed one starts in the tray.
             WindowsQuietInstallArguments = "--update",
-            MacBundleName = "ThixDesk.app",
-            MacBundleId = "info.schmoldt.thixdesk",
+            MacBundleName = "MatDesk.app",
+            MacBundleId = "info.schmoldt.matdesk.desktop",
             Screenshots =
             [
                 new AppScreenshot("main-start-light.png", "Anderen PC steuern: Server, Desk-ID, Favoriten und wartende Sitzungen"),
@@ -343,7 +343,7 @@ public static class AppCatalog
         },
         new ThixApp
         {
-            Id = "thixdo",
+            Id = "matdo",
             ShortName = "do",
             CloudApp = CloudApps.Do,
             Features = [AppFeature.Cloud],
@@ -357,13 +357,13 @@ public static class AppCatalog
             Icon = "check-square",
             Repository = "Real-TTX/MatDoDesktop",
             Feed = FeedKind.ChannelManifest,
-            ManifestFileName = "thixdo-update.json",
-            WindowsExecutable = "ThixDo.exe",
-            WindowsUninstallKey = "ThixDo",
-            // ThixDoSetup.exe (the program itself) --update installs or updates without a window and starts ThixDo in the tray.
+            ManifestFileName = "matdo-update.json",
+            WindowsExecutable = "MatDo.exe",
+            WindowsUninstallKey = "MatDo",
+            // MatDoSetup.exe (the program itself) --update installs or updates without a window and starts MatDo in the tray.
             WindowsQuietInstallArguments = "--update",
-            MacBundleName = "ThixDo.app",
-            MacBundleId = "info.schmoldt.thixdo",
+            MacBundleName = "MatDo.app",
+            MacBundleId = "info.schmoldt.matdo.desktop",
             Screenshots =
             [
                 new AppScreenshot("main-today-light.png", "Heute: Überfälliges und die Aufgaben des Tages"),
@@ -476,7 +476,7 @@ public static class AppCatalog
         },
         new ThixApp
         {
-            Id = "thixgate",
+            Id = "matgate",
             ShortName = "gate",
             CloudApp = CloudApps.Gate,
             Features = [AppFeature.Cloud],
@@ -490,14 +490,14 @@ public static class AppCatalog
             Icon = "network",
             Repository = "Real-TTX/MatGateDesktop",
             Feed = FeedKind.ChannelManifest,
-            ManifestFileName = "thixgate-update.json",
-            WindowsExecutable = "ThixGate.exe",
-            WindowsUninstallKey = "ThixGate",
-            // ThixGateSetup.exe (the program itself) --update installs or updates without a window; a running ThixGate closes its
+            ManifestFileName = "matgate-update.json",
+            WindowsExecutable = "MatGate.exe",
+            WindowsUninstallKey = "MatGate",
+            // MatGateSetup.exe (the program itself) --update installs or updates without a window; a running MatGate closes its
             // sessions and ends, the installed one starts in the tray.
             WindowsQuietInstallArguments = "--update",
-            MacBundleName = "ThixGate.app",
-            MacBundleId = "info.schmoldt.thixgate",
+            MacBundleName = "MatGate.app",
+            MacBundleId = "info.schmoldt.matgate.desktop",
             Screenshots =
             [
                 new AppScreenshot("main-connections-light.png", "Alle Verbindungen mit Ordnern und Suche"),
@@ -606,7 +606,7 @@ public static class AppCatalog
         },
         new ThixApp
         {
-            Id = "thixpaper",
+            Id = "matpaper",
             ShortName = "paper",
             CloudApp = CloudApps.Paper,
             Features = [AppFeature.Cloud],
@@ -619,13 +619,13 @@ public static class AppCatalog
             Icon = "file-text",
             Repository = "Real-TTX/MatPaperDesktop",
             Feed = FeedKind.ChannelManifest,
-            ManifestFileName = "thixpaper-update.json",
-            WindowsExecutable = "ThixPaper.exe",
-            WindowsUninstallKey = "ThixPaper",
-            // ThixPaperSetup.exe --update installs or updates without a window and starts ThixPaper in the tray.
+            ManifestFileName = "matpaper-update.json",
+            WindowsExecutable = "MatPaper.exe",
+            WindowsUninstallKey = "MatPaper",
+            // MatPaperSetup.exe --update installs or updates without a window and starts MatPaper in the tray.
             WindowsQuietInstallArguments = "--update",
-            MacBundleName = "ThixPaper.app",
-            MacBundleId = "info.schmoldt.thixpaper",
+            MacBundleName = "MatPaper.app",
+            MacBundleId = "info.schmoldt.matpaper.desktop",
             Screenshots =
             [
                 new AppScreenshot("main-documents-light.png", "Alle Dokumente mit Korrespondenten, Tags und Beträgen"),
@@ -670,7 +670,7 @@ public static class AppCatalog
         },
         new ThixApp
         {
-            Id = "thixphoto",
+            Id = "matphoto",
             ShortName = "photo",
             CloudApp = CloudApps.Photo,
             Features = [AppFeature.Cloud],
@@ -683,13 +683,13 @@ public static class AppCatalog
             Icon = "image",
             Repository = "Real-TTX/MatPhotoDesktop",
             Feed = FeedKind.ChannelManifest,
-            ManifestFileName = "thixphoto-update.json",
-            WindowsExecutable = "ThixPhoto.exe",
-            WindowsUninstallKey = "ThixPhoto",
-            // ThixPhotoSetup.exe --update installs or updates without a window and starts ThixPhoto in the tray.
+            ManifestFileName = "matphoto-update.json",
+            WindowsExecutable = "MatPhoto.exe",
+            WindowsUninstallKey = "MatPhoto",
+            // MatPhotoSetup.exe --update installs or updates without a window and starts MatPhoto in the tray.
             WindowsQuietInstallArguments = "--update",
-            MacBundleName = "ThixPhoto.app",
-            MacBundleId = "info.schmoldt.thixphoto",
+            MacBundleName = "MatPhoto.app",
+            MacBundleId = "info.schmoldt.matphoto.desktop",
             Screenshots =
             [
                 new AppScreenshot("main-photos-light.png", "Alle Fotos mit Sternen, Favoriten und Farben"),

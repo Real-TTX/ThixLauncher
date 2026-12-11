@@ -172,7 +172,7 @@ internal static class Snapshot
     /// </summary>
     private static void RenderSmallTiles(MainWindow window, string folder, string theme, SnapshotReport report, SampleAppSystem system)
     {
-        string[] more = ["thixnote", "thixcalendar", "thixsync", "thixpdf", "thixshot", "thixtunnel", "thixcleaner", "thixgate", "thixscribe", "thixdock"];
+        string[] more = ["thixnote", "thixcalendar", "thixsync", "thixpdf", "thixshot", "thixtunnel", "thixcleaner", "matgate", "thixscribe", "thixdock"];
         foreach (var id in more)
         {
             var latest = AppService.Get(id).Latest?.Version.Text ?? "1.0.0-20261116";

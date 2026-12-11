@@ -1291,7 +1291,7 @@ Routen:
 
 - `GET /thix-store/api/v1/public?platform=<P>` – ohne Ticket, **unabhängig** von der Einrichtung der persönlichen Apps (`personalEnabled`
   aus schadet nicht), `DuringMaintenance`, nur Standardsprache, Limit je Adresse wie §5.5. Antwort `200`, `Cache-Control: public, max-age=300`:
-  `{"generatedAt":"…","hidden":["thixphoto"]}` – die Kennungen der Apps **mit Regel**, die ohne Anmeldung auf P nicht sichtbar sind,
+  `{"generatedAt":"…","hidden":["matphoto"]}` – die Kennungen der Apps **mit Regel**, die ohne Anmeldung auf P nicht sichtbar sind,
   sortiert. Fehler: kein `platform` → `400 bad_request`, unbekanntes → `400 bad_platform` (Körper wie §5.3).
 - `POST …/catalog` (§5.3) bekommt das Feld **`hidden`** (gleiche Form) für das Konto des Tickets und die `platform` der Anfrage.
 - **Ohne GitHub-Token** (Abweichung von §5.1): `/issuers` und `/catalog` brauchen nur `personalEnabled` und eine vertrauenswürdige MatCloud;

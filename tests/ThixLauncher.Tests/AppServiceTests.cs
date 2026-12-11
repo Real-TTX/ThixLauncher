@@ -303,7 +303,7 @@ public sealed class AppServiceTests
         // ThixDock reaches further engines over SSH, ThixFlash switches SSH on for a Raspberry Pi
         Assert.Equal(["MatGate", "ThixDock", "ThixFlash", "ThixTunnel"], Names(new AppQuery("ssh")));
         Assert.Equal(["MatGate"], Names(new AppQuery("remote desktop")));
-        // ThixGate shares the clipboard with a remote desktop, ThixGlide takes it to the computer the mouse glides to
+        // MatGate shares the clipboard with a remote desktop, ThixGlide takes it to the computer the mouse glides to
         Assert.Equal(["MatGate", "ThixClip", "ThixGlide"], Names(new AppQuery("zwischenablage")));
         Assert.Equal(["ThixNote"], Names(new AppQuery("markdown")));
         Assert.Equal(["ThixDock"], Names(new AppQuery("docker")));

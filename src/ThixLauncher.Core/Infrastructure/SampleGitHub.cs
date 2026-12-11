@@ -98,7 +98,7 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
     };
 
     /// <summary>
-    /// The sample state of the snapshots: KommasKorrektus 1.0.31, ThixBar 0.1.25, ThixBill 0.1.9, ThixCalc 0.1.1, ThixCleaner 0.1.7, ThixClip 0.1.12 in release (installed: 0.1.9), ThixContacts 0.1.1, ThixData 0.1.1, ThixDesk 0.1.1, ThixDock 0.1.7, ThixFlash 0.1.12, ThixFred 0.1.1, ThixGate 0.3.5, ThixGlide 0.1.1, ThixMail 0.1.1, ThixNote 1.1.1, ThixPdf 0.1.1, ThixPhoto 0.1.1, ThixScribe 0.1.3, ThixSense 0.1.3, ThixShot 0.2.7, ThixShow 0.1.1, ThixSpace 0.1.1, ThixSync 0.1.1, ThixTunnel 0.2.8, ThixWrite 0.1.1, nightlies of all;
+    /// The sample state of the snapshots: KommasKorrektus 1.0.31, ThixBar 0.1.25, MatBill 0.1.9, ThixCalc 0.1.1, ThixCleaner 0.1.7, ThixClip 0.1.12 in release (installed: 0.1.9), ThixContacts 0.1.1, ThixData 0.1.1, MatDesk 0.1.1, ThixDock 0.1.7, ThixFlash 0.1.12, ThixFred 0.1.1, MatGate 0.3.5, ThixGlide 0.1.1, ThixMail 0.1.1, ThixNote 1.1.1, ThixPdf 0.1.1, MatPhoto 0.1.1, ThixScribe 0.1.3, ThixSense 0.1.3, ThixShot 0.2.7, ThixShow 0.1.1, ThixSpace 0.1.1, ThixSync 0.1.1, ThixTunnel 0.2.8, ThixWrite 0.1.1, nightlies of all;
     /// ThixNote with install options (<see cref="SampleNoteInstaller"/>), the others as builds without them.
     /// </summary>
     public static SampleGitHub WithSampleReleases()
@@ -113,8 +113,8 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
         github.Versions[("thixcalendar", AppVersion.Nightly)] = "nightly-4-20261117";
         github.Versions[("thixbar", AppVersion.Release)] = "0.1.25-20261205";
         github.Versions[("thixbar", AppVersion.Nightly)] = "nightly-24-20261205";
-        github.Versions[("thixbill", AppVersion.Release)] = "0.1.9-20261205";
-        github.Versions[("thixbill", AppVersion.Nightly)] = "nightly-8-20261205";
+        github.Versions[("matbill", AppVersion.Release)] = "0.1.9-20261205";
+        github.Versions[("matbill", AppVersion.Nightly)] = "nightly-8-20261205";
         github.Versions[("thixcleaner", AppVersion.Release)] = "0.1.7-20261202";
         github.Versions[("thixcleaner", AppVersion.Nightly)] = "nightly-6-20261202";
         github.Versions[("thixclip", AppVersion.Release)] = "0.1.12-20261115";
@@ -123,8 +123,8 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
         github.Versions[("thixcontacts", AppVersion.Nightly)] = "nightly-2-20261122";
         github.Versions[("thixdata", AppVersion.Release)] = "0.1.1-20261206";
         github.Versions[("thixdata", AppVersion.Nightly)] = "nightly-1-20261206";
-        github.Versions[("thixdesk", AppVersion.Release)] = "0.1.1-20261208";
-        github.Versions[("thixdesk", AppVersion.Nightly)] = "nightly-1-20261208";
+        github.Versions[("matdesk", AppVersion.Release)] = "0.1.1-20261208";
+        github.Versions[("matdesk", AppVersion.Nightly)] = "nightly-1-20261208";
         github.Versions[("thixdock", AppVersion.Release)] = "0.1.7-20261201";
         github.Versions[("thixdock", AppVersion.Nightly)] = "nightly-2-20261201";
         github.Versions[("thixflash", AppVersion.Release)] = "0.1.12-20261203";
@@ -133,18 +133,18 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
         github.Versions[("thixfred", AppVersion.Nightly)] = "nightly-2-20261117";
         github.Versions[("thixglide", AppVersion.Release)] = "0.1.1-20261205";
         github.Versions[("thixglide", AppVersion.Nightly)] = "nightly-2-20261205";
-        github.Versions[("thixgate", AppVersion.Release)] = "0.3.5-20261126";
-        github.Versions[("thixgate", AppVersion.Nightly)] = "nightly-6-20261126";
+        github.Versions[("matgate", AppVersion.Release)] = "0.3.5-20261126";
+        github.Versions[("matgate", AppVersion.Nightly)] = "nightly-6-20261126";
         github.Versions[("thixmail", AppVersion.Release)] = "0.1.1-20261122";
         github.Versions[("thixmail", AppVersion.Nightly)] = "nightly-3-20261122";
         github.Versions[("thixnote", AppVersion.Release)] = "1.1.1-20261116";
         github.Versions[("thixnote", AppVersion.Nightly)] = "nightly-5-20261116";
         github.Versions[("thixpdf", AppVersion.Release)] = "0.1.1-20261126";
         github.Versions[("thixpdf", AppVersion.Nightly)] = "nightly-2-20261126";
-        github.Versions[("thixphoto", AppVersion.Release)] = "0.1.1-20261202";
-        github.Versions[("thixphoto", AppVersion.Nightly)] = "nightly-1-20261202";
-        github.Versions[("thixpaper", AppVersion.Release)] = "0.1.2-20261205";
-        github.Versions[("thixpaper", AppVersion.Nightly)] = "nightly-1-20261205";
+        github.Versions[("matphoto", AppVersion.Release)] = "0.1.1-20261202";
+        github.Versions[("matphoto", AppVersion.Nightly)] = "nightly-1-20261202";
+        github.Versions[("matpaper", AppVersion.Release)] = "0.1.2-20261205";
+        github.Versions[("matpaper", AppVersion.Nightly)] = "nightly-1-20261205";
         github.Versions[("thixscribe", AppVersion.Release)] = "0.1.3-20261130";
         github.Versions[("thixscribe", AppVersion.Nightly)] = "nightly-2-20261130";
         github.Versions[("thixsense", AppVersion.Release)] = "0.1.3-20261203";
