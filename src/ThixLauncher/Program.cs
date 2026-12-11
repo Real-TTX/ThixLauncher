@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using MatDesktop;
 using ThixLauncher.Core.Infrastructure;
 
 namespace ThixLauncher;
@@ -43,6 +44,8 @@ internal static class Program
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
             .UsePlatformDetect()
+            // macOS: the menu of the program has its own items in German (ausblenden, beenden …)
+            .UseMatAppMenu()
             .With(new Win32PlatformOptions { OverlayPopups = true })
             .LogToTrace();
 }

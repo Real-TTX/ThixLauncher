@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- ThixLauncher: ein Raster aus vier Kacheln, die vierte hebt sich ab und startet (Play-Zeichen). Icon system (Matthix.Apps proposals/icon-system): main colour #2F6FED. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#5FA4FF"/>
+      <stop offset="1" stop-color="#1A5BDA"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E9F1FF"/>
+    </linearGradient>
+    <filter id="lift" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#01246D" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <rect width="256" height="256" fill="url(#tile)"/>
+  <rect x="50" y="50" width="70" height="70" rx="20" fill="#FFFFFF" fill-opacity="0.72"/>
+  <rect x="136" y="50" width="70" height="70" rx="20" fill="#FFFFFF" fill-opacity="0.4"/>
+  <rect x="50" y="136" width="70" height="70" rx="20" fill="#FFFFFF" fill-opacity="0.4"/>
+  <rect x="134" y="132" width="74" height="74" rx="21" fill="url(#paper)" filter="url(#lift)"/>
+  <path d="M162 154L188 169L162 184Z" fill="#023FB2" stroke="#023FB2" stroke-width="8" stroke-linejoin="round"/>
+</svg>
