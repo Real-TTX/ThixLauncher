@@ -52,6 +52,11 @@ public partial class App : Application
         // ThixLauncher speaks German, the texts of MatDesktop (title bar, menu, tray, setup) too.
         MatText.Language = "de";
         MatTheme.Install(this, new MatThemeOptions(Accent) { Icon = Ui.AppIcon });
+        // the menu of the program on macOS (instead of "About Avalonia"): Über ThixLauncher = the About page, Einstellungen … = the settings page, beenden (⌘Q) = the same end as the tray's "Beenden"
+        MatAppMenu.Install(this, "ThixLauncher",
+            about: () => ShowMainWindow(window => window.ShowAbout()),
+            settings: () => ShowMainWindow(window => window.ShowSettings()),
+            quit: ExitApplication);
     }
 
     public override void OnFrameworkInitializationCompleted()

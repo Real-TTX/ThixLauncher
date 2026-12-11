@@ -18,7 +18,7 @@ MatCloud, store and launcher: **docs/PERSONAL-APPS.md**). The store also rules t
 offered, an installed one stays (`CatalogService.IsHidden`, `public-rules.json`). UI language German; code, comments and identifiers English. The sister projects are the reference: ThixClip
 (`../ThixClip`, structure, setup, update) and MatDesign (`../MatDesign`, MatDesktop and the rules DESK, TRAY, SETUP).
 
-Stack: **.NET 10**, C#, **Avalonia 11.3** with **MatDesktop 0.4.0** (copied from MatDesign). No database: the state of the
+Stack: **.NET 10**, C#, **Avalonia 11.3** with **MatDesktop 0.5.1** (copied from MatDesign). No database: the state of the
 apps is read from the system and GitHub; settings are `settings.json`.
 
 ## Build / run / test
@@ -70,6 +70,8 @@ apps is read from the system and GitHub; settings are `settings.json`.
   `src/MatDesktop`): never edit it here. Change it in MatDesign and copy again with
   `node tools/matdesktop-copy.js <path>/ThixLauncher/src/ThixLauncher`; `UiTests.The_copy_of_MatDesktop_is_unchanged`
   holds the files to `matdesktop.version`. An icon the sprite lacks is added to MatDesign first.
+  The macOS menu of the program is MatDesktop's (`UseMatAppMenu()` in `Program.BuildAvaloniaApp`, `MatAppMenu.Install` in `App.Initialize`):
+  "Über ThixLauncher" opens the About page, "Einstellungen …" (⌘,) the settings page – both bring the main window to the front first –, "ThixLauncher beenden" (⌘Q) the end of the tray's "Beenden".
 
 ## Map
 
