@@ -8,7 +8,7 @@
     <Deterministic>true</Deterministic>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <Company>Matthias Schmoldt</Company>
-    <Product>ThixLauncher</Product>
+    <Product>MatLauncher</Product>
     <Authors>Matthias Schmoldt</Authors>
     <Copyright>© Matthias Schmoldt</Copyright>
     <SatelliteResourceLanguages>de;en</SatelliteResourceLanguages>
@@ -22,21 +22,21 @@
     The build number is the GitHub run number and increases with every build; the update check compares it.
   -->
   <PropertyGroup>
-    <ThixLauncherMajor>0</ThixLauncherMajor>
-    <ThixLauncherMinor>1</ThixLauncherMinor>
+    <MatLauncherMajor>0</MatLauncherMajor>
+    <MatLauncherMinor>1</MatLauncherMinor>
 
     <BuildNumber Condition="'$(BuildNumber)' == ''">0</BuildNumber>
     <Channel Condition="'$(Channel)' == ''">local</Channel>
     <BuildDate Condition="'$(BuildDate)' == ''">$([System.DateTime]::UtcNow.ToString('yyyyMMdd'))</BuildDate>
 
-    <Version>$(ThixLauncherMajor).$(ThixLauncherMinor).$(BuildNumber)</Version>
-    <AssemblyVersion>$(ThixLauncherMajor).$(ThixLauncherMinor).0.0</AssemblyVersion>
-    <FileVersion>$(ThixLauncherMajor).$(ThixLauncherMinor).$(BuildNumber).0</FileVersion>
+    <Version>$(MatLauncherMajor).$(MatLauncherMinor).$(BuildNumber)</Version>
+    <AssemblyVersion>$(MatLauncherMajor).$(MatLauncherMinor).0.0</AssemblyVersion>
+    <FileVersion>$(MatLauncherMajor).$(MatLauncherMinor).$(BuildNumber).0</FileVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Channel)' == 'release'">
-    <InformationalVersion>$(ThixLauncherMajor).$(ThixLauncherMinor).$(BuildNumber)-$(BuildDate)</InformationalVersion>
+    <InformationalVersion>$(MatLauncherMajor).$(MatLauncherMinor).$(BuildNumber)-$(BuildDate)</InformationalVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Channel)' == 'nightly'">
     <InformationalVersion>nightly-$(BuildNumber)-$(BuildDate)</InformationalVersion>
@@ -47,9 +47,9 @@
 
   <!-- The running program needs channel and build number (update check, about page). -->
   <ItemGroup>
-    <AssemblyMetadata Include="ThixLauncherChannel" Value="$(Channel)" />
-    <AssemblyMetadata Include="ThixLauncherBuildNumber" Value="$(BuildNumber)" />
-    <AssemblyMetadata Include="ThixLauncherRepository" Value="Real-TTX/ThixLauncher" />
+    <AssemblyMetadata Include="MatLauncherChannel" Value="$(Channel)" />
+    <AssemblyMetadata Include="MatLauncherBuildNumber" Value="$(BuildNumber)" />
+    <AssemblyMetadata Include="MatLauncherRepository" Value="Real-TTX/MatLauncher" />
   </ItemGroup>
 
 </Project>

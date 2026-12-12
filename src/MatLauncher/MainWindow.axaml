@@ -1,0 +1,56 @@
+<mat:MatWindow xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:mat="using:MatDesktop"
+               x:Class="MatLauncher.MainWindow"
+               Title="MatLauncher" Width="1180" Height="760" MinWidth="760" MinHeight="460"
+               WindowStartupLocation="CenterScreen">
+  <!--
+    The one window of MatLauncher, in MatDesktop's chrome: the title bar (DESK-03: logo and word mark, the favourite apps that
+    are installed to start with one click – after a hairline, gone when there is none –, the caption buttons on Windows, the
+    traffic lights on macOS), the menu (DESK-04: Bibliothek, Store, Updates, Settings below a line, the version = About and the
+    fold to a rail at its foot) and the page.
+  -->
+  <mat:MatWindow.Styles>
+    <!-- An app of the favourites: its logo on a ghost button, the surface's tint under the pointer, pressed it gives way a little. -->
+    <Style Selector="Button.favorite-app">
+      <Setter Property="Padding" Value="5" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="RenderTransform" Value="scale(1)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.favorite-app:pointerover /template/ Border#Frame">
+      <Setter Property="Background" Value="{DynamicResource Mat.Surface3}" />
+    </Style>
+    <Style Selector="Button.favorite-app:pressed">
+      <Setter Property="RenderTransform" Value="scale(0.94)" />
+    </Style>
+  </mat:MatWindow.Styles>
+
+  <Grid RowDefinitions="Auto,*">
+    <mat:MatTitleBar x:Name="TitleBar" AppName="MatLauncher" CloseKey="Esc">
+      <mat:MatTitleBar.WordMark>
+        <TextBlock VerticalAlignment="Center" FontSize="{DynamicResource Mat.FontSizeXl}" FontWeight="SemiBold">
+          <Run Text="Thix" /><Run Text="Launcher" Foreground="{DynamicResource Mat.AccentText}" />
+        </TextBlock>
+      </mat:MatTitleBar.WordMark>
+      <mat:MatTitleBar.Center>
+        <StackPanel x:Name="FavoritesStrip" Orientation="Horizontal" VerticalAlignment="Center" IsVisible="False">
+          <Border Width="1" Height="24" Background="{DynamicResource Mat.Border}" VerticalAlignment="Center" Margin="0,0,16,0" />
+          <mat:MatIcon Icon="star" Size="13" IsFilled="True" Foreground="{DynamicResource Mat.TextFaint}" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <TextBlock x:Name="FavoritesLabel" Text="Favoriten" Theme="{StaticResource MatText.Muted}" FontSize="{DynamicResource Mat.FontSizeSm}"
+                     VerticalAlignment="Center" Margin="0,0,8,0" />
+          <StackPanel x:Name="Favorites" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" />
+        </StackPanel>
+      </mat:MatTitleBar.Center>
+    </mat:MatTitleBar>
+
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+      <mat:MatNav x:Name="Sidebar" AppName="MatLauncher" />
+      <ContentControl Grid.Column="1" x:Name="PageHost" />
+    </Grid>
+  </Grid>
+</mat:MatWindow>

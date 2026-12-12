@@ -1,4 +1,4 @@
-# ThixLauncher – Logo
+# MatLauncher – Logo
 
 Die Apps als Raster aus vier Kacheln auf der blauen Kachel der Thix-Familie; die vierte Kachel ist dunkel und trägt ein
 Startzeichen (installieren und starten). Akzentfarbe **#2F6FED**, dunkles Blau **#163E9E**, Verlauf der Kachel
@@ -17,10 +17,10 @@ Startzeichen (installieren und starten). Akzentfarbe **#2F6FED**, dunkles Blau *
 cd tools && npm install && node render-icons.js
 ```
 
-Das Skript rendert mit dem installierten Microsoft Edge (headless) und schreibt zusätzlich `src/ThixLauncher/Assets/*`
-(thixlauncher.ico, Logos, Tray-Vorlage für macOS). Die macOS-Varianten `png/thixlauncher-mac-*.png` halten Apples Rand um
+Das Skript rendert mit dem installierten Microsoft Edge (headless) und schreibt zusätzlich `src/MatLauncher/Assets/*`
+(matlauncher.ico, Logos, Tray-Vorlage für macOS). Die macOS-Varianten `png/matlauncher-mac-*.png` halten Apples Rand um
 die Kachel ein; `scripts/package-macos.sh` baut daraus das `.icns`. Den Punkt des Zustands im Tray-Symbol zeichnet
 MatDesktop zur Laufzeit (grün: läuft, amber: Updates verfügbar).
 
-Die Logos der Apps im Katalog (`src/ThixLauncher/Assets/apps/<id>.png`, 256 px) stammen aus deren Repositories
+Die Logos der Apps im Katalog (`src/MatLauncher/Assets/apps/<id>.png`, 256 px) stammen aus deren Repositories
 (ThixClip `branding/png/thixclip-256.png`, ThixNote `assets/icons/thixnote-256.png`).

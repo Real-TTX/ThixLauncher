@@ -1,6 +1,6 @@
-<p align="center"><img src="branding/png/thixlauncher-full.png" alt="ThixLauncher" width="460"></p>
+<p align="center"><img src="branding/png/matlauncher-full.png" alt="MatLauncher" width="460"></p>
 
-# ThixLauncher
+# MatLauncher
 
 Der Launcher für die Thix-Apps unter **Windows und macOS**: installieren mit einem Klick, aktuell halten, starten – und
 wieder entfernen. Dabei sind **KommasKorrektus** (Lektorat und Korrektorat; nur für Konten, denen der Store es freigibt), **ThixBar** (Widgets für Taskleiste und Menüleiste), **ThixCalc** (Tabellenkalkulation für Zahlen, Listen und Auswertungen), **ThixCalendar** (alle Kalender, keine verpasste Erinnerung), **ThixCleaner** (Computer reinigen und pflegen: alles vorher gesichert, protokolliert und mit einem Klick rückgängig), **ThixClip** (Zwischenablage-Verlauf), **ThixContacts** (Adressbuch für Kontakte und Kontaktgruppen), **ThixDock** (Docker für Windows und macOS: Container, Images, Volumes und Stacks), **ThixFlash** (USB-Sticks und SD-Karten erstellen: Windows- und Linux-Installer, Raspberry Pi, Unraid, Images von Windows bis Proxmox und TrueNAS herunterladen, Sichern und Wiederherstellen), **ThixFred** (Launcher für Programme und Befehle), **ThixGlide** (eine Maus und Tastatur für alle Computer, über den Rand des Bildschirms), **MatGate** (Remote-Verbindungen: Remote Desktop, VNC und SSH), **ThixMail** (E-Mail, Kalender und Personen in einem Fenster), **ThixNote** (Notizen als Dateien), **MatPaper** (Dokumente verwalten, Bibliothek auch auf der NAS oder in MatPaper), **ThixPdf** (PDFs ansehen, kommentieren, ausfüllen und unterschreiben), **MatPhoto** (Fotos verwalten und entwickeln, Bibliothek auch auf der NAS oder in MatPhoto), **ThixScribe** (Schreibprogramm für Romane und Geschichten), **ThixSense** (Hardware-Monitor: alle Sensoren mit Minimum, Maximum und Durchschnitt, Kompaktansicht, Protokolle und Warnungen), **ThixShot** (Screenshots und Bildschirmvideos mit Zoom-Editor), **ThixShow** (Präsentationen mit Folien, Designs und Bildschirmpräsentation), **ThixSpace** (Speicheranalyse mit interaktiver Karte), **ThixSync** (Synchronisation und Backup zwischen Computer, NAS, Server und Cloud), **ThixTunnel** (SSH-Tunnel) und **ThixWrite** (Textverarbeitung für Dokumente, Briefe und Berichte).
@@ -49,50 +49,50 @@ installierten Apps, der **Store** mit allen Apps – mit ihren Screenshots und �
 
 ## Installation
 
-Fertige Builds gibt es unter [Releases](https://github.com/Real-TTX/ThixLauncher/releases):
+Fertige Builds gibt es unter [Releases](https://github.com/Real-TTX/MatLauncher/releases):
 
-- **Windows:** `ThixLauncherSetup.exe` – das Programm ist sein eigenes Setup und installiert sich pro Benutzer nach
-  `%LocalAppData%\Programs\ThixLauncher` (ohne Administratorrechte), mit Startmenü, „Installierte Apps“, optional Autostart,
-  Desktop-Verknüpfung und automatischen Updates. Entfernen über „Installierte Apps“ oder `ThixLauncher.exe --uninstall [--quiet]`.
-- **macOS:** `ThixLauncher-macOS-arm64.dmg` (Apple Silicon) bzw. `-x64.dmg` (Intel) öffnen und ThixLauncher in
+- **Windows:** `MatLauncherSetup.exe` – das Programm ist sein eigenes Setup und installiert sich pro Benutzer nach
+  `%LocalAppData%\Programs\MatLauncher` (ohne Administratorrechte), mit Startmenü, „Installierte Apps“, optional Autostart,
+  Desktop-Verknüpfung und automatischen Updates. Entfernen über „Installierte Apps“ oder `MatLauncher.exe --uninstall [--quiet]`.
+- **macOS:** `MatLauncher-macOS-arm64.dmg` (Apple Silicon) bzw. `-x64.dmg` (Intel) öffnen und MatLauncher in
   „Programme“ ziehen.
 
 **Ohne Fenster** (ThixInstall, Administratoren) – die Optionen des Setups als Argumente (MatDesign SETUP-05/08; was angeboten
-wird, steht in `src/ThixLauncher.Core/installer.json` und im Update-Manifest unter `installer`):
+wird, steht in `src/MatLauncher.Core/installer.json` und im Update-Manifest unter `installer`):
 
 ```
-ThixLauncherSetup.exe --quiet --desktop-shortcut=yes --autostart=no --automatic-updates=yes [--start]
-ThixLauncher --configure --autostart=yes        # nur anwenden (auch macOS)
-ThixLauncher.exe --uninstall --quiet
+MatLauncherSetup.exe --quiet --desktop-shortcut=yes --autostart=no --automatic-updates=yes [--start]
+MatLauncher --configure --autostart=yes        # nur anwenden (auch macOS)
+MatLauncher.exe --uninstall --quiet
 ```
 
 Nicht angegebene Optionen: bei der Erstinstallation der Standard, bei einem Update bleibt es, wie es ist. Ein falscher Wert
-bricht mit Exit-Code 2 ab (Grund auf stderr und im Protokoll), ohne etwas zu installieren. Dateitypen verknüpft ThixLauncher keine.
+bricht mit Exit-Code 2 ab (Grund auf stderr und im Protokoll), ohne etwas zu installieren. Dateitypen verknüpft MatLauncher keine.
 
 Nightlies aus dem Branch `dev` stehen im Pre-Release `nightly-channel`.
 
 ## So funktioniert es
 
-- **Die Apps** stehen im Katalog (`AppCatalog`): wo sie ihre Builds veröffentlichen und wie ihr Setup läuft. ThixLauncher
+- **Die Apps** stehen im Katalog (`AppCatalog`): wo sie ihre Builds veröffentlichen und wie ihr Setup läuft. MatLauncher
   liest bei jedem Start und alle 6 Stunden, was installiert ist und was der gewählte Kanal anbietet (Release oder
   Nightly) – direkt aus den GitHub-Releases der Apps:
   - **KommasKorrektus**, **ThixBar**, **ThixCalc**, **ThixCalendar**, **ThixCleaner**, **ThixClip**, **ThixContacts**, **ThixDock**, **ThixFlash**, **ThixFred**, **ThixGlide**, **MatGate**, **ThixMail**, **ThixNote**, **MatPaper**, **ThixPdf**, **MatPhoto**, **ThixScribe**, **ThixSense**, **ThixShot**, **ThixShow**, **ThixSpace**, **ThixSync**, **ThixTunnel** und **ThixWrite:** das Manifest (`kommaskorrektus-update.json`, `thixcalc-update.json`, `thixcalendar-update.json`, `thixclip-update.json`, `thixcontacts-update.json`, `thixdock-update.json`, `thixflash-update.json`, `thixfred-update.json`, `thixglide-update.json`, `matgate-update.json`, `thixmail-update.json`, `thixnote-update.json`, `matpaper-update.json`, `thixpdf-update.json`, `matphoto-update.json`, `thixscribe-update.json`, `thixsense-update.json`, `thixshot-update.json`, `thixshow-update.json`, `thixspace-update.json`, `thixsync-update.json`, `thixtunnel-update.json`, `thixwrite-update.json`) im Release
     `release-channel` / `nightly-channel`. Mehrere Apps aus einem Repository (ThixOffice) teilen sich diese Releases, jede mit
-    eigenem Manifest. Eine App, die nur einzelne Releases veröffentlicht, liest ThixLauncher auch
+    eigenem Manifest. Eine App, die nur einzelne Releases veröffentlicht, liest MatLauncher auch
     (`FeedKind.GitHubReleases`: `v…` für Release, Pre-Release `nightly-…` für Nightly, das Paket über seinen Dateinamen).
 - **Versionen:** Ein Release ist neuer, wenn Major.Minor größer ist, sonst die Build-Nummer. So zählt ThixNote 1.1.1
   (neuer Workflow ab Build 1) als neuer als 1.0.5.
 - **Sicher:** Jedes Paket wird vor der Installation per **SHA-256** geprüft (aus dem Manifest bzw. GitHubs Digest). Ein
   Paket ohne Prüfsumme wird nie installiert.
 - **Installieren / Aktualisieren:** unter Windows läuft das Setup der App selbst, ohne Rückfrage
-  (`--update`). ThixShot wird über sein MSI pro Benutzer installiert und aktualisiert. Ein Setup, das nachfragt, öffnet sich, und ThixLauncher wartet, bis es geschlossen ist. Unter macOS
-  ersetzt ThixLauncher das App-Bundle in `/Applications` (bzw. `~/Applications`) und beendet eine laufende App vorher.
+  (`--update`). ThixShot wird über sein MSI pro Benutzer installiert und aktualisiert. Ein Setup, das nachfragt, öffnet sich, und MatLauncher wartet, bis es geschlossen ist. Unter macOS
+  ersetzt MatLauncher das App-Bundle in `/Applications` (bzw. `~/Applications`) und beendet eine laufende App vorher.
 - **Installationsoptionen (SETUP-08):** Hat das Manifest einer App den Block `installer` (was ihr Setup anbietet), fragt
-  ThixLauncher vor der **ersten** Installation dasselbe wie ihr Setup-Assistent – Desktop-Verknüpfung, Beim Anmelden starten,
+  MatLauncher vor der **ersten** Installation dasselbe wie ihr Setup-Assistent – Desktop-Verknüpfung, Beim Anmelden starten,
   Updates automatisch installieren und je Dateityp „.md-Dateien mit … öffnen“, vorbelegt mit den Standards der App – und gibt die
   Antworten weiter: Windows `<App>Setup.exe --quiet --desktop-shortcut=… --autostart=… --automatic-updates=… --file-types=…|none`
   (dazu `--start`, wenn sie beim Anmelden startet), macOS nach dem Kopieren `<App>.app/Contents/MacOS/<App> --configure …`.
-  Lehnt das Setup die Optionen ab (Exit-Code 2), zeigt ThixLauncher seinen Grund. Updates und Apps ohne den Block (ältere Builds)
+  Lehnt das Setup die Optionen ab (Exit-Code 2), zeigt MatLauncher seinen Grund. Updates und Apps ohne den Block (ältere Builds)
   laufen wie bisher (`--update`); eine installierte App behält ihre Einstellungen.
 
   ![Installationsoptionen](docs/images/dialog-install-options-light.png)
@@ -101,9 +101,9 @@ Nightlies aus dem Branch `dev` stehen im Pre-Release `nightly-channel`.
   Schalter neben der Suche, die Wahl bleibt), die letzte Kachel **„Apps hinzufügen“** öffnet den Store. „Updates“ im Menü ist die
   Bibliothek mit den Apps, für die es ein Update gibt. Solange Updates warten, bringt **„Alle aktualisieren (n)“** neben der Suche
   (auch Strg+U und das Tray-Menü) jede dieser Apps nacheinander auf den neuesten Stand; was nicht ging, steht danach mit Grund über
-  den Apps. Wartet ein Update von ThixLauncher selbst, zeigt „Updates“ es darüber an.
+  den Apps. Wartet ein Update von MatLauncher selbst, zeigt „Updates“ es darüber an.
 - **Kacheln:** Ein Klick auf das **Bild** einer installierten App **startet** sie – unter dem Mauszeiger steht dort ein runder
-  Start-Knopf in der Mitte; auch ein Doppelklick auf die Kachel und die **Leertaste** starten. Wartet ein Update, fragt ThixLauncher
+  Start-Knopf in der Mitte; auch ein Doppelklick auf die Kachel und die **Leertaste** starten. Wartet ein Update, fragt MatLauncher
   vorher (siehe **Starten**). Ein Klick auf Name und Text wählt die
   Kachel nur. Oben rechts in der Ecke (unter dem Mauszeiger, auf der gewählten Kachel): **Info** – die Seite der App, wie Enter –
   und der **Stern** für die Favoriten; die Tab-Taste erreicht beide auf der gewählten Kachel. Der Stern eines Favoriten bleibt
@@ -130,20 +130,20 @@ Nightlies aus dem Branch `dev` stehen im Pre-Release `nightly-channel`.
   höchstens einmal am Tag neu gefragt (mit ETag: unverändert = nichts geladen); ohne Verbindung zeigt der Store die gespeicherten.
   Welche Bilder eine App zeigt, steht im Katalog (`ThixApp.Screenshots`).
 - **Starten:** mit einem Klick auf das Bild in der Bibliothek (oder im Store), über die Favoriten oben in der Titelleiste oder aus
-  dem Menü des Tray-Symbols (ebenfalls die Favoriten). **Wartet für die App ein Update, fragt ThixLauncher vor dem Start:**
+  dem Menü des Tray-Symbols (ebenfalls die Favoriten). **Wartet für die App ein Update, fragt MatLauncher vor dem Start:**
   „Aktualisieren und starten“ (installiert erst das Update, dann startet die neue Version), „Ohne Update starten“ oder „Abbrechen“.
   „Nicht mehr fragen“ schaltet die Frage ab, Einstellungen › Apps › „Vor dem Start nach Updates fragen“ wieder an. „Öffnen“ neben
   „Aktualisieren“ startet ohne Frage – die Wahl ist dort schon getroffen; unter der Richtlinie DisableAppChanges fragt er nicht.
-- **Updates von ThixLauncher selbst (OTA):** aus dem eigenen Kanal (`thixlauncher-update.json`), optional als
-  **Full-Auto-Update** ohne Rückfrage. Lokale Builds aktualisieren sich nicht. Danach startet ThixLauncher wieder: mit seinem
+- **Updates von MatLauncher selbst (OTA):** aus dem eigenen Kanal (`matlauncher-update.json`), optional als
+  **Full-Auto-Update** ohne Rückfrage. Lokale Builds aktualisieren sich nicht. Danach startet MatLauncher wieder: mit seinem
   Fenster, wenn das Update dort mit „Update installieren“ angestoßen wurde oder das Fenster offen war, sonst still im Tray bzw.
   in der Menüleiste.
-- **MatCloud:** Unter Einstellungen › Cloud meldet sich ThixLauncher einmal bei der MatCloud an (im Browser mit Code oder mit
+- **MatCloud:** Unter Einstellungen › Cloud meldet sich MatLauncher einmal bei der MatCloud an (im Browser mit Code oder mit
   Benutzername und Passwort). Jede App, die er danach **neu installiert**, ist gleich mit demselben Konto verbunden: vor ihrem Setup holt
-  ThixLauncher bei der MatCloud eine Anmeldung für die App (`POST /api/v1/devices/handoff`) und legt sie für ihren ersten Start ab
+  MatLauncher bei der MatCloud eine Anmeldung für die App (`POST /api/v1/devices/handoff`) und legt sie für ihren ersten Start ab
   (`%LocalAppData%\Thix\MatCloud\handoff`, gilt einmal und einen Tag). Ist die MatCloud nicht erreichbar, wird die App trotzdem
   installiert und meldet sich später selbst an – die Cloud hält nie eine Installation auf. Abschaltbar mit „Neue Apps gleich verbinden“.
-- **Persönliche Apps:** Ist ThixLauncher bei der MatCloud angemeldet, holt er vom Store auf thixapps.de die Apps, die der Eigentümer
+- **Persönliche Apps:** Ist MatLauncher bei der MatCloud angemeldet, holt er vom Store auf thixapps.de die Apps, die der Eigentümer
   diesem Konto freigegeben hat – nur im Launcher, nie auf der Website. Die MatCloud bestätigt mit einem kurzen, signierten Ticket, wer
   angemeldet ist; der Launcher schickt es nur an einen Store, der diese MatCloud kennt. Die Pakete liegen in privaten Repositories: der
   Store nennt Version, SHA-256 und eine kurzlebige Download-Adresse, der Launcher bekommt nie ein GitHub-Token und installiert nur,
@@ -171,22 +171,22 @@ Nightlies aus dem Branch `dev` stehen im Pre-Release `nightly-channel`.
 
 ### Richtlinien für Administratoren
 
-Windows: `HKLM\SOFTWARE\Policies\ThixLauncher` (DWORD = 1), macOS: Konfigurationsprofil `info.schmoldt.thixlauncher`.
+Windows: `HKLM\SOFTWARE\Policies\MatLauncher` (DWORD = 1), macOS: Konfigurationsprofil `info.schmoldt.matlauncher`.
 
 | Richtlinie | Wirkung |
 |---|---|
 | `LockConfiguration` | Die Einstellungen sind schreibgeschützt (Apps starten geht weiter, die Favoriten bleiben frei). |
 | `DisableAppChanges` | Keine App wird über den Launcher installiert, aktualisiert oder entfernt. |
-| `DisableUpdates` | ThixLauncher sucht und installiert keine eigenen Updates. |
-| `DisableCloud` | ThixLauncher meldet sich nicht bei der MatCloud an und gibt keine Anmeldung an Apps weiter; persönliche Apps gibt es dann nicht (installierte bleiben, ohne Updates). |
+| `DisableUpdates` | MatLauncher sucht und installiert keine eigenen Updates. |
+| `DisableCloud` | MatLauncher meldet sich nicht bei der MatCloud an und gibt keine Anmeldung an Apps weiter; persönliche Apps gibt es dann nicht (installierte bleiben, ohne Updates). |
 
 ## Aufbau
 
 | Projekt | Inhalt |
 |---|---|
-| `src/ThixLauncher.Core` | Modelle, Business-Layer (nur statische Klassen: `AppService`, `AppCatalog`, `CatalogService` (persönliche Apps), `SettingsService`, `CloudService`, `UpdateService`, `InstallService`, `AccessPolicy` …), Release-Feeds (`ReleaseFeed`, der Store auf thixapps.de `StoreApi`, `ReleaseSignature`), der Vertrag der MatCloud (`MatCloud/`, Kopie aus MatCloud) und die Plattformen (`WindowsAppSystem`, `MacAppSystem`) |
-| `src/ThixLauncher` | Avalonia-UI mit **MatDesktop** (Kopie aus MatDesign): Hauptfenster, Seiten, Tray, Setup, Selbsttest, Snapshots |
-| `tests/ThixLauncher.Tests` | Business-Layer gegen GitHub und einen Computer im Speicher, UI headless gerendert |
+| `src/MatLauncher.Core` | Modelle, Business-Layer (nur statische Klassen: `AppService`, `AppCatalog`, `CatalogService` (persönliche Apps), `SettingsService`, `CloudService`, `UpdateService`, `InstallService`, `AccessPolicy` …), Release-Feeds (`ReleaseFeed`, der Store auf thixapps.de `StoreApi`, `ReleaseSignature`), der Vertrag der MatCloud (`MatCloud/`, Kopie aus MatCloud) und die Plattformen (`WindowsAppSystem`, `MacAppSystem`) |
+| `src/MatLauncher` | Avalonia-UI mit **MatDesktop** (Kopie aus MatDesign): Hauptfenster, Seiten, Tray, Setup, Selbsttest, Snapshots |
+| `tests/MatLauncher.Tests` | Business-Layer gegen GitHub und einen Computer im Speicher, UI headless gerendert |
 | `branding` | Logo in vier Detailstufen (Icon, klein, Tray, Wortmarke) und alle gerenderten Größen |
 
 Berechtigungen und Regeln prüft immer der Business-Layer (`AppService`, `SettingsService`), egal was die Oberfläche zeigt.
@@ -194,11 +194,11 @@ Berechtigungen und Regeln prüft immer der Business-Layer (`AppService`, `Settin
 ## Entwickeln
 
 ```
-dotnet build ThixLauncher.slnx
-dotnet test tests/ThixLauncher.Tests
-dotnet run --project src/ThixLauncher                      # mit THIXLAUNCHER_DATA_DIR=<Ordner> als eigene Instanz
-dotnet run --project src/ThixLauncher -- --snapshot docs/images   # alle Fenster als PNG, hell und dunkel
-THIXLAUNCHER_LIVE_FEEDS=1 dotnet test tests/ThixLauncher.Tests --filter LiveFeedTests   # die echten Feeds lesen
+dotnet build MatLauncher.slnx
+dotnet test tests/MatLauncher.Tests
+dotnet run --project src/MatLauncher                      # mit MATLAUNCHER_DATA_DIR=<Ordner> als eigene Instanz
+dotnet run --project src/MatLauncher -- --snapshot docs/images   # alle Fenster als PNG, hell und dunkel
+MATLAUNCHER_LIVE_FEEDS=1 dotnet test tests/MatLauncher.Tests --filter LiveFeedTests   # die echten Feeds lesen
 cd tools && npm install && node render-icons.js            # Logo neu rendern
 ```
 

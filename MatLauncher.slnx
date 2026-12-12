@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MatLauncher.Core/MatLauncher.Core.csproj" />
+    <Project Path="src/MatLauncher/MatLauncher.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MatLauncher.Tests/MatLauncher.Tests.csproj" />
+  </Folder>
+</Solution>

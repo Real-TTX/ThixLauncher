@@ -1,4 +1,4 @@
-﻿// Renders the ThixLauncher logo (branding/*.svg) into every file the app needs, with the installed Microsoft Edge (headless).
+﻿// Renders the MatLauncher logo (branding/*.svg) into every file the app needs, with the installed Microsoft Edge (headless).
 //
 //   cd tools && npm install && node render-icons.js
 //
@@ -9,8 +9,8 @@
 //   full       logo-full.svg   (icon + word mark)
 // Output:
 //   branding/png/*                             every size as PNG (the macOS packaging script builds the .icns from them)
-//   src/ThixLauncher/Assets/thixlauncher.ico   Windows program and window icon (16-256)
-//   src/ThixLauncher/Assets/*.png              window logo, tray icons
+//   src/MatLauncher/Assets/matlauncher.ico   Windows program and window icon (16-256)
+//   src/MatLauncher/Assets/*.png              window logo, tray icons
 'use strict';
 
 const fs = require('fs');
@@ -20,7 +20,7 @@ const { chromium } = require('playwright-core');
 const root = path.resolve(__dirname, '..');
 const branding = path.join(root, 'branding');
 const pngDir = path.join(branding, 'png');
-const appAssets = path.join(root, 'src', 'ThixLauncher', 'Assets');
+const appAssets = path.join(root, 'src', 'MatLauncher', 'Assets');
 
 const svg = (name) => fs.readFileSync(path.join(branding, name), 'utf8');
 
@@ -82,31 +82,31 @@ function ico(images) {
     const bySize = {};
     for (const size of sizes) {
       bySize[size] = await render(browser, forSize(size), size);
-      fs.writeFileSync(path.join(pngDir, `thixlauncher-${size}.png`), bySize[size]);
+      fs.writeFileSync(path.join(pngDir, `matlauncher-${size}.png`), bySize[size]);
     }
 
     // macOS app icon: the tile keeps Apple's margin.
     for (const size of [16, 32, 64, 128, 256, 512, 1024]) {
       const bytes = await render(browser, forSize(size), size, 0.92);
-      fs.writeFileSync(path.join(pngDir, `thixlauncher-mac-${size}.png`), bytes);
+      fs.writeFileSync(path.join(pngDir, `matlauncher-mac-${size}.png`), bytes);
     }
 
     // Windows program icon, the window logo and the mark the tray icons are drawn from.
     const icoSizes = [16, 20, 24, 32, 40, 48, 64, 128, 256];
-    fs.writeFileSync(path.join(appAssets, 'thixlauncher.ico'), ico(icoSizes.map((size) => ({ size, bytes: bySize[size] }))));
+    fs.writeFileSync(path.join(appAssets, 'matlauncher.ico'), ico(icoSizes.map((size) => ({ size, bytes: bySize[size] }))));
     fs.writeFileSync(path.join(appAssets, 'logo-256.png'), bySize[256]);
     fs.writeFileSync(path.join(appAssets, 'logo-64.png'), bySize[64]);
 
     // Tray: Windows draws the colour icon with the dot of the state (MatTrayIcons), macOS the template glyph (22 pt menu bar).
     const trayBytes = await render(browser, tray, 44, 0.82);
     fs.writeFileSync(path.join(appAssets, 'tray-macos.png'), trayBytes);
-    fs.writeFileSync(path.join(pngDir, 'thixlauncher-tray-44.png'), trayBytes);
+    fs.writeFileSync(path.join(pngDir, 'matlauncher-tray-44.png'), trayBytes);
 
     // The full logo (README, about pages).
     const context = await browser.newContext({ viewport: { width: 900, height: 200 } });
     const tab = await context.newPage();
     await tab.setContent(`<!doctype html><html><body style="margin:0;background:transparent">${svg('logo-full.svg')}</body></html>`);
-    fs.writeFileSync(path.join(pngDir, 'thixlauncher-full.png'),
+    fs.writeFileSync(path.join(pngDir, 'matlauncher-full.png'),
       await tab.screenshot({ omitBackground: true, clip: { x: 0, y: 0, width: 900, height: 200 } }));
     await context.close();
 

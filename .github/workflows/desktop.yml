@@ -1,15 +1,15 @@
 name: desktop
 
-# Builds, tests and packages ThixLauncher for Windows and macOS for every branch.
+# Builds, tests and packages MatLauncher for Windows and macOS for every branch.
 #   main  -> release : <major>.<minor>.<run number>-<date>   e.g. 0.1.42-20261116
 #   dev   -> nightly : nightly-<run number>-<date>          e.g. nightly-43-20261116
 #   other -> local   : local-<date>                          (pull requests, feature branches)
 # The run number grows with every build of this workflow and is the build number the update check compares.
 #
 # Packages:
-#   Windows : ThixLauncherSetup.exe (the program is its own setup: install, update, uninstall)
-#   macOS   : ThixLauncher-macOS-<arm64|x64>.dmg (first installation) and .zip (update of installed versions)
-#   every build      : workflow artifact "ThixLauncher-<version>" (all packages + update manifest)
+#   Windows : MatLauncherSetup.exe (the program is its own setup: install, update, uninstall)
+#   macOS   : MatLauncher-macOS-<arm64|x64>.dmg (first installation) and .zip (update of installed versions)
+#   every build      : workflow artifact "MatLauncher-<version>" (all packages + update manifest)
 #   main (push)      : rolling release "release-channel" (OTA feed of release builds) + versioned release "v<version>"
 #   dev  (push)      : rolling pre-release "nightly-channel" (OTA feed of nightly builds)
 
@@ -55,9 +55,9 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
       - name: Verify release hashes and the Windows install lifecycle
         env:
-          THIXLAUNCHER_LIVE_THIXSHOT: '1'
-          THIXLAUNCHER_DATA_DIR: ${{ runner.temp }}/thixlauncher-live
-        run: dotnet test tests/ThixLauncher.Tests/ThixLauncher.Tests.csproj -c Release --filter FullyQualifiedName~ThixShotPackageTests --logger "console;verbosity=detailed"
+          MATLAUNCHER_LIVE_THIXSHOT: '1'
+          MATLAUNCHER_DATA_DIR: ${{ runner.temp }}/matlauncher-live
+        run: dotnet test tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --filter FullyQualifiedName~ThixShotPackageTests --logger "console;verbosity=detailed"
 
   version:
     if: github.event_name != 'workflow_dispatch' || !inputs.verify_thixshot
@@ -84,8 +84,8 @@ jobs:
           if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then channel=local; fi
           date=$(date -u +%Y%m%d)
           build=${GITHUB_RUN_NUMBER}
-          major=$(sed -n 's:.*<ThixLauncherMajor>\(.*\)</ThixLauncherMajor>.*:\1:p' Directory.Build.props)
-          minor=$(sed -n 's:.*<ThixLauncherMinor>\(.*\)</ThixLauncherMinor>.*:\1:p' Directory.Build.props)
+          major=$(sed -n 's:.*<MatLauncherMajor>\(.*\)</MatLauncherMajor>.*:\1:p' Directory.Build.props)
+          minor=$(sed -n 's:.*<MatLauncherMinor>\(.*\)</MatLauncherMinor>.*:\1:p' Directory.Build.props)
           case "$channel" in
             release) version="${major}.${minor}.${build}-${date}" ;;
             nightly) version="nightly-${build}-${date}" ;;
@@ -98,7 +98,7 @@ jobs:
             echo "version=$version"
             echo "props=-p:Channel=$channel -p:BuildNumber=$build -p:BuildDate=$date"
           } >> "$GITHUB_OUTPUT"
-          printf '### ThixLauncher\n\n- version: `%s`\n- channel: `%s`\n' "$version" "$channel" >> "$GITHUB_STEP_SUMMARY"
+          printf '### MatLauncher\n\n- version: `%s`\n- channel: `%s`\n' "$version" "$channel" >> "$GITHUB_STEP_SUMMARY"
 
   windows:
     needs: version
@@ -111,39 +111,39 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Restore
-        run: dotnet restore tests/ThixLauncher.Tests/ThixLauncher.Tests.csproj
+        run: dotnet restore tests/MatLauncher.Tests/MatLauncher.Tests.csproj
 
       - name: Build
-        run: dotnet build tests/ThixLauncher.Tests/ThixLauncher.Tests.csproj -c Release --no-restore ${{ needs.version.outputs.props }}
+        run: dotnet build tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --no-restore ${{ needs.version.outputs.props }}
 
       # Business layer against GitHub and a computer in memory, and the UI rendered headless (with the pictures).
       # A test that hangs is stopped after 4 minutes and named (blame), the step never waits for GitHub's six hours.
       - name: Test
         timeout-minutes: 15
-        run: dotnet test tests/ThixLauncher.Tests/ThixLauncher.Tests.csproj -c Release --no-build --logger GitHubActions --blame-hang-timeout 4m --blame-hang-dump-type none
+        run: dotnet test tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --no-build --logger GitHubActions --blame-hang-timeout 4m --blame-hang-dump-type none
         env:
-          THIXLAUNCHER_SCREENSHOTS: ${{ github.workspace }}/screenshots
+          MATLAUNCHER_SCREENSHOTS: ${{ github.workspace }}/screenshots
 
       - name: Publish (win-x64, self-contained single file)
-        run: dotnet publish src/ThixLauncher/ThixLauncher.csproj -c Release -r win-x64 -o publish ${{ needs.version.outputs.props }}
+        run: dotnet publish src/MatLauncher/MatLauncher.csproj -c Release -r win-x64 -o publish ${{ needs.version.outputs.props }}
 
       # The published program is trimmed: it checks itself (SelfTest.cs) before anybody downloads it.
       - name: Self test of the published program
         shell: pwsh
         timeout-minutes: 5
         run: |
-          $process = Start-Process -FilePath publish\ThixLauncher.exe -ArgumentList '--self-test', "$PWD\self-test.txt" -Wait -PassThru
+          $process = Start-Process -FilePath publish\MatLauncher.exe -ArgumentList '--self-test', "$PWD\self-test.txt" -Wait -PassThru
           if (Test-Path self-test.txt) { Get-Content self-test.txt } else { Write-Host 'no report written' }
           if ($process.ExitCode -ne 0) { throw "self test failed (exit code $($process.ExitCode))" }
 
-      # ThixLauncher.exe is its own setup (InstallService): started from the download it installs itself per user,
+      # MatLauncher.exe is its own setup (InstallService): started from the download it installs itself per user,
       # "--update" is the silent update, "--quiet" the silent installation, "--uninstall" the uninstaller.
       - name: Package setup
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force artifacts | Out-Null
-          Copy-Item publish\ThixLauncher.exe artifacts\ThixLauncherSetup.exe
-          Get-Item artifacts\ThixLauncherSetup.exe | Select-Object Name, Length
+          Copy-Item publish\MatLauncher.exe artifacts\MatLauncherSetup.exe
+          Get-Item artifacts\MatLauncherSetup.exe | Select-Object Name, Length
 
       - uses: actions/upload-artifact@v4
         with:
@@ -173,17 +173,17 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Restore
-        run: dotnet restore tests/ThixLauncher.Tests/ThixLauncher.Tests.csproj
+        run: dotnet restore tests/MatLauncher.Tests/MatLauncher.Tests.csproj
 
       - name: Build
-        run: dotnet build tests/ThixLauncher.Tests/ThixLauncher.Tests.csproj -c Release --no-restore ${{ needs.version.outputs.props }}
+        run: dotnet build tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --no-restore ${{ needs.version.outputs.props }}
 
       # A test that hangs is stopped after 4 minutes and named (blame), the step never waits for GitHub's six hours.
       - name: Test
         timeout-minutes: 15
-        run: dotnet test tests/ThixLauncher.Tests/ThixLauncher.Tests.csproj -c Release --no-build --logger GitHubActions --blame-hang-timeout 4m --blame-hang-dump-type none
+        run: dotnet test tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --no-build --logger GitHubActions --blame-hang-timeout 4m --blame-hang-dump-type none
         env:
-          THIXLAUNCHER_SCREENSHOTS: ${{ github.workspace }}/screenshots
+          MATLAUNCHER_SCREENSHOTS: ${{ github.workspace }}/screenshots
 
       - name: Publish and package (arm64 and x64)
         shell: bash
@@ -191,7 +191,7 @@ jobs:
           set -euo pipefail
           chmod +x scripts/package-macos.sh
           for rid in osx-arm64 osx-x64; do
-            dotnet publish src/ThixLauncher/ThixLauncher.csproj -c Release -r "$rid" -o "publish/$rid" ${{ needs.version.outputs.props }}
+            dotnet publish src/MatLauncher/MatLauncher.csproj -c Release -r "$rid" -o "publish/$rid" ${{ needs.version.outputs.props }}
             scripts/package-macos.sh "publish/$rid" "$rid" "${{ needs.version.outputs.version }}" "${{ needs.version.outputs.build }}" artifacts
           done
 
@@ -218,7 +218,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: source
-          sparse-checkout: src/ThixLauncher.Core/installer.json
+          sparse-checkout: src/MatLauncher.Core/installer.json
           sparse-checkout-cone-mode: false
 
       - uses: actions/download-artifact@v4
@@ -239,28 +239,28 @@ jobs:
           set -euo pipefail
           cd artifacts
           sha() { sha256sum "$1" | cut -d' ' -f1; }
-          cat > thixlauncher-update.json <<JSON
+          cat > matlauncher-update.json <<JSON
           {
             "version": "${{ needs.version.outputs.version }}",
             "channel": "${{ needs.version.outputs.channel }}",
             "buildNumber": ${{ needs.version.outputs.build }},
-            "setup": "ThixLauncherSetup.exe",
-            "sha256": "$(sha ThixLauncherSetup.exe)",
+            "setup": "MatLauncherSetup.exe",
+            "sha256": "$(sha MatLauncherSetup.exe)",
             "publishedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-            "installer": $(cat ../source/src/ThixLauncher.Core/installer.json),
+            "installer": $(cat ../source/src/MatLauncher.Core/installer.json),
             "packages": {
-              "win-x64": { "file": "ThixLauncherSetup.exe", "sha256": "$(sha ThixLauncherSetup.exe)" },
-              "osx-arm64": { "file": "ThixLauncher-macOS-arm64.zip", "sha256": "$(sha ThixLauncher-macOS-arm64.zip)" },
-              "osx-x64": { "file": "ThixLauncher-macOS-x64.zip", "sha256": "$(sha ThixLauncher-macOS-x64.zip)" }
+              "win-x64": { "file": "MatLauncherSetup.exe", "sha256": "$(sha MatLauncherSetup.exe)" },
+              "osx-arm64": { "file": "MatLauncher-macOS-arm64.zip", "sha256": "$(sha MatLauncher-macOS-arm64.zip)" },
+              "osx-x64": { "file": "MatLauncher-macOS-x64.zip", "sha256": "$(sha MatLauncher-macOS-x64.zip)" }
             }
           }
           JSON
-          cat thixlauncher-update.json
+          cat matlauncher-update.json
           ls -l
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ThixLauncher-${{ needs.version.outputs.version }}
+          name: MatLauncher-${{ needs.version.outputs.version }}
           path: artifacts/
           retention-days: 30
 
@@ -277,13 +277,13 @@ jobs:
           channel="${{ needs.version.outputs.channel }}"
           version="${{ needs.version.outputs.version }}"
           tag="${channel}-channel"
-          if [ "$channel" = "release" ]; then prerelease=""; title="ThixLauncher (Release-Kanal)"; else prerelease="--prerelease"; title="ThixLauncher (Nightly-Kanal)"; fi
+          if [ "$channel" = "release" ]; then prerelease=""; title="MatLauncher (Release-Kanal)"; else prerelease="--prerelease"; title="MatLauncher (Nightly-Kanal)"; fi
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" --target "$GITHUB_SHA" --title "$title" $prerelease \
-              --notes "Neuester Build des Kanals ${channel}. Windows: ThixLauncherSetup.exe installiert oder aktualisiert ThixLauncher. macOS: ThixLauncher-macOS-arm64.dmg (Apple Silicon) bzw. -x64.dmg (Intel) öffnen und ThixLauncher in „Programme“ ziehen. Installierte Versionen aktualisieren sich von hier aus selbst."
+              --notes "Neuester Build des Kanals ${channel}. Windows: MatLauncherSetup.exe installiert oder aktualisiert MatLauncher. macOS: MatLauncher-macOS-arm64.dmg (Apple Silicon) bzw. -x64.dmg (Intel) öffnen und MatLauncher in „Programme“ ziehen. Installierte Versionen aktualisieren sich von hier aus selbst."
           fi
-          gh release upload "$tag" artifacts/ThixLauncherSetup.exe artifacts/ThixLauncher-macOS-*.zip artifacts/ThixLauncher-macOS-*.dmg --clobber
-          gh release upload "$tag" artifacts/thixlauncher-update.json --clobber
+          gh release upload "$tag" artifacts/MatLauncherSetup.exe artifacts/MatLauncher-macOS-*.zip artifacts/MatLauncher-macOS-*.dmg --clobber
+          gh release upload "$tag" artifacts/matlauncher-update.json --clobber
           gh release edit "$tag" --title "$title – $version"
           echo "Published $version to $tag"
 
@@ -297,7 +297,7 @@ jobs:
           set -euo pipefail
           version="${{ needs.version.outputs.version }}"
           cd artifacts
-          cp ThixLauncherSetup.exe "ThixLauncherSetup-${version}.exe"
-          for arch in arm64 x64; do cp "ThixLauncher-macOS-${arch}.dmg" "ThixLauncher-${version}-macOS-${arch}.dmg"; done
-          gh release create "v${version}" --target "$GITHUB_SHA" --title "ThixLauncher ${version}" --generate-notes \
-            "ThixLauncherSetup-${version}.exe" "ThixLauncher-${version}-macOS-arm64.dmg" "ThixLauncher-${version}-macOS-x64.dmg"
+          cp MatLauncherSetup.exe "MatLauncherSetup-${version}.exe"
+          for arch in arm64 x64; do cp "MatLauncher-macOS-${arch}.dmg" "MatLauncher-${version}-macOS-${arch}.dmg"; done
+          gh release create "v${version}" --target "$GITHUB_SHA" --title "MatLauncher ${version}" --generate-notes \
+            "MatLauncherSetup-${version}.exe" "MatLauncher-${version}-macOS-arm64.dmg" "MatLauncher-${version}-macOS-x64.dmg"

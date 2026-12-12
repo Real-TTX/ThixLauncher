@@ -74,7 +74,7 @@ switch (command) {
     console.log('# Keep it nowhere else (not on thixapps.de, not in MatCloud, not in this repository).');
     console.log(privateKey.export({ format: 'pem', type: 'pkcs8' }).trim());
     console.log();
-    console.log('# The public key: this line goes into ReleaseSignature.Keys (src/ThixLauncher.Core/Infrastructure/ReleaseSignature.cs).');
+    console.log('# The public key: this line goes into ReleaseSignature.Keys (src/MatLauncher.Core/Infrastructure/ReleaseSignature.cs).');
     console.log(csharpLine(publicKey));
     break;
   }

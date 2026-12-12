@@ -1,4 +1,4 @@
-# Persönliche Apps – verbindliche Schnittstellen (MatCloud · thix-store · ThixLauncher)
+# Persönliche Apps – verbindliche Schnittstellen (MatCloud · thix-store · MatLauncher)
 
 Stand 01.12.2026, überarbeitet nach der Prüfung (§11). Diese Datei ist die **eine Quelle** für die drei Umsetzungen, die parallel entstehen:
 
@@ -6,18 +6,18 @@ Stand 01.12.2026, überarbeitet nach der Prüfung (§11). Diese Datei ist die **
 |---|---|---|
 | MatCloud | `MatCloud-store-ticket`, `feature/store-ticket` | das Store-Ticket (Route, Signaturschlüssel, JWKS, Admin-Seite), Contract **1.16.0** |
 | matcms-websites (Projekt-Plugin `thix-store`) | `matcms-websites-thix-store/_plugins/thix-store`, `feature/thix-store-2` | thix-store **2.0**: Konten, persönliche Apps, Freigaben, drei Routen für den Launcher, Verwaltung |
-| ThixLauncher | `ThixLauncher-personal-apps`, `feature/personal-apps` | `CatalogService`, `StoreApi`, `ReleaseSignature`, Feed-Art `Store`, Cache, Status „Nicht mehr freigegeben“, UI, `tools/release-signing.js` |
+| MatLauncher | `MatLauncher-personal-apps`, `feature/personal-apps` | `CatalogService`, `StoreApi`, `ReleaseSignature`, Feed-Art `Store`, Cache, Status „Nicht mehr freigegeben“, UI, `tools/release-signing.js` |
 
 Was hier steht, gilt wörtlich: Routen, JSON-Namen, Fehlercodes, Regeln für Felder, Texte. Wer davon abweichen muss, ändert zuerst diese
 Datei. Jedes Repository folgt außerdem seiner eigenen `CLAUDE.md` (Bauen, Testen, Konventionen); UI-Texte Deutsch, Code und Bezeichner Englisch.
 
 ## 1. Entscheidungen des Eigentümers (bindend)
 
-1. Persönliche Apps gibt es nur für Angemeldete: der ThixLauncher ist bei der MatCloud angemeldet, der Eigentümer gibt einzelnen Konten
+1. Persönliche Apps gibt es nur für Angemeldete: der MatLauncher ist bei der MatCloud angemeldet, der Eigentümer gibt einzelnen Konten
    weitere Apps frei.
 2. **Quelle der Wahrheit** für persönliche Apps und Freigaben ist das Plugin `thix-store` auf thixapps.de (MatCMS-Skript-Plugin) mit seiner
    Verwaltung. Die MatCloud beweist nur, **wer** angemeldet ist (das Ticket).
-3. Persönliche Apps erscheinen **nur im ThixLauncher**, nie auf der Website: `/apps`, `/apps/<Kurzname>`, die Blöcke `thix_hero` und
+3. Persönliche Apps erscheinen **nur im MatLauncher**, nie auf der Website: `/apps`, `/apps/<Kurzname>`, die Blöcke `thix_hero` und
    `thix_apps`, die Sitemap und `docs/catalog.json` zeigen weiter nur die öffentlichen Apps. Keine Besucher-Anmeldung auf der Website.
 4. **Wirklich geschützt:** persönliche Apps liegen in **privaten** GitHub-Repositories. Nur der Store hält ein GitHub-Token (geheime
    Einstellung) und gibt einem berechtigten Launcher eine kurzlebige Download-Adresse und die SHA-256. Der Launcher bekommt **nie** ein
@@ -36,7 +36,7 @@ Datei. Jedes Repository folgt außerdem seiner eigenen `CLAUDE.md` (Bauen, Teste
 | MatCloud | Konto, Gerät (Token des Geräts der App `launcher`), privater Ticket-Schlüssel, Installationskennung | Apps, Freigaben, GitHub |
 | Store (thixapps.de) | Aussteller + öffentliche Ticket-Schlüssel je Aussteller, Konten (Aussteller + `sub` + Name), Apps, Freigaben, GitHub-Token | Geräte-Token, Passwörter, den privaten **Release-Schlüssel** |
 | CI der privaten Repositories | den privaten Release-Schlüssel (GitHub-Secret `THIX_RELEASE_SIGNING_KEY`) | Konten, Freigaben |
-| ThixLauncher | Geräte-Token (DPAPI / Keychain wie heute), Ticket (nur im Speicher), Katalog seines Kontos (Cache auf Platte), die **öffentlichen** Release-Schlüssel (einkompiliert) | GitHub-Token, privaten Schlüssel, Repository-Namen persönlicher Apps |
+| MatLauncher | Geräte-Token (DPAPI / Keychain wie heute), Ticket (nur im Speicher), Katalog seines Kontos (Cache auf Platte), die **öffentlichen** Release-Schlüssel (einkompiliert) | GitHub-Token, privaten Schlüssel, Repository-Namen persönlicher Apps |
 | GitHub | private Repositories mit Release-Kanälen wie die öffentlichen Apps | wer im Launcher angemeldet ist |
 
 **Was der Store kann und was nicht.** Der Store entscheidet, *wer* eine persönliche App sieht und lädt (Sichtbarkeit, Freigaben, kurzlebige
@@ -55,7 +55,7 @@ JSON-Körper geschickt (nie in einer Adresse), nie protokolliert, nie auf Platte
 
 ```mermaid
 sequenceDiagram
-    participant L as ThixLauncher
+    participant L as MatLauncher
     participant C as MatCloud
     participant S as thix-store (thixapps.de)
     L->>C: POST /api/v1/store/ticket {audience:"thixapps-store"} (Bearer Geräte-Token)
@@ -84,7 +84,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    participant L as ThixLauncher
+    participant L as MatLauncher
     participant C as MatCloud
     participant S as thix-store
     participant G as GitHub API
@@ -242,7 +242,7 @@ schreibt und die der Store unverändert weiterreicht.
 - **Schlüssel:** ECDSA P-256. Der private Schlüssel liegt nur als GitHub-Secret `THIX_RELEASE_SIGNING_KEY` (PKCS#8 PEM) in den privaten
   Repositories der persönlichen Apps – nie auf thixapps.de, nie in der MatCloud. Der öffentliche Schlüssel ist im Launcher einkompiliert:
   `ReleaseSignature.Keys` (Infrastructure, `kid` = RFC-7638-Thumbprint → `x`, `y`). Mehrere Schlüssel sind erlaubt (Wechsel mit einem
-  Launcher-Update). Erzeugt wird das Paar mit `node tools/release-signing.js new` im ThixLauncher-Repository (gibt den PEM für das Secret
+  Launcher-Update). Erzeugt wird das Paar mit `node tools/release-signing.js new` im MatLauncher-Repository (gibt den PEM für das Secret
   und die C#-Zeile für `ReleaseSignature.Keys` aus; nichts davon wird ins Repository geschrieben). Ohne Schlüssel in `ReleaseSignature.Keys`
   installiert der Launcher **keine** persönliche App (Text §7.7). Seit dem 2. Dezember 2026 steht dort der Schlüssel `T24IS5yx…` des
   Eigentümers.
@@ -270,7 +270,7 @@ schreibt und die der Store unverändert weiterreicht.
 
 ## 5. thix-store 2.0 (MatCMS-Skript-Plugin, thixapps.de)
 
-`meta.json`: `"Version": "2.0"`, die Beschreibung ergänzt um „persönliche Apps für angemeldete Konten des ThixLaunchers (nur im Launcher,
+`meta.json`: `"Version": "2.0"`, die Beschreibung ergänzt um „persönliche Apps für angemeldete Konten des MatLaunchers (nur im Launcher,
 nie auf der Website)“. Neue Dateien neben `store.csx`/`apps.csx` sind erlaubt (z. B. `personal.csx`, `ticket.csx`, `github.csx`,
 `personal-admin.csx`, über `#load` in `plugin.csx`). Jeder neue Text steht in `TsText.Rows` **mit Deutsch und Englisch**.
 Voraussetzung auf thixapps.de: ein MatCMS ab dem 10.11.2026 (Commit `bbe16620`, bringt `PublicRouteOptions.DuringMaintenance`) – §5.9.
@@ -684,26 +684,26 @@ Alle Texte: Unicode-Normalisierung nicht nötig, aber **keine Steuerzeichen** au
 werden entfernt. Regex-Prüfungen sind ordinal und ohne `IgnoreCase`, wo nicht anders gesagt – auch die **Paketmuster** persönlicher Apps
 (der Launcher nimmt dafür eine eigene `Regex` ohne `IgnoreCase`; die öffentlichen Feeds bleiben bei `IgnoreCase`).
 
-**Reserviert** (der Launcher selbst; immer verboten, ohne Groß/Klein): Kennung `thixlauncher`, `launcher`; Kurzname `launcher`;
-Deinstallations-Schlüssel `ThixLauncher`; Programmdatei `ThixLauncher.exe`, `ThixLauncherSetup.exe`; Bundle-Name `ThixLauncher.app`;
-Bundle-ID `info.schmoldt.thixlauncher` (auch Label seines LaunchAgents). Dazu jede Kennung, jeder Kurzname, Deinstallations-Schlüssel,
+**Reserviert** (der Launcher selbst; immer verboten, ohne Groß/Klein): Kennung `matlauncher`, `launcher`; Kurzname `launcher`;
+Deinstallations-Schlüssel `MatLauncher`; Programmdatei `MatLauncher.exe`, `MatLauncherSetup.exe`; Bundle-Name `MatLauncher.app`;
+Bundle-ID `info.schmoldt.matlauncher` (auch Label seines LaunchAgents). Dazu jede Kennung, jeder Kurzname, Deinstallations-Schlüssel,
 jede Programmdatei, jeder Bundle-Name und jede Bundle-ID einer eingebauten App (`AppCatalog`) – im Launcher genau geprüft (§7.5), im
 Store nach §5.4.
 
 | Feld (JSON) | Regel | Gültig | Ungültig |
 |---|---|---|---|
-| `id` | `^[a-z0-9]{2,32}$`; nicht reserviert | `thixlab` | `ThixLab`, `thix-lab`, `thixclip`, `thixlauncher` |
+| `id` | `^[a-z0-9]{2,32}$`; nicht reserviert | `thixlab` | `ThixLab`, `thix-lab`, `thixclip`, `matlauncher` |
 | `shortName` | `^[a-z]{1,30}$`; nicht reserviert | `lab` | `lab2`, `clip` |
 | `name` | 1–40 Zeichen | `ThixLab` | leer |
 | `tagline` | 0–120 Zeichen | | |
 | `description` | 0–2000 Zeichen, reiner Text, `\n` erlaubt | | |
 | `icon` | `^[a-z0-9-]{1,40}$`; leer → `apps`. Kennt MatDesktops Sprite den Namen nicht, zeigt die UI `apps` | `flask` | `Flask!` |
-| `windowsExecutable` | `^Thix[A-Za-z0-9]{1,60}\.exe$`; nicht reserviert; Pflicht mit Muster `win-x64` | `ThixLab.exe` | `lab.exe`, `..\x.exe`, `ThixLauncher.exe` |
-| `windowsUninstallKey` | `^Thix[A-Za-z0-9]{1,60}$`; nicht reserviert; Pflicht mit Muster `win-x64` | `ThixLab` | `ThixLab\..`, `Lab`, `ThixLauncher` |
+| `windowsExecutable` | `^Thix[A-Za-z0-9]{1,60}\.exe$`; nicht reserviert; Pflicht mit Muster `win-x64` | `ThixLab.exe` | `lab.exe`, `..\x.exe`, `MatLauncher.exe` |
+| `windowsUninstallKey` | `^Thix[A-Za-z0-9]{1,60}$`; nicht reserviert; Pflicht mit Muster `win-x64` | `ThixLab` | `ThixLab\..`, `Lab`, `MatLauncher` |
 | `windowsMsiUpgradeCode` | gibt es für persönliche Apps in v1 **nicht**: der Store liefert das Feld nie; liefert er es doch (nicht `null`), verwirft der Launcher den Eintrag | | jede GUID |
 | `windowsQuietInstallArguments` | `null` oder ≤ 200 Zeichen, `^(--?|/)[A-Za-z0-9][A-Za-z0-9=._:-]*( (--?|/)[A-Za-z0-9][A-Za-z0-9=._:-]*)*$` (keine Anführungszeichen, `&`, `|`, `<`, `>`, `^`, `%`) | `--update`, `--update --quiet` | `--x & calc` |
-| `macBundleName` | `^Thix[A-Za-z0-9]{1,60}\.app$`; nicht reserviert; Pflicht mit einem Muster `osx-*` | `ThixLab.app` | `Lab.app`, `ThixLauncher.app` |
-| `macBundleId` | `^(info\.schmoldt\|de\.thixapps)\.[a-z0-9]{2,40}$` (ThixShot nutzt `de.thixapps`); nicht reserviert; **Pflicht** mit einem Muster `osx-*` (der Launcher erkennt ein Bundle nur, wenn dessen `CFBundleIdentifier` gleich ist, §7.6) | `info.schmoldt.thixlab` | `com.evil.x`, `info.schmoldt.thixlauncher` |
+| `macBundleName` | `^Thix[A-Za-z0-9]{1,60}\.app$`; nicht reserviert; Pflicht mit einem Muster `osx-*` | `ThixLab.app` | `Lab.app`, `MatLauncher.app` |
+| `macBundleId` | `^(info\.schmoldt\|de\.thixapps)\.[a-z0-9]{2,40}$` (ThixShot nutzt `de.thixapps`); nicht reserviert; **Pflicht** mit einem Muster `osx-*` (der Launcher erkennt ein Bundle nur, wenn dessen `CFBundleIdentifier` gleich ist, §7.6) | `info.schmoldt.thixlab` | `com.evil.x`, `info.schmoldt.matlauncher` |
 | `cloudApp` | `null` oder `^[a-z]{2,20}$`; der Launcher nimmt es nur, wenn `CloudApps.IsKnown(v)`, `v != "launcher"` und keine eingebaute App des Katalogs dieses `CloudApp` hat – sonst wird `cloudApp` als `null` behandelt (die App bleibt) | | `clip`, `launcher` |
 | `packagePatterns` | Schlüssel nur `win-x64`, `osx-arm64`, `osx-x64`; Wert 3–200 Zeichen, beginnt mit `^`, endet mit `$`, kompiliert als .NET-Regex (`RegexOptions.CultureInvariant`, ohne `IgnoreCase`, Timeout 1 s); mindestens ein System | `^ThixLabSetup\.exe$` | `ThixLab.*` |
 | Paketdatei (Manifest / `fileName`) | passt zum Muster des Systems **und** `ReleaseFeed.IsSafeFileName(name, allowMsi: false)` (`.exe`/`.zip`/`.dmg`; keine Ordner, kein `..`, < 200 Zeichen) | | `ThixLab.msi` |
@@ -723,12 +723,12 @@ Der Launcher verwirft nur den **einzelnen** ungültigen Eintrag (Log: Kennung un
 Antwort als Ganzes (kein JSON, > **8 MB**, `apps` kein Array, `account.key` ungültig) gilt als „Store nicht erreichbar“. Bei ≤ 100 Apps mit
 ≤ 48 KB Logo (≈ 64 KB Base64) passt auch ein erster Katalog mit allen Logos.
 
-## 7. ThixLauncher
+## 7. MatLauncher
 
 ### 7.1 MatCloud-Contract 1.16.0
 
 Nach dem Stand von MatCloud (§8.2) kopieren:
-`node C:/Users/Matthias/Desktop/Development/MatCloud-store-ticket/tools/contract-copy.js C:/Users/Matthias/Desktop/Development/ThixLauncher-personal-apps/src/ThixLauncher.Core`
+`node C:/Users/Matthias/Desktop/Development/MatCloud-store-ticket/tools/contract-copy.js C:/Users/Matthias/Desktop/Development/MatLauncher-personal-apps/src/MatLauncher.Core`
 (nie von Hand ändern). Neu sind `MatCloud/Store/StoreContract.cs` und `MatCloud/Store/MatCloudClient.Store.cs`; nebenbei kommt der Stand
 von 1.12.0 mit (u. a. die App `komma`). `UiTests.The_copy_of_the_MatCloud_contract_is_unchanged` hält die Kopie an `matcloud.version`.
 
@@ -806,9 +806,9 @@ public static class CatalogService
   **vor** `AppService.RefreshAsync`; nach einer Anmeldung und nach dem Abmelden (`CloudService.StatusChanged`); „Nach Updates suchen“
   (Bibliothek und Tray) und „Jetzt abrufen“ in Einstellungen › Cloud mit `manual: true`.
 - `StoreApi.BaseUrl` = `https://thixapps.de` (fest einkompiliert). Nur zum Ausprobieren gegen ein lokales MatCMS: die Umgebungsvariable
-  `THIXLAUNCHER_STORE_URL`, angenommen **nur** als `https://localhost[:port]` oder `https://127.0.0.1[:port]` – nie `http`: das echte
+  `MATLAUNCHER_STORE_URL`, angenommen **nur** als `https://localhost[:port]` oder `https://127.0.0.1[:port]` – nie `http`: das echte
   Ticket der MatCloud geht dorthin, und jeder andere Benutzer des Rechners könnte zuerst auf dem Port lauschen. Kopfzeilen:
-  `Content-Type: application/json`, `User-Agent: ThixLauncher/<Version> (<Plattform>)` wie `CloudService.UserAgent`.
+  `Content-Type: application/json`, `User-Agent: MatLauncher/<Version> (<Plattform>)` wie `CloudService.UserAgent`.
 - **Eigener Client:** `StoreApi` hat einen eigenen `HttpClient` mit `SocketsHttpHandler { AllowAutoRedirect = false,
   AutomaticDecompression = DecompressionMethods.None }` – für die Routen des Stores **und** für den Download persönlicher Pakete (§7.6).
   Jede 3xx-Antwort des Stores heißt `Unavailable` und `CloudService.ForgetStoreTicket()` (das Ticket ging an einen Host, der weiterleiten
@@ -992,9 +992,9 @@ Persönliche Apps haben keine Bilder: die Kachel im Store zeigt das Logo (wie `A
 
 ### 7.9 Tests, Self-Test, Snapshots
 
-Tests (`dotnet test tests/ThixLauncher.Tests`, nie Netz, nie echte Apps):
-- `PersonalCatalogValidationTests`: jede Zeile aus §6 mit den Beispielen „gültig“/„ungültig“; die reservierten Werte (`ThixLauncher`,
-  `ThixLauncher.exe`, `ThixLauncher.app`, `info.schmoldt.thixlauncher`, `thixlauncher`) und `windowsMsiUpgradeCode` ≠ `null` →
+Tests (`dotnet test tests/MatLauncher.Tests`, nie Netz, nie echte Apps):
+- `PersonalCatalogValidationTests`: jede Zeile aus §6 mit den Beispielen „gültig“/„ungültig“; die reservierten Werte (`MatLauncher`,
+  `MatLauncher.exe`, `MatLauncher.app`, `info.schmoldt.matlauncher`, `matlauncher`) und `windowsMsiUpgradeCode` ≠ `null` →
   verworfen; ein ungültiger Eintrag verwirft nur sich; ein reservierter Eintrag in `retained` fällt beim Lesen des Caches weg.
 - `ReleaseSignatureTests`: Aussage genau nach §4.7; gültig → angenommen; jedes der sieben Felder verändert → abgelehnt; unbekannter
   `signatureKey` → abgelehnt; leere `Keys` → abgelehnt; `tools/release-signing.js sign` und die C#-Prüfung passen zusammen (feste
@@ -1046,7 +1046,7 @@ Minute noch einmal versuchen.“ (`OnRejected` unterscheidet nach Route; die Anm
 | 200 | Gerät der App `launcher`, Konto aktiv | `StoreTicket { ticket, expiresAt, issuer }` |
 | 400 | `audience` fehlt oder ist nicht `thixapps-store` | „Diesen Store kennt die MatCloud nicht.“ / `audience` |
 | 401 | wie jede Geräte-Route | unverändert |
-| 403 | Gerät einer anderen App | „Nur ThixLauncher holt Anmeldungen für den Store.“ |
+| 403 | Gerät einer anderen App | „Nur MatLauncher holt Anmeldungen für den Store.“ |
 | 403 | `launcher` ausgeschaltet | unverändert (`AppService.SwitchedOffText`) |
 | 429 | Limit | siehe oben |
 | 503 | weder `MAT_PUBLIC_URL` noch eine öffentliche Adresse gesetzt | „Für persönliche Apps braucht die MatCloud eine öffentliche Adresse (Administration › System).“ |
@@ -1074,9 +1074,9 @@ liest/schreibt die Zeilen aus §4.2. Tickets und private Schlüssel werden nie p
 namespace MatCloud.Contract.Store;
 
 /// <summary>
-/// The sign-in of ThixLauncher at the store of the Thix apps (thixapps.de): MatCloud vouches for the account with a short ticket (a compact JWS,
+/// The sign-in of MatLauncher at the store of the Thix apps (thixapps.de): MatCloud vouches for the account with a short ticket (a compact JWS,
 /// ES256) that the store checks with MatCloud's public key. Only a device of <see cref="CloudApps.Launcher"/> gets one; the store never sees a
-/// device token. See ThixLauncher docs/PERSONAL-APPS.md.
+/// device token. See MatLauncher docs/PERSONAL-APPS.md.
 /// </summary>
 public static class StoreContract
 {
@@ -1114,7 +1114,7 @@ namespace MatCloud.Contract;
 
 public sealed partial class MatCloudClient
 {
-    /// <summary>ThixLauncher: a ticket for the store (<see cref="StoreContract.Ticket"/>).</summary>
+    /// <summary>MatLauncher: a ticket for the store (<see cref="StoreContract.Ticket"/>).</summary>
     public Task<StoreTicket> RequestStoreTicketAsync(StoreTicketRequest request, CancellationToken ct) =>
         SendAsync<StoreTicket>(HttpMethod.Post, StoreContract.Ticket, JsonContent.Create(request, options: CloudContract.Json), RequestTimeout, ct);
 }
@@ -1125,7 +1125,7 @@ JSON (camelCase): Anfrage `{"audience":"thixapps-store"}`, Antwort
 
 ### 8.3 Administration › Store (`/Admin/Store`, nur Administratoren, Eintrag in `_MenuAdmin` „Store“, Brotkrumen „Administration“ › „Store“)
 
-- Erklärung in zwei Sätzen: „Der Store auf thixapps.de prüft mit diesem Schlüssel, wer im ThixLauncher angemeldet ist. Den Eintrag für den
+- Erklärung in zwei Sätzen: „Der Store auf thixapps.de prüft mit diesem Schlüssel, wer im MatLauncher angemeldet ist. Den Eintrag für den
   Store in die Einstellung ‚Vertrauenswürdige MatClouds‘ des Plugins Thix-Store kopieren.“
 - Feld „Aussteller“ (der Wert aus §8.1, nur lesen) – ohne öffentliche Adresse oder mit `http://` ein Hinweis mit Link zu System (bei
   `MAT_PUBLIC_URL` ohne Link: „Die Adresse setzt die Plattform.“).
@@ -1211,7 +1211,7 @@ Bericht genannt):
 
 ## 11. Geprüfte Einwände
 
-Jeder Einwand der Prüfung wurde am Code nachgesehen (ThixLauncher `feature/personal-apps`, MatCloud `feature/store-ticket`, MatCMS
+Jeder Einwand der Prüfung wurde am Code nachgesehen (MatLauncher `feature/personal-apps`, MatCloud `feature/store-ticket`, MatCMS
 `origin/main` `d5bc3be2`, Plugin `feature/thix-store-2`). Alle Belege trafen zu.
 
 | # | Einwand | Ergebnis | Geändert |
